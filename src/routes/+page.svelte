@@ -133,6 +133,8 @@
     }
   }
 
+  let pageMenuOpen = false;
+
   function setCurrentPage(page) {
     currentPage = page;
     console.log(">--|--< Switching to " + page + " >--|--<");
@@ -156,6 +158,8 @@
       rumu: "",
       artPath: "",
       artScale: "",
+      artX: "",
+      artY: "",
       bannerPath: "",
       combinedBannerPath: "",
       combinedBannerScaleH: "",
@@ -402,6 +406,9 @@
         cost: "",
         type: "",
         cardImage: "",
+        artX: "",
+        artY: "",
+        artScale: "",
         cardArtist: "",
         powerElements: {
           air: false,
@@ -932,13 +939,28 @@
       </div>
     </div>
     <nav class="navbar ml-5 mr-5">
-      <div class="navbar-brand is-flex-wrap-wrap">
+      <!-- Mobile only (Bulma: <= 768px): the tab buttons collapse into one dropdown -->
+      <button
+        class="button is-primary navbar-item page-menu-toggle is-hidden-tablet mb-1"
+        aria-expanded={pageMenuOpen}
+        aria-controls="page-menu"
+        on:click={() => {
+          pageMenuOpen = !pageMenuOpen;
+        }}>
+        <span>{pages.find(([page]) => page === currentPage)?.[1] ?? ""}</span>
+        <span class="page-menu-caret" class:is-open={pageMenuOpen} aria-hidden="true">▾</span>
+      </button>
+      <div
+        id="page-menu"
+        class="navbar-brand is-flex-wrap-wrap"
+        class:is-hidden-mobile={!pageMenuOpen}>
         {#each pages as [page, title]}
           {@const isCurrent = currentPage === page}
           <button
             class={`button mb-1 navbar-item ${isCurrent ? "is-primary" : "is-link is-light"}`}
             on:click={() => {
               setCurrentPage(page);
+              pageMenuOpen = false;
             }}>
             {title}
           </button>
@@ -1070,6 +1092,23 @@
   }
   .is-sideMenu {
     max-width: none !important;
+  }
+  /* Mobile tab dropdown: the toggle and the opened list reuse the desktop tab buttons */
+  .page-menu-toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .page-menu-caret {
+    transition: transform 0.2s;
+  }
+  .page-menu-caret.is-open {
+    transform: rotate(180deg);
+  }
+  @media (max-width: 768px) {
+    #page-menu .button {
+      width: 100%;
+      justify-content: flex-start;
+    }
   }
 
   /* Checkbox Styling for Dark Mode */

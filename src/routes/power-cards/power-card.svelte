@@ -11,6 +11,8 @@
 
   export let exportSingleCard = () => {};
   export let additivePowerLoad = () => {};
+  // Starts dragging a card's art on the preview; supplied by the tab root.
+  export let handPlace = () => {};
 
   function setSpeedTextbox(powerSpeed, card) {
     card.speed = powerSpeed;
@@ -101,6 +103,9 @@
       speed: "fast",
       cost: "",
       cardImage: "",
+      artX: "",
+      artY: "",
+      artScale: "",
       powerElements: {
         air: false,
         sun: false,
@@ -526,6 +531,35 @@
               bind:value={card.cardArtist} />
           </div>
         </div>
+        {#if card.cardImage}
+          <div class="field is-flex is-align-items-center ml-1 mb-1">
+            <button
+              class="button is-info is-small mr-2"
+              title="Drag the art into place on the preview"
+              on:click={() => handPlace(i)}>Manually Place</button>
+            <label class="label is-small mb-0 mr-1" for={`cardArtX${i}`}>x:</label>
+            <input
+              id={`cardArtX${i}`}
+              class="input is-small art-placement"
+              type="text"
+              placeholder="0"
+              bind:value={card.artX} />
+            <label class="label is-small mb-0 ml-2 mr-1" for={`cardArtY${i}`}>y:</label>
+            <input
+              id={`cardArtY${i}`}
+              class="input is-small art-placement"
+              type="text"
+              placeholder="0"
+              bind:value={card.artY} />
+            <label class="label is-small mb-0 ml-2 mr-1" for={`cardArtScale${i}`}>scale:</label>
+            <input
+              id={`cardArtScale${i}`}
+              class="input is-small art-placement"
+              type="text"
+              placeholder="100%"
+              bind:value={card.artScale} />
+          </div>
+        {/if}
       </div>
       <hr />
     </Section>
@@ -544,6 +578,9 @@
 </div>
 
 <style>
+  .art-placement {
+    width: 64px;
+  }
   .element-toggle {
     width: 40px;
     height: 40px;

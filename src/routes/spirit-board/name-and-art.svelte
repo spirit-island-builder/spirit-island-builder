@@ -7,6 +7,8 @@
 
   // exports allow for properties to be passed into this component. So the value of spiritBoard can be set by whatever component is the parent of this one. See https://svelte.dev/tutorial/declaring-props
   export let spiritBoard;
+  // Starts dragging a piece of art on the preview; supplied by the tab root.
+  export let handPlace = () => {};
 
   function setType(type) {
     spiritBoard.nameAndArt.starlight = type;
@@ -53,6 +55,15 @@
     });
     spiritBoard = spiritBoard;
   }
+
+  // Where an overlay mounts; the values are the save format's imgplacement.
+  const overlayPlacements = [
+    { value: "", label: "Full Panel (on top)" },
+    { value: "special-rules", label: "Special Rules" },
+    { value: "growth", label: "Growth" },
+    { value: "presence-tracks", label: "Presence Tracks" },
+    { value: "innate-powers", label: "Innate Powers" },
+  ];
 
   function removeCustomOverlayImage(iconIndex) {
     spiritBoard.nameAndArt.overlayImages.splice(iconIndex, 1);
@@ -114,6 +125,32 @@
     bind:imageURL={spiritBoard.nameAndArt.artPath}
     bind:imageScale={spiritBoard.nameAndArt.artScale}
     info="Use % or px, and art ratio up to 9x6" />
+  {#if spiritBoard.nameAndArt.artPath}
+    <div class="field is-flex is-align-items-center is-justify-content-flex-end is-small mb-1">
+      <button
+        class="button is-info is-small mr-2"
+        title="Drag the art into place on the preview"
+        on:click={() => handPlace({ kind: "spirit-art" })}>Manually Place</button>
+      <label class="label is-small mb-0 mr-1" for="spiritArtX">x:</label>
+      <div class="control">
+        <input
+          id="spiritArtX"
+          class="input is-small art-offset"
+          type="text"
+          placeholder="0"
+          bind:value={spiritBoard.nameAndArt.artX} />
+      </div>
+      <label class="label is-small mb-0 ml-2 mr-1" for="spiritArtY">y:</label>
+      <div class="control">
+        <input
+          id="spiritArtY"
+          class="input is-small art-offset"
+          type="text"
+          placeholder="0"
+          bind:value={spiritBoard.nameAndArt.artY} />
+      </div>
+    </div>
+  {/if}
   <!-- Artist Credits -->
   <div class="field has-addons is-horizontal is-justify-content-left">
     <div class="field-label is-small">
@@ -211,63 +248,75 @@
           class="button is-warning is-light is-small row-button"
           on:click={removeCustomOverlayImage(i)}>Remove</button>
       </div>
-      <div class="field is-flex is-small mb-0">
-        <label class="label overlay-custom-label" for={`overlayPlacement${i}`}>placement: </label>
-        <div class="control">
-          <div class="select is-small">
-            <select id={`overlayPlacement${i}`} bind:value={image.placement}>
-              <option value="">Full Panel (on top)</option>
-              <option value="special-rules">Special Rules</option>
-              <option value="growth">Growth</option>
-              <option value="presence-tracks">Presence Tracks</option>
-              <option value="innate-powers">Innate Powers</option>
+      {#if image.name}
+        <div class="field is-flex is-align-items-center is-small mb-1">
+          <label class="label overlay-custom-label mb-0" for={`overlayPlacement${i}`}
+            >placement:
+          </label>
+          <div class="placement-select">
+            <select
+              id={`overlayPlacement${i}`}
+              class="button is-info is-small"
+              bind:value={image.placement}>
+              {#each overlayPlacements as option}
+                <option value={option.value}>{option.label}</option>
+              {/each}
             </select>
           </div>
         </div>
-      </div>
-      <div class="field is-flex is-small mb-0">
-        <label class="label overlay-custom-label" for={`incarnaTokenToken`}>x: </label>
-        <div class="control">
-          <input
-            id={`incarnaTokenName`}
-            class="input is-small"
-            type="text"
-            placeholder="pixel"
-            bind:value={image.x} />
+        <div class="field is-flex is-small mb-1">
+          <span class="overlay-custom-label" />
+          <button
+            class="button is-info is-small"
+            title="Drag this overlay into place on the preview"
+            on:click={() => handPlace({ kind: "overlay", index: i })}>Manually Place</button>
         </div>
-        <label class="label overlay-custom-label" for={`incarnaTokenToken`}>y: </label>
-        <div class="control">
-          <input
-            id={`incarnaTokenName`}
-            class="input is-small"
-            type="text"
-            placeholder="pixel"
-            bind:value={image.y} />
+        <div class="field is-flex is-small mb-0">
+          <label class="label overlay-custom-label" for={`incarnaTokenToken`}>x: </label>
+          <div class="control">
+            <input
+              id={`incarnaTokenName`}
+              class="input is-small"
+              type="text"
+              placeholder="pixel"
+              bind:value={image.x} />
+          </div>
+          <label class="label overlay-custom-label" for={`incarnaTokenToken`}>y: </label>
+          <div class="control">
+            <input
+              id={`incarnaTokenName`}
+              class="input is-small"
+              type="text"
+              placeholder="pixel"
+              bind:value={image.y} />
+          </div>
         </div>
-      </div>
+      {/if}
     </div>
-    <div class="field has-addons is-flex is-flex-direction-column is-justify-content-left mb-2">
-      <div class="field is-flex is-small mb-0">
-        <label class="label overlay-custom-label" for={`incarnaTokenToken`}>width: </label>
-        <div class="control">
-          <input
-            id={`incarnaTokenName`}
-            class="input is-small"
-            type="text"
-            placeholder="250"
-            bind:value={image.w} />
-        </div>
-        <label class="label overlay-custom-label" for={`incarnaTokenToken`}>height: </label>
-        <div class="control">
-          <input
-            id={`incarnaTokenName`}
-            class="input is-small"
-            type="text"
-            placeholder="blank for default"
-            bind:value={image.h} />
+    {#if image.name}
+      <div class="field has-addons is-flex is-flex-direction-column is-justify-content-left mb-2">
+        <div class="field is-flex is-small mb-0">
+          <label class="label overlay-custom-label" for={`incarnaTokenToken`}>width: </label>
+          <div class="control">
+            <input
+              id={`incarnaTokenName`}
+              class="input is-small"
+              type="text"
+              placeholder="250"
+              bind:value={image.w} />
+          </div>
+          <label class="label overlay-custom-label" for={`incarnaTokenToken`}>height: </label>
+          <div class="control">
+            <input
+              id={`incarnaTokenName`}
+              class="input is-small"
+              type="text"
+              placeholder="blank for default"
+              bind:value={image.h} />
+          </div>
         </div>
       </div>
-    </div>
+    {/if}
   {/each}
   <div class="field is-flex is-justify-content-right">
     <div class="control">
@@ -284,5 +333,39 @@
     width: 80px;
     text-align: end;
     margin-right: 5px;
+  }
+  .art-offset {
+    width: 70px;
+  }
+  /* The one dropdown in the builder, dressed as one of its buttons: the
+     <select> carries the button classes, so it follows the theme too. */
+  .placement-select {
+    position: relative;
+  }
+  .placement-select select {
+    padding-right: 2em;
+    cursor: pointer;
+  }
+  .placement-select::after {
+    content: "";
+    position: absolute;
+    right: 0.8em;
+    top: 50%;
+    width: 0.45em;
+    height: 0.45em;
+    margin-top: -0.35em;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+  /* The open list is drawn by the browser; keep it readable in both themes. */
+  .placement-select option {
+    background: #fff;
+    color: #363636;
+  }
+  :global([data-theme="dark"]) .placement-select option {
+    background: #1f1f1f;
+    color: #e6e6e6;
   }
 </style>

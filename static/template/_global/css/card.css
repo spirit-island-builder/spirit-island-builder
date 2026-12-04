@@ -785,8 +785,16 @@ card.aspect power-subtitle {
   }
 }
 
+/* 24px at the 24.5px rules font; the -1px global nudge is over 24. See the
+   range rule below. */
 card rules-container range-value {
   top: 0px;
+  left: -0.0417em;
+  font-size: 0.9796em;
+}
+
+card rules-container range textvalue {
+  font-size: 0.9796em;
 }
 
 card.printer-clean card-frame {
@@ -810,13 +818,19 @@ card.printer-clean card-art {
   z-index: 1;
 }
 
+/* Range arrows ride the rules-text shrink the same way icons do (see
+   --icon-h at the top of this sheet): <range> takes the rules font-size
+   instead of a fixed one, so the em below resolve against the text around it.
+   Values are the previous px at the 24.5px rules-container font: 50x32 box,
+   arrow at y 23, raised 4. */
 rules-container range.gain-range,
 rules-container range.range {
-  font-size: 24px;
-  background-position-y: 23px;
+  font-size: inherit;
+  background-position-y: 0.9388em;
   justify-content: center;
-  width: 50px;
-  bottom: 4px;
+  width: 2.0408em;
+  height: 1.3061em;
+  bottom: 0.1633em;
 }
 
 rules-container threshold-or {
