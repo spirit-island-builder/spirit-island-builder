@@ -113,6 +113,13 @@
     fragment.append(board);
     board.setAttribute("spirit-image", spiritBoard.nameAndArt.artPath);
     board.setAttribute("spirit-image-scale", spiritBoard.nameAndArt.artScale);
+    // Offsets are only written when set, so untouched boards save as before.
+    if (parseFloat(spiritBoard.nameAndArt.artX)) {
+      board.setAttribute("spirit-image-x", spiritBoard.nameAndArt.artX);
+    }
+    if (parseFloat(spiritBoard.nameAndArt.artY)) {
+      board.setAttribute("spirit-image-y", spiritBoard.nameAndArt.artY);
+    }
     board.setAttribute("spirit-border", spiritBoard.nameAndArt.bannerPath);
     board.setAttribute("clickable-GUI", spiritBoard.isClickable);
 
@@ -387,6 +394,8 @@
       baseURI
     );
     spiritBoard.nameAndArt.artScale = board.getAttribute("spirit-image-scale");
+    spiritBoard.nameAndArt.artX = board.getAttribute("spirit-image-x") || "";
+    spiritBoard.nameAndArt.artY = board.getAttribute("spirit-image-y") || "";
     spiritBoard.nameAndArt.bannerPath = Lib.maybeResolveURL(
       board.getAttribute("spirit-border"),
       baseURI
@@ -607,10 +616,30 @@
 
   function reloadPreview() {
     console.log("Updating Preview Board (f=generateHTML)");
-    previewFrame.copyHTMLFrom(generateHTML(spiritBoard)).then(() => {
-      previewFrame.startMain();
-    });
+    const rendered = previewFrame
+      .copyHTMLFrom(generateHTML(spiritBoard))
+      .then(() => previewFrame.startMain());
     document.getElementById("updateButton").classList.remove("is-flashy");
+    return rendered;
+  }
+
+  /** Drag a piece of art into place on the preview instead of typing numbers.
+   *  `spec` is {kind: "spirit-art"} or {kind: "overlay", index}. */
+  async function handPlace(spec) {
+    // The session edits the rendered board, so it has to match the form first.
+    await reloadPreview();
+    const placed = await previewFrame.handPlace(spec);
+    if (!placed) return;
+    const art = spiritBoard.nameAndArt;
+    if (spec.kind === "spirit-art") {
+      art.artX = placed.x;
+      art.artY = placed.y;
+      if (placed.scale) art.artScale = placed.scale;
+    } else {
+      Object.assign(art.overlayImages[spec.index], placed);
+    }
+    spiritBoard = spiritBoard;
+    reloadPreview();
   }
 
   async function loadExample(example) {
@@ -973,7 +1002,7 @@
 
 <div class="columns ml-4 mt-0 mb-1">
   <div class="column is-one-third pt-0">
-    <NameAndArt bind:spiritBoard />
+    <NameAndArt bind:spiritBoard {handPlace} />
     <SpecialRules bind:spiritBoard />
     <Growth bind:spiritBoard />
     <PresenceTracks bind:spiritBoard />

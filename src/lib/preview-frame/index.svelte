@@ -16,6 +16,7 @@
 
   import { downloadImage } from "$lib/download";
   import { showToast } from "$lib/alert.js";
+  import { startHandPlace } from "./hand-place.js";
 
   export let clickFunction = () => {};
 
@@ -435,6 +436,41 @@
     }
   };
 
+  /** The running hand-placement session (see hand-place.js), if any. While
+   *  set, the rest of the page is dimmed and only the preview is live. */
+  let placing = null;
+
+  /** Let the user drag one piece of art around the preview. The preview must
+   *  already be rendered from current state. Resolves with the new form
+   *  values, or null if the user cancelled or that art isn't on the board. */
+  export const handPlace = async (spec) => {
+    if (placing) return null;
+    const session = await startHandPlace(previewIframe.contentDocument, spec);
+    if (!session) {
+      showToast("Nothing to place yet - add the image first.");
+      return null;
+    }
+    placing = session;
+    // The page hides about 12px of horizontal overflow, so anything that
+    // scrolls it sideways (scrollIntoView, a drag running off the edge)
+    // shifts every menu left with no scrollbar to undo it. Scroll vertically
+    // only, and put the horizontal position back when the session ends.
+    const root = document.documentElement;
+    const scrollLeft = root.scrollLeft;
+    const box = wrapper.getBoundingClientRect();
+    if (box.top < 0) {
+      window.scrollBy(0, box.top - 10);
+    } else if (box.bottom > window.innerHeight) {
+      window.scrollBy(0, Math.min(box.top - 10, box.bottom - window.innerHeight + 10));
+    }
+    try {
+      return await session.done;
+    } finally {
+      placing = null;
+      root.scrollLeft = scrollLeft;
+    }
+  };
+
   export const writeGrowthAction = (action) => {
     return previewIframe.contentWindow.writeGrowthAction(action);
   };
@@ -492,7 +528,25 @@
   });
 </script>
 
-<div {id} class={"preview-wrap " + classList} class:large bind:this={wrapper}>
+{#if placing}
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <div class="hand-place-backdrop" on:click={() => placing.finish(true)} />
+  <div class="hand-place-bar">
+    <span class="hand-place-hint">
+      <strong>Manually placing.</strong> Drag to move, drag a corner or scroll to resize, arrow keys
+      to nudge.
+    </span>
+    <button class="button is-small is-success" on:click={() => placing.finish(true)}>Done</button>
+    <button class="button is-small is-light" on:click={() => placing.reset()}>Reset</button>
+    <button class="button is-small is-light" on:click={() => placing.finish(false)}>Cancel</button>
+  </div>
+{/if}
+<div
+  {id}
+  class={"preview-wrap " + classList}
+  class:large
+  class:hand-placing={placing}
+  bind:this={wrapper}>
   <template bind:this={previewTemplate}>
     <html lang="en">
       <head>
@@ -505,3 +559,52 @@
   </template>
   <iframe bind:this={previewIframe} class="preview-frame" id="preview-iframe" title="Preview" />
 </div>
+
+<style>
+  /* Hand placement: everything but the preview is dimmed and inert. */
+  .hand-place-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(12, 14, 22, 0.65);
+  }
+
+  .preview-wrap.hand-placing {
+    position: relative;
+    z-index: 1001;
+  }
+
+  .hand-place-bar {
+    position: fixed;
+    /* Bottom of the window: art usually goes near the top of the board. */
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1002;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100vw - 20px);
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    font-size: 0.85rem;
+  }
+
+  .hand-place-hint {
+    margin-right: 6px;
+  }
+
+  .hand-place-hint strong {
+    color: inherit;
+  }
+
+  :global([data-theme="dark"]) .hand-place-bar {
+    background: #1f1f1f;
+    color: #e6e6e6;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 18px rgba(0, 0, 0, 0.7);
+  }
+</style>

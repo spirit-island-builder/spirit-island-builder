@@ -67,9 +67,21 @@
 
   function reloadPreview() {
     console.log("Updating Preview (f=reloadPreview)");
-    previewFrame.copyHTMLFrom(generateHTML(powerCards)).then(() => {
-      previewFrame.startMain();
-    });
+    return previewFrame.copyHTMLFrom(generateHTML(powerCards)).then(() => previewFrame.startMain());
+  }
+
+  /** Drag card `index`'s art into place on the preview instead of typing numbers. */
+  async function handPlace(index) {
+    // The session edits the rendered cards, so they have to match the form first.
+    await reloadPreview();
+    const placed = await previewFrame.handPlace({ kind: "card-art", index });
+    if (!placed) return;
+    const card = powerCards.cards[index];
+    card.artX = placed.x;
+    card.artY = placed.y;
+    if (placed.scale) card.artScale = placed.scale;
+    powerCards = powerCards;
+    reloadPreview();
   }
 
   function clearAllFields() {
@@ -92,6 +104,10 @@
       newPowerCard.setAttribute("cost", card.cost);
       newPowerCard.setAttribute("type", card.type);
       newPowerCard.setAttribute("image", card.cardImage);
+      // Art placement is only written when set, so untouched cards save as before.
+      if (parseFloat(card.artX)) newPowerCard.setAttribute("image-x", card.artX);
+      if (parseFloat(card.artY)) newPowerCard.setAttribute("image-y", card.artY);
+      if (parseFloat(card.artScale)) newPowerCard.setAttribute("image-scale", card.artScale);
       newPowerCard.setAttribute("range", card.range);
       newPowerCard.setAttribute("target", card.target);
       newPowerCard.setAttribute("target-title", card.targetTitle);
@@ -292,6 +308,9 @@
       cost: powerCardHTML.getAttribute("cost"),
       type: powerCardHTML.getAttribute("type") || "",
       cardImage: Lib.maybeResolveURL(powerCardHTML.getAttribute("image"), baseURI),
+      artX: powerCardHTML.getAttribute("image-x") || "",
+      artY: powerCardHTML.getAttribute("image-y") || "",
+      artScale: powerCardHTML.getAttribute("image-scale") || "",
       powerElements: elementsForm,
       range: powerCardHTML.getAttribute("range"),
       target: powerCardHTML.getAttribute("target"),
@@ -559,6 +578,7 @@
   <div class="column is-one-third pt-0">
     <PowerCard
       bind:powerCards
+      {handPlace}
       exportSingleCard={exportSinglePowerCard}
       additivePowerLoad={additiveLoadExportFunction} />
     <div class="content mb-0 mt-2">Options</div>

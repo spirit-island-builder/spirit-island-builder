@@ -158,6 +158,8 @@
       rumu: "",
       artPath: "",
       artScale: "",
+      artX: "",
+      artY: "",
       bannerPath: "",
       combinedBannerPath: "",
       combinedBannerScaleH: "",
@@ -404,6 +406,9 @@
         cost: "",
         type: "",
         cardImage: "",
+        artX: "",
+        artY: "",
+        artScale: "",
         cardArtist: "",
         powerElements: {
           air: false,

@@ -63,6 +63,8 @@ async function startMain() {
     addTrackBanners(board);
     tagSectionHeadings();
     addCustomOverlayImages(board);
+    // Last, so it is on top of everything above (see board-frame in layout.css).
+    board.appendChild(document.createElement("board-frame"));
 
     return 1;
   } else {
@@ -118,6 +120,19 @@ function addImages(board) {
   if (imageSize && /^\s*\d*\.?\d+\s*$/.test(imageSize)) {
     imageSize = imageSize.trim() + "%";
   }
+  // Optional offset in px from the art's default spot (top-left of the board).
+  // Files without the attributes produce exactly the style they always did.
+  let imageOffset = "";
+  [
+    ["spirit-image-x", "left"],
+    ["spirit-image-y", "top"],
+  ].forEach(([attribute, property]) => {
+    const px = parseFloat(board.getAttribute(attribute));
+    board.removeAttribute(attribute);
+    if (px) {
+      imageOffset += ` ${property}:${px}px;`;
+    }
+  });
 
   const spiritNameText = document.createElement("spirit-name-text");
   spiritNameText.innerHTML = spiritNamePanel.innerHTML;
@@ -160,7 +175,7 @@ function addImages(board) {
     // attribute so a quote in either cannot break out of the style="".
     const spiritImageStyle = attrHTML(
       "style",
-      `height:${imageSize}; background-image: ${cssURL(spiritImage)};`
+      `height:${imageSize};${imageOffset} background-image: ${cssURL(spiritImage)};`
     );
     board.innerHTML = `<spirit-image-holder><spirit-image class="spirit-image"${spiritImageStyle}>
       </spirit-image></spirit-image-holder>${board.innerHTML}`;
@@ -7496,7 +7511,10 @@ const _overlayPlacements = {
 
 function addCustomOverlayImages(board) {
   const overlayImages = Array.from(board.querySelectorAll("overlay-image"));
-  overlayImages.forEach((image) => {
+  overlayImages.forEach((image, index) => {
+    // Mounting below reorders the overlays in the DOM; the editor's hand
+    // placement finds one by its position in the file.
+    image.dataset.overlayIndex = index;
     let overlayContainer = document.createElement("overlay-container");
     const sectionTag = _overlayPlacements[image.getAttribute("imgplacement")];
     const section = sectionTag ? board.querySelector(sectionTag) : null;

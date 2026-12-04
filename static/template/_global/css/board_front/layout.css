@@ -20,11 +20,30 @@ body {
   height: 1177px;
 }
 
-board {
+/* The brown outer frame. A hollow ring added by board_front.js as the last
+   child of <board>, drawn over everything on the board: nothing is meant to
+   sit on top of the frame. (It used to be the board's background image, which
+   put it underneath the spirit art.) 101 clears full-panel overlays (100) and
+   ties with <dev-overlay>, which is appended later and so still wins.
+   The one exception is the small print written on the frame's bottom edge. */
+board > artist-name,
+board > created-with {
+  z-index: 102;
+}
+
+board-frame {
+  display: block;
+  position: absolute;
+  inset: 0;
   background-image: url("../../images/board/Frame.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
+  z-index: 101;
+  pointer-events: none;
+}
+
+board {
   background-color: transparent;
   position: relative;
   width: 100%;

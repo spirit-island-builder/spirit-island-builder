@@ -39,10 +39,7 @@ board.layer-background growth track-banner-art {
 
 /* ---------- foreground pass: hide art, keep content ---------- */
 
-board.layer-foreground {
-  background-image: none !important; /* Frame.png */
-}
-
+board.layer-foreground board-frame, /* Frame.png */
 board.layer-foreground spirit-image-holder,
 board.layer-foreground spirit-image.spirit-image,
 board.layer-foreground .spirit-border,

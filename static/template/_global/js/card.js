@@ -54,10 +54,19 @@ function constructCard(data, cardIndex) {
   if (data.targetTitle.toUpperCase() === "TARGET LAND") {
     targetType = "land";
   }
+  // Optional art placement: px from the art window's top-left, and a size as a
+  // % of the window. Cards without the attributes get the style they always had.
+  let imagePlacement = "";
+  const imageX = parseFloat(data.imageX);
+  const imageY = parseFloat(data.imageY);
+  const imageScale = parseFloat(data.imageScale);
+  if (imageX) imagePlacement += ` left:${imageX}px;`;
+  if (imageY) imagePlacement += ` top:${imageY}px;`;
+  if (imageScale > 0) imagePlacement += ` width:${imageScale}%; height:${imageScale}%;`;
   card.innerHTML = `
   <card-art><div class="image"${attrHTML(
     "style",
-    `background-image:${cssURL(data.image)};`
+    `background-image:${cssURL(data.image)};${imagePlacement}`
   )}></div></card-art>
   <card-frame></card-frame>
   <power-subtitle>${data.subtitle || ""}</power-subtitle>
@@ -228,6 +237,9 @@ function getData(quickCard, cardIndex) {
     name: quickCard.getAttribute("name"),
     type: quickCard.getAttribute("type"),
     image: quickCard.getAttribute("image"),
+    imageX: quickCard.getAttribute("image-x"),
+    imageY: quickCard.getAttribute("image-y"),
+    imageScale: quickCard.getAttribute("image-scale"),
     elements: (quickCard.getAttribute("elements") || "").split(","),
     range: getRangeModel(quickCard.getAttribute("range")),
     target: getTargetModel(quickCard.getAttribute("target")),
