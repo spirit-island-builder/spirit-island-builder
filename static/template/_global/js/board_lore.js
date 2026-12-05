@@ -89,9 +89,9 @@ function buildLoreBoard() {
 
   var complexityValue = document.getElementsByTagName("complexity-value")[0].getAttribute("value");
   complexityValue = Math.min(Math.max(complexityValue, 0), 10); // Bounded between 0 and 10
-  //add 45px for each value
+  //add 51px for each value (630px at a value of 10)
   var basePixels = 120;
-  var addedPixels = complexityValue * 45;
+  var addedPixels = complexityValue * 51;
   var totalPixels = basePixels + addedPixels + "px";
   document.getElementsByTagName("complexity-value")[0].style.width = totalPixels;
 

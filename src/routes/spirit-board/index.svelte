@@ -14,6 +14,7 @@
   import Growth from "./growth.svelte";
   import PresenceTracks from "./presence-tracks.svelte";
   import InnatePowers from "./innate-powers.svelte";
+  import ArtOverlays from "./art-overlays.svelte";
   import LanguageOptions from "./language-options.svelte";
   import CustomIcons from "../custom-icons.svelte";
   import CombinedTTS from "../combined-tts-spirit-powers-export.svelte";
@@ -1009,6 +1010,7 @@
     <InnatePowers bind:spiritBoard />
     <div class="content mb-0 mt-2">Options</div>
     <CustomIcons customIcons={spiritBoard.customIcons} />
+    <ArtOverlays bind:spiritBoard {handPlace} />
     <LanguageOptions bind:spiritBoard />
     <CombinedTTS
       bind:combinedTTS

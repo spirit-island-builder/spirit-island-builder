@@ -422,14 +422,12 @@ innate-power description-container note range {
   background-position-y: 23px;
 }
 
-icon-count {
-  font-family: "Energy Font";
-  font-size: 26px;
+/* Element counts only ({fire,2}); face and size come from global.css.
+   Any other count ({dahan,2}) inherits the surrounding text untouched. */
+binder.element icon-count {
   color: #431e0aff;
   margin-right: 0px;
   width: 15px;
-  display: inline-block;
-  vertical-align: text-bottom;
 }
 
 level {
@@ -675,12 +673,6 @@ innate-power innate-info-range range-value {
 range-value icon.element {
   vertical-align: text-bottom;
   margin: 0px;
-}
-
-binder icon-count {
-  vertical-align: bottom;
-  font-family: unset;
-  font-size: unset;
 }
 
 /* Rumu & Starlight */

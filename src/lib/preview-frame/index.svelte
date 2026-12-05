@@ -197,7 +197,8 @@
     }
   };
 
-  /** Power cards. mode "duplex": each sheet of fronts is followed by its sheet
+  /** Power cards and aspects: many fronts sharing one back, wid x hit inches
+   *  each. mode "duplex": each sheet of fronts is followed by its sheet
    *  of backs; "fronts" / "backs": just that side, for printers that can't
    *  print both. Every back is mirrored left-right so it lands behind its own
    *  front. "stacked": single-sided, each row of fronts has a row of backs

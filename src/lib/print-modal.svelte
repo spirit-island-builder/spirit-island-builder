@@ -3,6 +3,8 @@
   export let onPrint;
   /** Whether there are backs to print; without them only "fronts" is offered. */
   export let hasBacks = true;
+  /** Shown when there are no backs: how to get some. */
+  export let noBacksHint = "Add a card back image to print backs.";
 
   const PAPER_KEY = "print-modal-paper";
 
@@ -91,7 +93,7 @@
       </div>
     {/each}
     {#if !hasBacks}
-      <p class="help mb-2"><em>Add a card back image to print backs.</em></p>
+      <p class="help mb-2"><em>{noBacksHint}</em></p>
     {/if}
 
     <div class="mt-4">

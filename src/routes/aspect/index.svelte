@@ -19,12 +19,14 @@
 
   import examples from "./examples.json";
   import Examples from "$lib/example-modal.svelte";
+  import PrintModal from "$lib/print-modal.svelte";
 
   import aspectJSONTemplate from "./tts-aspect.json";
 
   import { createTTSSave, ttsSaveMIMEType, getThresholdTTSJSON } from "$lib/tts.js";
 
   let exampleModal;
+  let printModal;
 
   export let aspect;
   export let emptyAspect;
@@ -509,8 +511,19 @@
     overlay.style.backgroundImage = `url('${overlayImage}')`;
   }
 
-  async function printToPDF(pageType = "letter") {
-    const [fileNames, elementNames] = getFileNameAndElementNames("pdf");
+  /** One card per part, each matched with the (single) aspect back. */
+  async function printToPDF(pageType, mode) {
+    const baseName = [aspect.info.aspectName, aspect.info.spiritName]
+      .filter(Boolean)
+      .map((name) => name.replaceAll(" ", "_"))
+      .join("_");
+    const suffix = { duplex: "", fronts: "_Fronts", backs: "_Backs", stacked: "_FrontsAboveBacks" }[
+      mode
+    ];
+    const fileName = `${baseName}_Aspect${suffix}.pdf`;
+    const frontElements = aspect.aspectEffects.map((part, index) => `#aspect-part${index}`);
+    const backElement = aspect.info.hasBack ? "aspect-back" : null;
+
     const profiles = aspect.aspectEffects.map((part) => part.profile);
     const mixed = profiles.some((profile) => profile !== profiles[0]);
 
@@ -523,24 +536,38 @@
       w = 2.48;
       h = 3.465;
     }
-    const previewDoc = document.getElementById("preview-iframe").contentWindow.document;
-    const rotated = mixed
-      ? elementNames.map((name) => previewDoc.querySelector(name)).filter(Boolean)
-      : [];
-    rotated.forEach((element) => element.classList.add("for-image-download"));
-    try {
-      await previewFrame.getPDF(fileNames[0], elementNames, pageType, w, h);
-    } finally {
-      rotated.forEach((element) => element.classList.remove("for-image-download"));
+
+    // [selector, class] pairs to hold while the cards are captured.
+    const exportClasses = [];
+    if (mixed) {
+      frontElements.forEach((name) => exportClasses.push([name, "for-image-download"]));
+      if (backElement) {
+        // for-image-download turns a landscape card clockwise; "profile" turns
+        // the back counter-clockwise. On the other side of the sheet that is
+        // the turn that puts the back's top edge behind its front's top edge.
+        // Side by side on one sheet, the back turns the same way as the front.
+        exportClasses.push([backElement, mode === "stacked" ? "for-image-download" : "profile"]);
+      }
     }
-  }
-
-  function printToPDFLetter() {
-    printToPDF("letter");
-  }
-
-  function printToPDFA4() {
-    printToPDF("a4");
+    const previewDoc = document.getElementById("preview-iframe").contentWindow.document;
+    const changed = exportClasses
+      .map(([name, className]) => [previewDoc.querySelector(name), className])
+      // Leave alone a class the element already has, so it isn't removed after.
+      .filter(([element, className]) => element && !element.classList.contains(className));
+    changed.forEach(([element, className]) => element.classList.add(className));
+    try {
+      await previewFrame.getCardSheetPDF(
+        fileName,
+        frontElements,
+        backElement,
+        pageType,
+        mode,
+        w,
+        h
+      );
+    } finally {
+      changed.forEach(([element, className]) => element.classList.remove(className));
+    }
   }
 
   function togglePrinterClean() {
@@ -623,24 +650,8 @@
       </div>
       <button class="button is-success mt-1 mr-1" on:click={downloadTTSJSON}
         >Export TTS file</button>
-      <div class="dropdown is-hoverable is-up">
-        <div class="dropdown-trigger">
-          <button
-            class="button mt-1 mr-1 is-success"
-            aria-haspopup="true"
-            aria-controls="aspect-pdf-menu">
-            <span>Create PDF...</span>
-          </button>
-        </div>
-        <div class="dropdown-menu" id="aspect-pdf-menu" role="menu">
-          <div class="dropdown-content">
-            <button class="button is-success mr-1 dropdown-item" on:click={printToPDFLetter}
-              >Letter size</button>
-            <button class="button is-success mt-1 mr-1 dropdown-item" on:click={printToPDFA4}
-              >A4 size</button>
-          </div>
-        </div>
-      </div>
+      <button class="button is-success mt-1 mr-1" aria-haspopup="dialog" on:click={printModal.open}
+        >Create PDF...</button>
       <button class="button is-warning mt-1 mr-1 is-small" on:click={togglePrinterClean}
         >Printer-Friendly</button>
     </div>
@@ -662,3 +673,8 @@
   {loadExample}
   title="Load Examples & Official Adversaries"
   {examples} />
+<PrintModal
+  bind:this={printModal}
+  onPrint={printToPDF}
+  hasBacks={aspect.info.hasBack}
+  noBacksHint="Add a card back to print backs." />
