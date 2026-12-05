@@ -576,6 +576,7 @@ presence-node icon.custom-icon {
 presence-node icon.or {
   background-image: url(../../images/board/backslash.png);
   --icon-ratio: var(--art-backslash-ratio);
+  --or-word: none;
   background-size: cover;
   margin-bottom: 22px;
   margin-top: 26px;
@@ -752,7 +753,7 @@ custom-presence-track-icon {
   display: block;
   font-family: "Energy Font";
   font-size: 32px;
-  color: #431e0aff;
+  color: var(--numeral-brown);
 }
 
 board.starlight presence-tracks {

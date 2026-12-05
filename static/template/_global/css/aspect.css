@@ -384,6 +384,7 @@ aspect-back-name {
 icon.or {
   background-image: url(../images/or.PNG);
   --icon-ratio: var(--art-or-ratio);
+  --or-word: none;
   background-size: 45%;
   mix-blend-mode: multiply;
   display: block;

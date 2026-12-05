@@ -425,7 +425,7 @@ innate-power description-container note range {
 /* Element counts only ({fire,2}); face and size come from global.css.
    Any other count ({dahan,2}) inherits the surrounding text untouched. */
 binder.element icon-count {
-  color: #431e0aff;
+  color: var(--numeral-brown);
   margin-right: 0px;
   width: 15px;
 }
@@ -446,7 +446,7 @@ level {
 threshold {
   font-family: "Energy Font";
   font-size: 36px;
-  color: #431e0aff;
+  color: var(--numeral-brown);
   float: left;
   margin-right: 6px;
   position: relative;

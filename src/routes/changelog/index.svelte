@@ -41,6 +41,12 @@
           so shrink-to-fit text keeps them in proportion
         </li>
         <li class="entry">
+          <span class="tag tag-new">New</span> <code>&#123;or&#125;</code> writes "OR" in the
+          headings font, in the dark brown of the element numerals, sitting on the line like the
+          text around it. Where <code>&#123;or&#125;</code> already had a meaning — the divider on power
+          cards and aspects, the slash on presence tracks — it is unchanged
+        </li>
+        <li class="entry">
           <span class="tag tag-fix">Fix</span> Lore side: the complexity bar is bounded between 0 and
           10 and reaches its full length at 10
         </li>
