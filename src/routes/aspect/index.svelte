@@ -512,7 +512,7 @@
   }
 
   /** One card per part, each matched with the (single) aspect back. */
-  async function printToPDF(pageType, mode) {
+  async function printToPDF(pageType, mode, gap) {
     const baseName = [aspect.info.aspectName, aspect.info.spiritName]
       .filter(Boolean)
       .map((name) => name.replaceAll(" ", "_"))
@@ -524,22 +524,18 @@
     const frontElements = aspect.aspectEffects.map((part, index) => `#aspect-part${index}`);
     const backElement = aspect.info.hasBack ? "aspect-back" : null;
 
-    const profiles = aspect.aspectEffects.map((part) => part.profile);
-    const mixed = profiles.some((profile) => profile !== profiles[0]);
+    const anyLandscape = aspect.aspectEffects.some((part) => !part.profile);
 
-    // The PDF tiles every card at one size. When parts differ in orientation
-    // they are all captured in the TTS (portrait) layout; which way a card
-    // faces on the sheet stops mattering once it's cut out.
-    let w = 3.465;
-    let h = 2.48;
-    if (mixed || profiles[0]) {
-      w = 2.48;
-      h = 3.465;
-    }
+    // The PDF tiles every card upright, which fits the most per sheet (with
+    // or without a gap). Landscape parts are captured in the TTS (portrait)
+    // layout; which way a card faces on the sheet stops mattering once it's
+    // cut out.
+    const w = 2.48;
+    const h = 3.465;
 
     // [selector, class] pairs to hold while the cards are captured.
     const exportClasses = [];
-    if (mixed) {
+    if (anyLandscape) {
       frontElements.forEach((name) => exportClasses.push([name, "for-image-download"]));
       if (backElement) {
         // for-image-download turns a landscape card clockwise; "profile" turns
@@ -563,7 +559,8 @@
         pageType,
         mode,
         w,
-        h
+        h,
+        gap
       );
     } finally {
       changed.forEach(([element, className]) => element.classList.remove(className));

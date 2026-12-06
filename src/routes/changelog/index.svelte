@@ -62,6 +62,16 @@
           aspect card is matched with the aspect back, with crop marks and print instructions on each
           sheet
         </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> <strong>Create PDF</strong> for power cards and
+          aspects has an optional <em>3 mm gap between cards</em>, for print shops and cutting
+          machines that need room around each card. It is off by default, so cards still sit edge to
+          edge and one cut separates two
+        </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> Landscape aspects are turned upright in the PDF,
+          fitting 8 to a sheet instead of 6
+        </li>
       </ul>
     </div>
 

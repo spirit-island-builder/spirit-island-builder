@@ -494,7 +494,7 @@
     hideAll();
   }
 
-  function printToPDF(pageType, mode) {
+  function printToPDF(pageType, mode, gap) {
     const baseName = powerCards.spiritName
       ? powerCards.spiritName.replaceAll(" ", "_") + "_PowerCardSet"
       : "Custom_PowerCardSet";
@@ -507,7 +507,16 @@
       elementNamesInIframe.push(`#card${i}`);
     }
     const backElement = powerCards.cardBackImage ? "#cardBack" : null;
-    previewFrame.getCardSheetPDF(fileName, elementNamesInIframe, backElement, pageType, mode);
+    previewFrame.getCardSheetPDF(
+      fileName,
+      elementNamesInIframe,
+      backElement,
+      pageType,
+      mode,
+      undefined, // default card size
+      undefined,
+      gap
+    );
   }
 
   function getFileName(powerCards) {

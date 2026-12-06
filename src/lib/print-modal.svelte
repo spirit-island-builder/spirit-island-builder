@@ -1,5 +1,6 @@
 <script>
-  /** Called with (pageType, mode) when the user clicks Create PDF. */
+  /** Called with (pageType, mode, gap) when the user clicks Create PDF. `gap`
+   *  is the space between cards in inches, 0 when they touch. */
   export let onPrint;
   /** Whether there are backs to print; without them only "fronts" is offered. */
   export let hasBacks = true;
@@ -7,6 +8,9 @@
   export let noBacksHint = "Add a card back image to print backs.";
 
   const PAPER_KEY = "print-modal-paper";
+  const GAP_KEY = "print-modal-gap";
+  /** Space between cards when the user asks for one. */
+  const GAP_MM = 3;
 
   const modes = [
     {
@@ -34,12 +38,14 @@
   let modal;
   let pageType = "letter";
   let mode = "duplex";
+  let spaced = false;
 
   $: if (!hasBacks) mode = "fronts";
 
   export const open = () => {
     try {
       pageType = localStorage.getItem(PAPER_KEY) || pageType;
+      spaced = localStorage.getItem(GAP_KEY) === "true";
     } catch (e) {
       // Storage unavailable: keep the default.
     }
@@ -53,11 +59,12 @@
   const print = () => {
     try {
       localStorage.setItem(PAPER_KEY, pageType);
+      localStorage.setItem(GAP_KEY, String(spaced));
     } catch (e) {
       // Storage unavailable: nothing to remember.
     }
     close();
-    onPrint(pageType, mode);
+    onPrint(pageType, mode, spaced ? GAP_MM / 25.4 : 0);
   };
 
   const clickBackdrop = (event) => {
@@ -95,6 +102,18 @@
     {#if !hasBacks}
       <p class="help mb-2"><em>{noBacksHint}</em></p>
     {/if}
+
+    <p class="mb-1 mt-3">Spacing</p>
+    <div class="field mb-2">
+      <label class="checkbox">
+        <input type="checkbox" bind:checked={spaced} />
+        <b>{GAP_MM} mm gap between cards</b>
+      </label>
+      <p class="help">
+        For print shops and cutting machines that need room around each card. Leave off to cut
+        neighbouring cards apart with a single cut. May fit fewer cards per sheet.
+      </p>
+    </div>
 
     <div class="mt-4">
       <button class="button is-success mr-1" on:click={print}>Create PDF</button>
