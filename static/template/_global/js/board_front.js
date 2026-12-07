@@ -5,6 +5,7 @@
 /* global checkOverflowWidth */
 /* global processRulesText */
 /* global getRangeModel */
+/* global escapeHTML, attrHTML, cssURL */
 
 let lang = "en";
 
@@ -62,6 +63,8 @@ async function startMain() {
     addTrackBanners(board);
     tagSectionHeadings();
     addCustomOverlayImages(board);
+    // Last, so it is on top of everything above (see board-frame in layout.css).
+    board.appendChild(document.createElement("board-frame"));
 
     return 1;
   } else {
@@ -117,6 +120,19 @@ function addImages(board) {
   if (imageSize && /^\s*\d*\.?\d+\s*$/.test(imageSize)) {
     imageSize = imageSize.trim() + "%";
   }
+  // Optional offset in px from the art's default spot (top-left of the board).
+  // Files without the attributes produce exactly the style they always did.
+  let imageOffset = "";
+  [
+    ["spirit-image-x", "left"],
+    ["spirit-image-y", "top"],
+  ].forEach(([attribute, property]) => {
+    const px = parseFloat(board.getAttribute(attribute));
+    board.removeAttribute(attribute);
+    if (px) {
+      imageOffset += ` ${property}:${px}px;`;
+    }
+  });
 
   const spiritNameText = document.createElement("spirit-name-text");
   spiritNameText.innerHTML = spiritNamePanel.innerHTML;
@@ -149,13 +165,19 @@ function addImages(board) {
     const spiritBorderSize = board.getAttribute("spirit-border-scale");
     const spiritNameArt = document.createElement("spirit-name-art");
     spiritNamePanel.appendChild(spiritNameArt);
-    spiritNameArt.style.backgroundImage = `url(${spiritBorder})`;
+    spiritNameArt.style.backgroundImage = cssURL(spiritBorder);
     const borderHeight = spiritBorderSize !== null ? spiritBorderSize : "100px";
     spiritNameArt.style.backgroundSize = `705px ${borderHeight}`;
   }
   if (spiritImage) {
     //Image now scales to fill gap. 'imageSize' allows the user to specify what % of the gap to cover
-    board.innerHTML = `<spirit-image-holder><spirit-image class="spirit-image" style="height:${imageSize}; background-image: url(${spiritImage});" >
+    // Both values come from the loaded file: serialize them as an escaped
+    // attribute so a quote in either cannot break out of the style="".
+    const spiritImageStyle = attrHTML(
+      "style",
+      `height:${imageSize};${imageOffset} background-image: ${cssURL(spiritImage)};`
+    );
+    board.innerHTML = `<spirit-image-holder><spirit-image class="spirit-image"${spiritImageStyle}>
       </spirit-image></spirit-image-holder>${board.innerHTML}`;
     artistCredit[0].style.display = "block";
     artistCredit[0].innerHTML = "Artist Credit: " + artistCredit[0].innerHTML;
@@ -269,17 +291,7 @@ function addGrowthTrackBanners(board) {
   });
 }
 
-// Entity-escape user-supplied text for use as element content in generated markup.
-function escapeHTML(value) {
-  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-}
-
-// Serialize one attribute for generated markup: always double-quoted, with the
-// value entity-escaped so user-supplied text (quotes, ampersands, brackets)
-// cannot break out of the tag. Returns a leading space for easy concatenation.
-function attrHTML(name, value) {
-  return ` ${name}="${escapeHTML(value).replaceAll('"', "&quot;")}"`;
-}
+// escapeHTML() and attrHTML() live in common.js (shared with the other renderers).
 
 function buildGrowthPanel() {
   if (DEBUG) {
@@ -1338,8 +1350,8 @@ function getScalingGainTextAndIcons(optionsString, resource, iconNamePrefix) {
 
   // Scaling gain
   if (scaling_entity || has_custom_text) {
-    gainIcons += `<badge class="${resource} per"><value>${scaling_value}</value></badge>`;
-    gainIcons += `<ring-icon class="per ${resource}">${customScalingIcon}</ring-icon>`;
+    let gainBadge = `<badge class="${resource} per"><value>${scaling_value}</value></badge>`;
+    gainIcons += `<ring-icon class="per ${resource}">${gainBadge}${customScalingIcon}</ring-icon>`;
     iconNamevars += "," + scaling_value + "," + scaling_entity;
     iconNamevars += has_custom_text ? "," + custom_text : "";
   }
@@ -7499,7 +7511,10 @@ const _overlayPlacements = {
 
 function addCustomOverlayImages(board) {
   const overlayImages = Array.from(board.querySelectorAll("overlay-image"));
-  overlayImages.forEach((image) => {
+  overlayImages.forEach((image, index) => {
+    // Mounting below reorders the overlays in the DOM; the editor's hand
+    // placement finds one by its position in the file.
+    image.dataset.overlayIndex = index;
     let overlayContainer = document.createElement("overlay-container");
     const sectionTag = _overlayPlacements[image.getAttribute("imgplacement")];
     const section = sectionTag ? board.querySelector(sectionTag) : null;

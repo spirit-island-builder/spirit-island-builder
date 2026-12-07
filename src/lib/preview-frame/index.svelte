@@ -16,6 +16,7 @@
 
   import { downloadImage } from "$lib/download";
   import { showToast } from "$lib/alert.js";
+  import { startHandPlace } from "./hand-place.js";
 
   export let clickFunction = () => {};
 
@@ -133,19 +134,36 @@
         "Not sure how your printer feeds? Pencil an X in one corner of a test sheet and see where it lands.",
       ],
     },
+    stacked: {
+      front: (sheet, sheets) => [
+        `FRONTS ABOVE BACKS (sheet ${sheet} of ${sheets}). Print single-sided at Actual Size / 100% - turn off 'Fit to page'.`,
+        "Each card's back is directly below its front.",
+      ],
+    },
   };
 
   /** Crop marks around a cols x rows grid of wid x hit cells at (x, y), plus a
    *  TOP marker and guide text in the top margin. Holding the sheet to a light
-   *  shows how well the two sides lined up. */
-  const drawPrintGuide = (doc, lines, x, y, wid, hit, cols = 1, rows = 1) => {
+   *  shows how well the two sides lined up. With a `gap` between cells, every
+   *  cell gets a mark on each of its edges instead of sharing one. */
+  const drawPrintGuide = (doc, lines, x, y, wid, hit, cols = 1, rows = 1, gap = 0) => {
     const pw = doc.getPageWidth();
-    const gw = cols * wid;
-    const gh = rows * hit;
+    const gw = cols * wid + (cols - 1) * gap;
+    const gh = rows * hit + (rows - 1) * gap;
+    // Where the cuts go along one axis: shared cell edges without a gap, both
+    // edges of every cell with one.
+    const cuts = (count, size) => {
+      const at = new Set();
+      for (let i = 0; i < count; i++) {
+        at.add(i * (size + gap));
+        at.add(i * (size + gap) + size);
+      }
+      return [...at];
+    };
     // A card grid leaves too little top margin for both the guide text and
     // crop marks, so there the column marks only go below the grid.
     const roomy = y > 0.95;
-    const gap = roomy ? 0.06 : 0.04;
+    const off = roomy ? 0.06 : 0.04;
     const len = roomy ? 0.25 : 0.15;
 
     doc.setDrawColor(150);
@@ -153,16 +171,16 @@
     doc.setTextColor(110);
     doc.setLineWidth(0.01);
 
-    for (let c = 0; c <= cols; c++) {
-      const cx = x + c * wid;
-      if (roomy) doc.line(cx, y - gap, cx, y - gap - len);
-      doc.line(cx, y + gh + gap, cx, y + gh + gap + len);
-    }
-    for (let r = 0; r <= rows; r++) {
-      const cy = y + r * hit;
-      doc.line(x - gap, cy, x - gap - len, cy);
-      doc.line(x + gw + gap, cy, x + gw + gap + len, cy);
-    }
+    cuts(cols, wid).forEach((dx) => {
+      const cx = x + dx;
+      if (roomy) doc.line(cx, y - off, cx, y - off - len);
+      doc.line(cx, y + gh + off, cx, y + gh + off + len);
+    });
+    cuts(rows, hit).forEach((dy) => {
+      const cy = y + dy;
+      doc.line(x - off, cy, x - off - len, cy);
+      doc.line(x + gw + off, cy, x + gw + off + len, cy);
+    });
 
     if (!lines.length) return;
     const tx = pw / 2;
@@ -190,10 +208,13 @@
     }
   };
 
-  /** Power cards. mode "duplex": each sheet of fronts is followed by its sheet
+  /** Power cards and aspects: many fronts sharing one back, wid x hit inches
+   *  each. mode "duplex": each sheet of fronts is followed by its sheet
    *  of backs; "fronts" / "backs": just that side, for printers that can't
    *  print both. Every back is mirrored left-right so it lands behind its own
-   *  front. */
+   *  front. "stacked": single-sided, each row of fronts has a row of backs
+   *  directly below it. `gap` (inches) separates the cards, for cutters that
+   *  need room between them; 0 butts them together so one cut frees two. */
   export const getCardSheetPDF = async (
     fileName,
     frontElements,
@@ -201,25 +222,35 @@
     pageType,
     mode = "duplex",
     wid = 2.48,
-    hit = 3.465
+    hit = 3.465,
+    gap = 0
   ) => {
     showToast(`💾 Saving file locally`);
     const doc = new jsPDF({ orientation: "landscape", unit: "in", format: pageType });
     const pw = doc.getPageWidth();
     const ph = doc.getPageHeight();
     const margin = 0.5;
-    const cols = Math.floor((pw - 2 * margin) / wid);
-    const rows = Math.floor((ph - 2 * margin) / hit);
-    const perSheet = cols * rows;
+    // With a gap, the sides give up some margin so Letter still fits four
+    // power cards across. The top keeps all of it for the guide text.
+    const sideMargin = gap ? 0.35 : margin;
+    const fit = (space, size) => Math.floor((space + gap) / (size + gap));
+    const cols = fit(pw - 2 * sideMargin, wid);
+    if (!backElement) mode = "fronts";
+    const stacked = mode === "stacked";
+    // Stacked sheets spend every second row on backs.
+    const allRows = fit(ph - 2 * margin, hit);
+    const rows = stacked ? allRows - (allRows % 2) : allRows;
+    const perSheet = stacked ? (cols * rows) / 2 : cols * rows;
     const sheets = Math.ceil(frontElements.length / perSheet);
-    const x0 = (pw - cols * wid) / 2;
-    const y0 = (ph - rows * hit) / 2;
+    const stepX = wid + gap;
+    const stepY = hit + gap;
+    const x0 = (pw - (cols * stepX - gap)) / 2;
+    const y0 = (ph - (rows * stepY - gap)) / 2;
 
     const scale = large ? 2 : 1.5;
     // JPEG: a sheet of cards prints on white paper, so the transparent
     // corners gain nothing from PNG, and the file is several times smaller.
     const takeShot = (el) => previewIframe.contentWindow.takeScreenshot(el, scale, "jpeg");
-    if (!backElement) mode = "fronts";
     const printFronts = mode !== "backs";
     const printBacks = mode !== "fronts";
     let backImage, frontImages;
@@ -243,28 +274,44 @@
     for (let s = 0; s < sheets; s++) {
       const onSheet = frontElements.slice(s * perSheet, (s + 1) * perSheet);
 
+      if (stacked) {
+        nextPage();
+        const guide = CARD_GUIDE[mode].front(s + 1, sheets);
+        drawPrintGuide(doc, guide, x0, y0, wid, hit, cols, rows, gap);
+        onSheet.forEach((_, n) => {
+          const x = x0 + (n % cols) * stepX;
+          const y = y0 + Math.floor(n / cols) * 2 * stepY;
+          doc.addImage(frontImages[s * perSheet + n], "JPEG", x, y, wid, hit);
+          // Same alias each time, so the back image is embedded only once.
+          doc.addImage(backImage, "JPEG", x, y + stepY, wid, hit, "cardBack");
+        });
+        continue;
+      }
+
       if (printFronts) {
         nextPage();
         // Without backs there's nothing to line up, so just the crop marks.
         const guide = backElement ? CARD_GUIDE[mode].front(s + 1, sheets) : [];
-        drawPrintGuide(doc, guide, x0, y0, wid, hit, cols, rows);
+        drawPrintGuide(doc, guide, x0, y0, wid, hit, cols, rows, gap);
         onSheet.forEach((_, n) => {
           const col = n % cols;
           const row = Math.floor(n / cols);
           const image = frontImages[s * perSheet + n];
-          doc.addImage(image, "JPEG", x0 + col * wid, y0 + row * hit, wid, hit);
+          doc.addImage(image, "JPEG", x0 + col * stepX, y0 + row * stepY, wid, hit);
         });
       }
 
       if (printBacks) {
         nextPage();
         const guide = CARD_GUIDE[mode].back(s + 1, sheets);
-        drawPrintGuide(doc, guide, x0, y0, wid, hit, cols, rows);
+        drawPrintGuide(doc, guide, x0, y0, wid, hit, cols, rows, gap);
         onSheet.forEach((_, n) => {
           const col = cols - 1 - (n % cols);
           const row = Math.floor(n / cols);
+          const x = x0 + col * stepX;
+          const y = y0 + row * stepY;
           // Same alias each time, so the back image is embedded only once.
-          doc.addImage(backImage, "JPEG", x0 + col * wid, y0 + row * hit, wid, hit, "cardBack");
+          doc.addImage(backImage, "JPEG", x, y, wid, hit, "cardBack");
         });
       }
     }
@@ -411,6 +458,41 @@
     }
   };
 
+  /** The running hand-placement session (see hand-place.js), if any. While
+   *  set, the rest of the page is dimmed and only the preview is live. */
+  let placing = null;
+
+  /** Let the user drag one piece of art around the preview. The preview must
+   *  already be rendered from current state. Resolves with the new form
+   *  values, or null if the user cancelled or that art isn't on the board. */
+  export const handPlace = async (spec) => {
+    if (placing) return null;
+    const session = await startHandPlace(previewIframe.contentDocument, spec);
+    if (!session) {
+      showToast("Nothing to place yet - add the image first.");
+      return null;
+    }
+    placing = session;
+    // The page hides about 12px of horizontal overflow, so anything that
+    // scrolls it sideways (scrollIntoView, a drag running off the edge)
+    // shifts every menu left with no scrollbar to undo it. Scroll vertically
+    // only, and put the horizontal position back when the session ends.
+    const root = document.documentElement;
+    const scrollLeft = root.scrollLeft;
+    const box = wrapper.getBoundingClientRect();
+    if (box.top < 0) {
+      window.scrollBy(0, box.top - 10);
+    } else if (box.bottom > window.innerHeight) {
+      window.scrollBy(0, Math.min(box.top - 10, box.bottom - window.innerHeight + 10));
+    }
+    try {
+      return await session.done;
+    } finally {
+      placing = null;
+      root.scrollLeft = scrollLeft;
+    }
+  };
+
   export const writeGrowthAction = (action) => {
     return previewIframe.contentWindow.writeGrowthAction(action);
   };
@@ -468,7 +550,25 @@
   });
 </script>
 
-<div {id} class={"preview-wrap " + classList} class:large bind:this={wrapper}>
+{#if placing}
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <div class="hand-place-backdrop" on:click={() => placing.finish(true)} />
+  <div class="hand-place-bar">
+    <span class="hand-place-hint">
+      <strong>Manually placing.</strong> Drag to move, drag a corner or scroll to resize, arrow keys
+      to nudge.
+    </span>
+    <button class="button is-small is-success" on:click={() => placing.finish(true)}>Done</button>
+    <button class="button is-small is-light" on:click={() => placing.reset()}>Reset</button>
+    <button class="button is-small is-light" on:click={() => placing.finish(false)}>Cancel</button>
+  </div>
+{/if}
+<div
+  {id}
+  class={"preview-wrap " + classList}
+  class:large
+  class:hand-placing={placing}
+  bind:this={wrapper}>
   <template bind:this={previewTemplate}>
     <html lang="en">
       <head>
@@ -481,3 +581,52 @@
   </template>
   <iframe bind:this={previewIframe} class="preview-frame" id="preview-iframe" title="Preview" />
 </div>
+
+<style>
+  /* Hand placement: everything but the preview is dimmed and inert. */
+  .hand-place-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(12, 14, 22, 0.65);
+  }
+
+  .preview-wrap.hand-placing {
+    position: relative;
+    z-index: 1001;
+  }
+
+  .hand-place-bar {
+    position: fixed;
+    /* Bottom of the window: art usually goes near the top of the board. */
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1002;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: calc(100vw - 20px);
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    font-size: 0.85rem;
+  }
+
+  .hand-place-hint {
+    margin-right: 6px;
+  }
+
+  .hand-place-hint strong {
+    color: inherit;
+  }
+
+  :global([data-theme="dark"]) .hand-place-bar {
+    background: #1f1f1f;
+    color: #e6e6e6;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 18px rgba(0, 0, 0, 0.7);
+  }
+</style>

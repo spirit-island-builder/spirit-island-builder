@@ -421,6 +421,31 @@ adversary range-value {
   line-height: 1;
 }
 
+/* Level rules are the region adversary.js shrinks to fit (dynamicSizingRules:
+   -1px font-size per pass), and icons there already ride it via --icon-h in
+   em. <range> does the same: it takes the rule's font-size instead of the
+   global 40px, so every em below resolves against the rule text. Values are
+   the px ones above at the 24px rule font (60/24, 36/24, -20/24; the value is
+   34/24 of that, and its global -2px/-1px nudge is over 34). */
+adversary-levels range {
+  font-size: inherit;
+  margin-top: -0.8333em;
+  width: 2.5em;
+  height: 1.5em;
+}
+
+adversary-levels range-value {
+  font-size: 1.4167em;
+  top: -0.0588em;
+  left: -0.0294em;
+}
+
+/* {range-any}: <textvalue> has no size of its own and used to inherit the
+   global 40px from <range>. */
+adversary-levels range textvalue {
+  font-size: 1.6667em;
+}
+
 adversary rule-line {
   display: inline-block;
   width: 100%;

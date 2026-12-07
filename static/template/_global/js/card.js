@@ -1,3 +1,5 @@
+/* global attrHTML, cssURL */
+
 function startMain() {
   console.log("Start Main cards");
 
@@ -52,8 +54,20 @@ function constructCard(data, cardIndex) {
   if (data.targetTitle.toUpperCase() === "TARGET LAND") {
     targetType = "land";
   }
+  // Optional art placement: px from the art window's top-left, and a size as a
+  // % of the window. Cards without the attributes get the style they always had.
+  let imagePlacement = "";
+  const imageX = parseFloat(data.imageX);
+  const imageY = parseFloat(data.imageY);
+  const imageScale = parseFloat(data.imageScale);
+  if (imageX) imagePlacement += ` left:${imageX}px;`;
+  if (imageY) imagePlacement += ` top:${imageY}px;`;
+  if (imageScale > 0) imagePlacement += ` width:${imageScale}%; height:${imageScale}%;`;
   card.innerHTML = `
-  <card-art><div class="image" style="background-image:url(${data.image});"></div></card-art>
+  <card-art><div class="image"${attrHTML(
+    "style",
+    `background-image:${cssURL(data.image)};${imagePlacement}`
+  )}></div></card-art>
   <card-frame></card-frame>
   <power-subtitle>${data.subtitle || ""}</power-subtitle>
   <cost></cost>
@@ -72,7 +86,7 @@ function constructCard(data, cardIndex) {
   </info-title>
 
   <info>
-    <info-speed><icon class="${data.speed}"></icon></info-speed>
+    <info-speed><icon${attrHTML("class", data.speed)}></icon></info-speed>
     <info-range id='${card.id}range'>
       ${data.range}
     </info-range>
@@ -209,7 +223,7 @@ function getThresholdElements(conditions) {
 function getElementHtml(elements) {
   var result = "";
   for (var element of elements) {
-    result += `<element class="${element}"></element>`;
+    result += `<element${attrHTML("class", element)}></element>`;
   }
 
   return result;
@@ -223,6 +237,9 @@ function getData(quickCard, cardIndex) {
     name: quickCard.getAttribute("name"),
     type: quickCard.getAttribute("type"),
     image: quickCard.getAttribute("image"),
+    imageX: quickCard.getAttribute("image-x"),
+    imageY: quickCard.getAttribute("image-y"),
+    imageScale: quickCard.getAttribute("image-scale"),
     elements: (quickCard.getAttribute("elements") || "").split(","),
     range: getRangeModel(quickCard.getAttribute("range")),
     target: getTargetModel(quickCard.getAttribute("target")),

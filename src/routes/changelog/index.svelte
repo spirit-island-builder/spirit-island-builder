@@ -16,10 +16,80 @@
 
     <div class="month-section">
       <div class="month-header">
+        <span class="month-label">December 2026</span>
+        <span class="month-rule" />
+      </div>
+      <ul class="entry-list">
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Manually Place</strong> art by dragging it on
+          the preview — spirit art, art overlays, and power card art. Drag to move, drag a corner or
+          scroll to resize, and nudge with the arrow keys. The art stays behind the rest of the graphics
+          while you place it. Existing files are unchanged
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Art Overlays</strong> have their own section on
+          the spirit board, under Options, instead of sitting inside Name &amp; Art. Overlay fields stay
+          hidden until an image is chosen, and the placement control is themed for dark mode
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> On phones the row of component tabs collapses into a single
+          dropdown showing the current component
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Range arrows scale with the text — in power card rules
+          and adversary level rules the range icon and its number are sized from the surrounding font,
+          so shrink-to-fit text keeps them in proportion
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <code>&#123;or&#125;</code> writes "OR" in the
+          headings font, in the dark brown of the element numerals, sitting on the line like the
+          text around it. Where <code>&#123;or&#125;</code> already had a meaning — the divider on power
+          cards and aspects, the slash on presence tracks — it is unchanged
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Lore side: the complexity bar is bounded between 0 and
+          10 and reaches its full length at 10
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Innate powers: only element counts (e.g.
+          <code>&#123;fire,2&#125;</code>) use the Energy font; other counts such as
+          <code>&#123;dahan,2&#125;</code> match the surrounding text
+        </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> Aspects get the same
+          <strong>Create PDF</strong> dialog as power cards: <em>Fronts only</em>,
+          <em>Backs only</em>, <em>Duplex</em>, or <em>Fronts above backs</em> on a single side. Every
+          aspect card is matched with the aspect back, with crop marks and print instructions on each
+          sheet
+        </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> <strong>Create PDF</strong> for power cards and
+          aspects has an optional <em>3 mm gap between cards</em>, for print shops and cutting
+          machines that need room around each card. It is off by default, so cards still sit edge to
+          edge and one cut separates two
+        </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> Landscape aspects are turned upright in the PDF,
+          fitting 8 to a sheet instead of 6
+        </li>
+      </ul>
+    </div>
+
+    <div class="month-section">
+      <div class="month-header">
         <span class="month-label">November 2026</span>
         <span class="month-rule" />
       </div>
       <ul class="entry-list">
+        <li class="entry">
+          <span class="tag tag-export">Export</span> Power card <strong>Create PDF</strong> gains
+          <em>Fronts above backs</em> for single-sided printers: each row of fronts has its row of backs
+          directly below it on the same side of the sheet
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Lore side: Summary of Powers accepts
+          <strong>negative</strong> values, drawn as a short stub hanging below the baseline
+        </li>
         <li class="entry">
           <span class="tag tag-export">Export</span> The spirit board's
           <strong>Download Image</strong>

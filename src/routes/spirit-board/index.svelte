@@ -14,6 +14,7 @@
   import Growth from "./growth.svelte";
   import PresenceTracks from "./presence-tracks.svelte";
   import InnatePowers from "./innate-powers.svelte";
+  import ArtOverlays from "./art-overlays.svelte";
   import LanguageOptions from "./language-options.svelte";
   import CustomIcons from "../custom-icons.svelte";
   import CombinedTTS from "../combined-tts-spirit-powers-export.svelte";
@@ -113,6 +114,13 @@
     fragment.append(board);
     board.setAttribute("spirit-image", spiritBoard.nameAndArt.artPath);
     board.setAttribute("spirit-image-scale", spiritBoard.nameAndArt.artScale);
+    // Offsets are only written when set, so untouched boards save as before.
+    if (parseFloat(spiritBoard.nameAndArt.artX)) {
+      board.setAttribute("spirit-image-x", spiritBoard.nameAndArt.artX);
+    }
+    if (parseFloat(spiritBoard.nameAndArt.artY)) {
+      board.setAttribute("spirit-image-y", spiritBoard.nameAndArt.artY);
+    }
     board.setAttribute("spirit-border", spiritBoard.nameAndArt.bannerPath);
     board.setAttribute("clickable-GUI", spiritBoard.isClickable);
 
@@ -246,23 +254,34 @@
     }
     checkTracksForCommas(); //swap commas for semicolons
 
-    if (spiritBoard.nameAndArt.combinedBannerPath !== null) {
-      console.log("combined banner being added:");
-      console.log(spiritBoard.nameAndArt.combinedBannerPath);
-      presenceTrackContainer.setAttribute("banner", spiritBoard.nameAndArt.combinedBannerPath);
-      presenceTrackContainer.setAttribute(
-        "banner-v-scale",
-        spiritBoard.nameAndArt.combinedBannerScaleV
-      );
-      presenceTrackContainer.setAttribute(
-        "banner-h-scale",
-        spiritBoard.nameAndArt.combinedBannerScaleH
-      );
-    }
+    // Banner attributes are written only when set: setAttribute would turn a
+    // null into the string "null", which then reads back as an image path.
+    const setBanner = (element, path, scaleV, scaleH) => {
+      if (Lib.isMissingImageURL(path)) {
+        return;
+      }
+      element.setAttribute("banner", path);
+      if (scaleV) {
+        element.setAttribute("banner-v-scale", scaleV);
+      }
+      if (scaleH) {
+        element.setAttribute("banner-h-scale", scaleH);
+      }
+    };
+
+    setBanner(
+      presenceTrackContainer,
+      spiritBoard.nameAndArt.combinedBannerPath,
+      spiritBoard.nameAndArt.combinedBannerScaleV,
+      spiritBoard.nameAndArt.combinedBannerScaleH
+    );
 
     let energyTrack = document.createElement("energy-track");
-    energyTrack.setAttribute("banner", spiritBoard.nameAndArt.energyBannerPath);
-    energyTrack.setAttribute("banner-v-scale", spiritBoard.nameAndArt.energyBannerScale);
+    setBanner(
+      energyTrack,
+      spiritBoard.nameAndArt.energyBannerPath,
+      spiritBoard.nameAndArt.energyBannerScale
+    );
     let energyValues = "";
     spiritBoard.presenceTrack.energyNodes.forEach((energyNode) => {
       energyValues += energyNode.effect + ",";
@@ -271,8 +290,11 @@
     presenceTrackContainer.appendChild(energyTrack);
 
     let playsTrack = document.createElement("card-play-track");
-    playsTrack.setAttribute("banner", spiritBoard.nameAndArt.playsBannerPath);
-    playsTrack.setAttribute("banner-v-scale", spiritBoard.nameAndArt.playsBannerScale);
+    setBanner(
+      playsTrack,
+      spiritBoard.nameAndArt.playsBannerPath,
+      spiritBoard.nameAndArt.playsBannerScale
+    );
     let playsValues = "";
     spiritBoard.presenceTrack.playsNodes.forEach((playsNode) => {
       playsValues += playsNode.effect + ",";
@@ -387,6 +409,8 @@
       baseURI
     );
     spiritBoard.nameAndArt.artScale = board.getAttribute("spirit-image-scale");
+    spiritBoard.nameAndArt.artX = board.getAttribute("spirit-image-x") || "";
+    spiritBoard.nameAndArt.artY = board.getAttribute("spirit-image-y") || "";
     spiritBoard.nameAndArt.bannerPath = Lib.maybeResolveURL(
       board.getAttribute("spirit-border"),
       baseURI
@@ -480,16 +504,18 @@
 
     //Load Presence Tracks
     let presenceTracks = htmlElement.querySelectorAll("presence-tracks")[0];
-    if (presenceTracks.getAttribute("banner") && presenceTracks.getAttribute("banner") !== "null") {
-      console.log("combined banner detected:");
-      console.log(presenceTracks.getAttribute("banner"));
+    // maybeResolveURL returns "" for an empty or malformed path ("null",
+    // "https://…/null"), so those fall through to the no-combined-banner branch.
+    const combinedBannerPath = Lib.maybeResolveURL(presenceTracks.getAttribute("banner"), baseURI);
+    if (combinedBannerPath) {
       spiritBoard.nameAndArt.isOneBanner = false;
-      spiritBoard.nameAndArt.combinedBannerPath = Lib.maybeResolveURL(
-        presenceTracks.getAttribute("banner"),
-        baseURI
+      spiritBoard.nameAndArt.combinedBannerPath = combinedBannerPath;
+      spiritBoard.nameAndArt.combinedBannerScaleV = Lib.cleanSavedValue(
+        presenceTracks.getAttribute("banner-v-scale")
       );
-      spiritBoard.nameAndArt.combinedBannerScaleV = presenceTracks.getAttribute("banner-v-scale");
-      spiritBoard.nameAndArt.combinedBannerScaleH = presenceTracks.getAttribute("banner-h-scale");
+      spiritBoard.nameAndArt.combinedBannerScaleH = Lib.cleanSavedValue(
+        presenceTracks.getAttribute("banner-h-scale")
+      );
     } else {
       spiritBoard.nameAndArt.combinedBannerPath = "";
       spiritBoard.nameAndArt.combinedBannerScaleV = "";
@@ -507,7 +533,9 @@
       energyTrack.getAttribute("banner"),
       baseURI
     );
-    spiritBoard.nameAndArt.energyBannerScale = energyTrack.getAttribute("banner-v-scale");
+    spiritBoard.nameAndArt.energyBannerScale = Lib.cleanSavedValue(
+      energyTrack.getAttribute("banner-v-scale")
+    );
     let energyValues = energyTrack.getAttribute("values").split(",");
     spiritBoard.presenceTrack.energyNodes.splice(0, spiritBoard.presenceTrack.energyNodes.length); //Clear the Form first
     energyValues.forEach((value) => {
@@ -518,7 +546,9 @@
       playsTrack.getAttribute("banner"),
       baseURI
     );
-    spiritBoard.nameAndArt.playsBannerScale = playsTrack.getAttribute("banner-v-scale");
+    spiritBoard.nameAndArt.playsBannerScale = Lib.cleanSavedValue(
+      playsTrack.getAttribute("banner-v-scale")
+    );
     let playsValues = playsTrack.getAttribute("values").split(",");
     spiritBoard.presenceTrack.playsNodes.splice(0, spiritBoard.presenceTrack.playsNodes.length); //Clear the Form first
     playsValues.forEach((value) => {
@@ -536,7 +566,9 @@
         additionalTrackEl.getAttribute("banner"),
         baseURI
       );
-      additionalTrackJSON.bannerScale = additionalTrackEl.getAttribute("banner-v-scale");
+      additionalTrackJSON.bannerScale = Lib.cleanSavedValue(
+        additionalTrackEl.getAttribute("banner-v-scale")
+      );
       let additionalValues = additionalTrackEl.getAttribute("values").split(",");
       additionalTrackJSON.additionalNodes.splice(0, additionalTrackJSON.additionalNodes.length); //Clear the Form first
       additionalValues.forEach((value) => {
@@ -607,10 +639,30 @@
 
   function reloadPreview() {
     console.log("Updating Preview Board (f=generateHTML)");
-    previewFrame.copyHTMLFrom(generateHTML(spiritBoard)).then(() => {
-      previewFrame.startMain();
-    });
+    const rendered = previewFrame
+      .copyHTMLFrom(generateHTML(spiritBoard))
+      .then(() => previewFrame.startMain());
     document.getElementById("updateButton").classList.remove("is-flashy");
+    return rendered;
+  }
+
+  /** Drag a piece of art into place on the preview instead of typing numbers.
+   *  `spec` is {kind: "spirit-art"} or {kind: "overlay", index}. */
+  async function handPlace(spec) {
+    // The session edits the rendered board, so it has to match the form first.
+    await reloadPreview();
+    const placed = await previewFrame.handPlace(spec);
+    if (!placed) return;
+    const art = spiritBoard.nameAndArt;
+    if (spec.kind === "spirit-art") {
+      art.artX = placed.x;
+      art.artY = placed.y;
+      if (placed.scale) art.artScale = placed.scale;
+    } else {
+      Object.assign(art.overlayImages[spec.index], placed);
+    }
+    spiritBoard = spiritBoard;
+    reloadPreview();
   }
 
   async function loadExample(example) {
@@ -973,13 +1025,14 @@
 
 <div class="columns ml-4 mt-0 mb-1">
   <div class="column is-one-third pt-0">
-    <NameAndArt bind:spiritBoard />
+    <NameAndArt bind:spiritBoard {handPlace} />
     <SpecialRules bind:spiritBoard />
     <Growth bind:spiritBoard />
     <PresenceTracks bind:spiritBoard />
     <InnatePowers bind:spiritBoard />
     <div class="content mb-0 mt-2">Options</div>
     <CustomIcons customIcons={spiritBoard.customIcons} />
+    <ArtOverlays bind:spiritBoard {handPlace} />
     <LanguageOptions bind:spiritBoard />
     <CombinedTTS
       bind:combinedTTS

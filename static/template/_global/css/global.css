@@ -3,6 +3,11 @@
 /* Default icon size; every component sheet overrides this. */
 :root {
   --icon-h: 25px;
+  /* The dark brown of element-count numerals, threshold numbers and {or}. */
+  --numeral-brown: #431e0a;
+  /* Cap height of "Name Headings" (DKSnemandTall.otf, OS/2 sCapHeight 719 of
+     1000 units). Dividing a wanted letter height by this gives the font-size. */
+  --name-headings-cap: 0.719;
 }
 
 @font-face {
@@ -257,7 +262,10 @@ icon.mountain-presence,
 icon.ocean-presence {
   --icon-scale: 1.3;
 }
-icon.dahan {
+/* The {or} word is drawn dahan-high; see "{or} as a word" below. It takes the
+   scale on its ::after so contexts that give icon.or art keep their own. */
+icon.dahan,
+icon.or::after {
   --icon-scale: 0.95;
 }
 icon.sacred-site {
@@ -1295,6 +1303,46 @@ icon.medium {
 icon.large {
 }
 icon.huge {
+}
+
+/* ---- {or} as a word ----
+   {or} has no art of its own: it is the word "OR" in the headings face, with
+   capitals as tall as a dahan icon. The text lives in ::after so the markup
+   stays a bare <icon class="or"> and replaceIcon needs no special case.
+
+   A context where {or} already means something else (the divider image on
+   power cards and aspects, the backslash on a presence node) sets
+   `--or-word: none` in the rule that gives it art, which removes the word.
+   The same token is the hook for a translation: `--or-word: "ODER"`.
+
+   The word sits on the baseline of the text around it, like any other word:
+   an inline-flex box takes its baseline from its first item, which is the
+   ::after, so `vertical-align: baseline` on the host lines the letters up.
+   --or-trim is the size knob: capital height as a fraction of the dahan icon.
+
+   Everything that sizes the word sits on ::after. The host declarations do
+   nothing in the art contexts (min-width has no word to measure; the hosts
+   there are blocks or flex items, which ignore vertical-align), so those are
+   untouched. */
+icon.or {
+  min-width: max-content;
+  justify-content: center;
+  vertical-align: baseline;
+}
+
+icon.or::after {
+  content: var(--or-word, "OR");
+  --or-trim: 0.9;
+  --or-h: calc(var(--icon-h, 25px) * var(--icon-scale, 1) * var(--or-trim));
+  align-self: flex-end;
+  line-height: 1;
+  font-family: "Name Headings";
+  font-size: calc(var(--or-h) / var(--name-headings-cap));
+  font-style: normal;
+  font-weight: normal;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: var(--numeral-brown);
 }
 
 icon.is-no::after {

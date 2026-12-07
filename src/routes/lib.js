@@ -1,3 +1,5 @@
+import { sanitizeDocument } from "../lib/sanitize.js";
+
 export const addSpecialRule = (spiritBoard, ruleName = "", ruleEffect = "") => {
   let focusId = "ruleNameInput" + spiritBoard.specialRules.rules.length;
   spiritBoard.specialRules.rules.push({
@@ -691,10 +693,14 @@ const nextNode_DEPRECATED = (event) => {
   }
 };
 
+/**
+ * Fetch and parse a component file. The result is sanitized before any
+ * readHTML() sees it: loaded files are untrusted (see $lib/sanitize.js).
+ */
 export async function loadHTML(url) {
   let response = await fetch(url);
   let parser = new DOMParser();
-  return parser.parseFromString(await response.text(), "text/html");
+  return sanitizeDocument(parser.parseFromString(await response.text(), "text/html"));
 }
 
 /**
@@ -708,17 +714,38 @@ export async function loadHTML(url) {
  * @param {URL} baseURI
  * @returns {string|URL|null}
  */
+// True for every way "no image" has ended up in a save file. A missing path
+// used to be written out as the string "null" (setAttribute stringifies), and
+// loading that against a base URI then resolved it to "https://…/null", which
+// got saved in turn — so both the bare word and a URL whose last path segment
+// is it count as empty. Embedded images are never inspected: base64 can end in
+// "/null" by chance.
+export const isMissingImageURL = (url) => {
+  if (!url) {
+    return true;
+  }
+  const text = String(url).trim();
+  if (/^(data|blob):/i.test(text)) {
+    return false;
+  }
+  return /(^|\/)(null|undefined)$/.test(text);
+};
+
+// A scale attribute that was never set has likewise been saved as "null".
+export const cleanSavedValue = (value) =>
+  value === null || value === undefined || value === "null" || value === "undefined" ? "" : value;
+
 export const maybeResolveURL = (url, baseURI) => {
+  // Always "" for no image, never null: callers hand the result to
+  // setAttribute, which would write null back out as "null".
+  if (isMissingImageURL(url)) {
+    return "";
+  }
   // We can't resolve paths relative to `blob:` or `data:` URLs,
   // so we just return the given URL in that case, or if there is
   // no base URI.
   if (!baseURI || ["blob:", "data:"].includes(baseURI.protocol)) {
     return url;
-  } else {
-    if (url) {
-      return new URL(url, baseURI);
-    } else {
-      return null;
-    }
   }
+  return new URL(url, baseURI);
 };
