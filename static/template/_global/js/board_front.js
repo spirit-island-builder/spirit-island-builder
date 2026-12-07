@@ -1350,8 +1350,8 @@ function getScalingGainTextAndIcons(optionsString, resource, iconNamePrefix) {
 
   // Scaling gain
   if (scaling_entity || has_custom_text) {
-    gainIcons += `<badge class="${resource} per"><value>${scaling_value}</value></badge>`;
-    gainIcons += `<ring-icon class="per ${resource}">${customScalingIcon}</ring-icon>`;
+    let gainBadge = `<badge class="${resource} per"><value>${scaling_value}</value></badge>`;
+    gainIcons += `<ring-icon class="per ${resource}">${gainBadge}${customScalingIcon}</ring-icon>`;
     iconNamevars += "," + scaling_value + "," + scaling_entity;
     iconNamevars += has_custom_text ? "," + custom_text : "";
   }

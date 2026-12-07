@@ -724,7 +724,7 @@ badge.energy.per {
   z-index: 4;
   position: absolute;
   top: -26px;
-  left: 73px;
+  right: 25px;
 }
 
 badge.energy.per value {
@@ -748,10 +748,14 @@ badge.fear value {
 
 badge.fear.per {
   height: 75px;
-  width: 53px;
+  width: 48px;
   z-index: 1;
-  position: relative;
-  margin: -35px 0px 50px 0px;
+  position: absolute;
+  top: -20px;
+  right: 12px;
+  filter: drop-shadow(1px 0px 0px #ead38d) drop-shadow(-1px 0px 0px #ead38d)
+    drop-shadow(0px 1px 0px #ead38d) drop-shadow(0px -1px 0px #ead38d);
+  color: black;
 }
 
 badge.fear.per value {
@@ -792,9 +796,9 @@ cell-icons badge.damage value {
 
 cell-icons badge.damage icon {
   top: 5px;
-  filter: drop-shadow(1px 0px 0px) drop-shadow(-1px 0px 0px) drop-shadow(0px 1px 0px)
-    drop-shadow(0px -1px 0px);
-  color: #ead38d;
+  filter: drop-shadow(1px 0px 0px #ead38d) drop-shadow(-1px 0px 0px #ead38d)
+    drop-shadow(0px 1px 0px #ead38d) drop-shadow(0px -1px 0px #ead38d);
+  color: black;
 }
 
 /* Repeating Growth Options (Fractured Days). The badge.repeat injects into
@@ -831,7 +835,9 @@ ring-icon.per {
   background-image: url(../../images/board/CardPlayRing.png);
   background-repeat: no-repeat;
   background-size: contain;
-  height: 70px;
+  background-position: center;
+  height: 97px;
+  margin-top: -7px;
   width: 70px;
   z-index: 1;
   display: flex;
@@ -841,13 +847,18 @@ ring-icon.per {
 
 /* ring-icon.per.fear keeps the simple element art via the global element
    layer (it sits in the simple context list in global.css). */
-ring-icon.per icon {
+growth-cell ring-icon.per icon {
   background-repeat: no-repeat;
   background-size: contain;
   display: block;
   position: relative;
   z-index: 0;
   margin: 0px;
+  --icon-h: 45px;
+  --icon-scale: 1;
+}
+
+ring-icon.per icon.element {
   --icon-h: 50px;
 }
 
