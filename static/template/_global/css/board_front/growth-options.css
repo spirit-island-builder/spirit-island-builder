@@ -1132,9 +1132,10 @@ icon.take-power-card icon.gain-card-modifier.modifier-left {
 /* The optional third option (e.g. noforget) on the card's top-right corner,
    mirroring the left gem's inset. */
 icon.gain-card-modifier.modifier-right {
-  right: -18px;
+  right: 15px;
   top: 4px;
   --icon-h: 36px;
+  transform: translate(50%, -50%);
 }
 
 /* misc single-icon actions */
