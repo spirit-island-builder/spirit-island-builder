@@ -384,11 +384,14 @@ deep-layers {
   align-self: flex-start;
 }
 
-deep-layers > icon {
-  --icon-h: 37px;
+presence-node deep-layers > icon {
   position: absolute;
   background-position: center;
   transform: translate(-50%, -50%);
+}
+
+presence-node deep-layers > icon:not(.energy-blank) {
+  --icon-h: 37px;
 }
 
 deep-layers > icon.energy-blank {
