@@ -801,6 +801,31 @@ cell-icons badge.damage icon {
   color: black;
 }
 
+/* Defend (art + value face in global.css). defend(x) is the bare shield;
+   defend(x,y) carries .with-range on its stack and a {range-y} arrow below
+   a smaller shield. Starting values — calibrate freely. */
+cell-icons badge.defend {
+  --defend-outline: #e8cc38;
+  width: 84px;
+  height: 96px;
+  flex-shrink: 0;
+}
+
+cell-icons badge.defend value {
+  font-size: 40px;
+  line-height: 1;
+  left: 2px;
+}
+
+cell-icons.defend.with-range badge.defend {
+  width: 64px;
+  height: 64px;
+}
+
+cell-icons.defend.with-range badge.defend value {
+  font-size: 30px;
+}
+
 /* Repeating Growth Options (Fractured Days). The badge.repeat injects into
    the cell-icons root (absolutely positioned, no width contribution) — the
    old <repeat-wrapper> is gone. */

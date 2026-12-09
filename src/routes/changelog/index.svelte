@@ -21,6 +21,12 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <code>defend(x)</code> for growth and presence
+          tracks: the Defend shield with its value on it, reading "Defend x in one of your Lands".
+          <code>defend(x,y)</code> adds a range arrow for "Defend x at Range y" (in a presence
+          track, write <code>defend(x;y)</code>)
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <strong>Manually Place</strong> art by dragging it on
           the preview — spirit art, art overlays, and power card art. Drag to move, drag a corner or
           scroll to resize, and nudge with the arrow keys. The art stays behind the rest of the graphics

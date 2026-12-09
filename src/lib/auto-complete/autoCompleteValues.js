@@ -150,6 +150,14 @@ const growthValues = [
   { label: "damage-1", value: "damage-1", detail: [] },
   { label: "damage-2", value: "damage-2", detail: [] },
   {
+    label: "defend",
+    value: "defend()",
+    detail: [
+      "defend(x) : Defend x in one of your Lands",
+      "defend(x,y) : Defend x at range y (in a presence track, write defend(x;y))",
+    ],
+  },
+  {
     label: "destroy-presence",
     value: "destroy-presence()",
     detail: ["destroy-presence(x) : Destroy x of your Presence"],

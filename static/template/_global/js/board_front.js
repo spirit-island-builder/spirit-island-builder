@@ -942,6 +942,17 @@ const GROWTH_ACTION_RENDERERS = {
     growthText = damageText;
     return [growthIcons, growthText];
   },
+  // defend(x) — Defend x in one of your lands; defend(x,y) — Defend x at range y.
+  "defend"(growthAction) {
+    const matches = _innerParenRegex.exec(growthAction);
+    const [defend = "1", range] = matches ? _splitOptions(matches[1]) : [];
+    const stackClass = range ? "stack defend with-range" : "stack defend";
+    const rangeHTML = range ? `{range-${range}}` : "";
+    return [
+      `<cell-icons class="${stackClass}"><badge class="defend"><value>${defend}</value></badge>${rangeHTML}</cell-icons>`,
+      IconName(growthAction),
+    ];
+  },
   "gain-energy"(growthAction) {
     const matches = _outerParenRegex.exec(growthAction);
     return getScalingGainTextAndIcons(matches[1], "energy", "gain-energy");
@@ -3034,6 +3045,21 @@ function getPresenceNodeInnerHTML(
         addIconShadow = true;
         break;
       }
+      case "defend": {
+        // defend(x) — in one of your lands; defend(x;y) — at range y. Track
+        // values split on every comma, so ';' is the separator here; ',' is
+        // accepted too for a growth presence-track()/presence-node().
+        const matches = regExp.exec(fullOption);
+        const [defend = "1", range] = matches
+          ? matches[1].split(/[;,]/).map((str) => str.trim())
+          : [];
+        const badge = `<badge class="defend"><value>${defend}</value></badge>`;
+        inner = range
+          ? `<cell-icons class="stack defend with-range">${badge}{range-${range}}</cell-icons>`
+          : badge;
+        addIconShadow = true;
+        break;
+      }
       case "gain-power-card": {
         const iconText = fullOption;
         const matches = regExp.exec(fullOption);
@@ -4787,6 +4813,37 @@ function IconName(str, iconNum = 1) {
       }
       subText = localize[lang];
       break;
+    case "defend": {
+      // defend(x) / defend(x,y): num is the Defend value, txt the range.
+      const defendNum = num || 1;
+      if (txt) {
+        localize = {
+          en: `Defend ${defendNum} at Range ${txt}`,
+          fr: `Défense ${defendNum} à ${txt} de portée`,
+          de: `Verteidigung ${defendNum} mit ${txt} Reichweite`,
+          pl: `Obrona ${defendNum} w Zasięgu ${txt}`,
+          ar: `دفاع ${defendNum} في المدى ${txt}`,
+          zh: `距離${txt}防禦${defendNum}`,
+          hu: `Védelem ${defendNum} ${txt} távolságra`,
+          ko: `사정거리 ${txt}내에 방어 ${defendNum}`,
+          ja: `距離${txt}で防御${defendNum}`,
+        };
+      } else {
+        localize = {
+          en: `Defend ${defendNum} in one of your Lands`,
+          fr: `Défense ${defendNum} dans une de vos Régions`,
+          de: `Verteidigung ${defendNum} in 1 deiner Gebiete`,
+          pl: `Obrona ${defendNum} w jednej z twoich Krain`,
+          ar: `دفاع ${defendNum} في إحدى أراضيك`,
+          zh: `在你的1個區域防禦${defendNum}`,
+          hu: `Védelem ${defendNum} az egyik területeden`,
+          ko: `당신의 지역 중 한 곳에 방어 ${defendNum}`,
+          ja: `あなたの土地1つで防御${defendNum}`,
+        };
+      }
+      subText = localize[lang];
+      break;
+    }
     case "custom":
       subText = num;
       break;
