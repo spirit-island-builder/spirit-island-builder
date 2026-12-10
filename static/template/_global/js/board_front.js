@@ -2776,6 +2776,10 @@ function getPresenceNodeInnerHTML(
   for (let i = 0; i < splitOptions.length; i++) {
     let option = splitOptions[i].split("(")[0];
     let fullOption = splitOptions[i];
+    // Set by options drawn with a range or a move arrow. Sharing a node with
+    // other icons, they take the shadow themselves and the node loses its
+    // energy plate (fire+air keeps the plate; move-presence(1)+air does not).
+    let hasRangeOrArrow = false;
 
     // Convert number values into energy/plays
     if (!isNaN(option)) {
@@ -2904,6 +2908,7 @@ function getPresenceNodeInnerHTML(
           case "addmove":
           case "add-move":
             addMoveHelper = incarnaOptions[1] ? incarnaOptions[1] : "presence";
+            hasRangeOrArrow = true;
             inner =
               '<cell-icons class="stack incarna-add-move"><icon-row class="upper">+{backslash}{move-arrow}</icon-row><icon-row class="lower"><icon class="incarna add-move ' +
               customIncarnaIcon +
@@ -2928,6 +2933,7 @@ function getPresenceNodeInnerHTML(
           const tokenAdd = options[1];
           inner = `<cell-icons class="stack range-token"><icon-row class="plus">{misc-plus}{${tokenAdd}}</icon-row>{range-${range}}</cell-icons>`;
           splitOptions[i] = `add-token(${range},and,${tokenAdd})`;
+          hasRangeOrArrow = true;
           addEnergyRing = false;
           addIconShadow = true;
         }
@@ -2967,6 +2973,7 @@ function getPresenceNodeInnerHTML(
       case "move-presence": {
         const matches = regExp.exec(fullOption);
         let moveRange = 1;
+        hasRangeOrArrow = true;
         inner =
           "<track-move-presence>{presence}<value>" +
           moveRange +
@@ -3015,6 +3022,7 @@ function getPresenceNodeInnerHTML(
         const gainRange = matches[1];
         const custom_node = gainRange.split(";");
         inner = "{gain-range-" + custom_node[0] + "}";
+        hasRangeOrArrow = true;
         addEnergyRing = false;
         addIconShadow = true;
         if (numLocs > 1) {
@@ -3037,6 +3045,7 @@ function getPresenceNodeInnerHTML(
           let range = damageOptions[0];
           let damage = damageOptions[1];
           inner = `<badge class="damage with-range"><value>${damage}</value>{range-${range}}</badge>`;
+          hasRangeOrArrow = true;
         } else {
           // damage in one of your lands
           let damage = damageOptions[0];
@@ -3057,6 +3066,7 @@ function getPresenceNodeInnerHTML(
         inner = range
           ? `<cell-icons class="stack defend with-range">${badge}{range-${range}}</cell-icons>`
           : badge;
+        hasRangeOrArrow = Boolean(range);
         addIconShadow = true;
         break;
       }
@@ -3111,6 +3121,11 @@ function getPresenceNodeInnerHTML(
         inner = `{${iconText}}`;
         break;
       }
+    }
+
+    if (hasRangeOrArrow && numLocs > 1) {
+      addEnergyRing = false;
+      addIconShadow = true;
     }
 
     // placement
