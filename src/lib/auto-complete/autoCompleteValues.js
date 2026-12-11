@@ -138,6 +138,13 @@ const growthValues = [
     ],
   },
   {
+    label: "conditional",
+    value: "conditional()",
+    detail: [
+      "conditional(x,y,*your_text*) : Icon x, then ?=, then icon y. x and y are icon names; full-size growth icons like gain-power-card keep their normal size. The text is required.",
+    ],
+  },
+  {
     label: "custom",
     value: "custom()",
     detail: [
@@ -146,9 +153,32 @@ const growthValues = [
       "custom(*your_text*,text,x) : A custom growth option with the your custom text x in place of an icon.",
     ],
   },
-  { label: "damage", value: "damage()", detail: ["damage(x,y) : At range x, deal y Damage"] },
+  {
+    label: "damage",
+    value: "damage()",
+    detail: [
+      "damage(x,y) : At range x, deal y Damage",
+      "damage(x,y) : When y is an icon (element, token, etc.), 1 Damage per y in a Land, at range x",
+    ],
+  },
+  {
+    label: "custom-wide",
+    value: "custom-wide()",
+    detail: [
+      "custom-wide(*your_text*,x,...) : Same as custom(), with a wider space for the icons.",
+    ],
+  },
   { label: "damage-1", value: "damage-1", detail: [] },
   { label: "damage-2", value: "damage-2", detail: [] },
+  { label: "days-never-were", value: "days-never-were", detail: [] },
+  {
+    label: "defend",
+    value: "defend()",
+    detail: [
+      "defend(x) : Defend x in one of your Lands",
+      "defend(x,y) : Defend x at range y (in a presence track, write defend(x;y))",
+    ],
+  },
   {
     label: "destroy-presence",
     value: "destroy-presence()",
@@ -195,11 +225,14 @@ const growthValues = [
     value: "forget-power-card",
     detail: ["forget-power-card() : Forget a Power Card"],
   },
+  { label: "gain-card-pay-2", value: "gain-card-pay-2", detail: [] },
   {
     label: "gain-card-play",
     value: "gain-card-play()",
     detail: ["gain-card-play() : Gain +1 Card Play", "gain-card-play(x) : Gain +x Card Plays"],
   },
+  { label: "gain-1-time", value: "gain-1-time", detail: [] },
+  { label: "gain-2-time", value: "gain-2-time", detail: [] },
   {
     label: "gain-element",
     value: "gain-element()",
@@ -348,6 +381,11 @@ const growthValues = [
       "replace(x,y) : In your land, Replace entity x with entity y. Entity can be presence or other things too.",
       "replace(x,y,z) : At range x, Replace entity y with entity z.",
     ],
+  },
+  {
+    label: "then",
+    value: "then()",
+    detail: ["then(x,y) : x and y are growth options; the second follows the first"],
   },
   {
     label: "take-power-card",

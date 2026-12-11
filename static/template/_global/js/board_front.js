@@ -942,6 +942,17 @@ const GROWTH_ACTION_RENDERERS = {
     growthText = damageText;
     return [growthIcons, growthText];
   },
+  // defend(x) — Defend x in one of your lands; defend(x,y) — Defend x at range y.
+  "defend"(growthAction) {
+    const matches = _innerParenRegex.exec(growthAction);
+    const [defend = "1", range] = matches ? _splitOptions(matches[1]) : [];
+    const stackClass = range ? "stack defend with-range" : "stack defend";
+    const rangeHTML = range ? `{range-${range}}` : "";
+    return [
+      `<cell-icons class="${stackClass}"><badge class="defend"><value>${defend}</value></badge>${rangeHTML}</cell-icons>`,
+      IconName(growthAction),
+    ];
+  },
   "gain-energy"(growthAction) {
     const matches = _outerParenRegex.exec(growthAction);
     return getScalingGainTextAndIcons(matches[1], "energy", "gain-energy");
@@ -1168,6 +1179,19 @@ const GROWTH_ACTION_RENDERERS = {
       }
     }
     return [`<cell-icons class="custom" style='max-width:${blankWidth}px;'></cell-icons>`, ""];
+  },
+  // conditional(icon1,icon2,text) — icon1 ?= icon2. There is no stock wording
+  // for a condition, so the text is required; commas in it are kept.
+  "conditional"(growthAction, growthActionType, ctx) {
+    const [icon1, icon2, ...textParts] = _splitOptions(ctx.options || "");
+    const conditionalText = textParts.join(", ");
+    if (!icon1 || !icon2 || !conditionalText) {
+      throw new Error("conditional needs two icons and text, ie. conditional(fire,energy,My text)");
+    }
+    return [
+      `<cell-icons class="conditional"><icon-row class="conditional">{${icon1}}<span class="non-icon">?<span class="equals">=</span></span>{${icon2}}</icon-row></cell-icons>`,
+      conditionalText,
+    ];
   },
   "custom": _renderCustom,
   "custom-wide": _renderCustom,
@@ -2765,6 +2789,10 @@ function getPresenceNodeInnerHTML(
   for (let i = 0; i < splitOptions.length; i++) {
     let option = splitOptions[i].split("(")[0];
     let fullOption = splitOptions[i];
+    // Set by options drawn with a range or a move arrow. Sharing a node with
+    // other icons, they take the shadow themselves and the node loses its
+    // energy plate (fire+air keeps the plate; move-presence(1)+air does not).
+    let hasRangeOrArrow = false;
 
     // Convert number values into energy/plays
     if (!isNaN(option)) {
@@ -2893,6 +2921,7 @@ function getPresenceNodeInnerHTML(
           case "addmove":
           case "add-move":
             addMoveHelper = incarnaOptions[1] ? incarnaOptions[1] : "presence";
+            hasRangeOrArrow = true;
             inner =
               '<cell-icons class="stack incarna-add-move"><icon-row class="upper">+{backslash}{move-arrow}</icon-row><icon-row class="lower"><icon class="incarna add-move ' +
               customIncarnaIcon +
@@ -2917,6 +2946,7 @@ function getPresenceNodeInnerHTML(
           const tokenAdd = options[1];
           inner = `<cell-icons class="stack range-token"><icon-row class="plus">{misc-plus}{${tokenAdd}}</icon-row>{range-${range}}</cell-icons>`;
           splitOptions[i] = `add-token(${range},and,${tokenAdd})`;
+          hasRangeOrArrow = true;
           addEnergyRing = false;
           addIconShadow = true;
         }
@@ -2956,6 +2986,7 @@ function getPresenceNodeInnerHTML(
       case "move-presence": {
         const matches = regExp.exec(fullOption);
         let moveRange = 1;
+        hasRangeOrArrow = true;
         inner =
           "<track-move-presence>{presence}<value>" +
           moveRange +
@@ -3004,6 +3035,7 @@ function getPresenceNodeInnerHTML(
         const gainRange = matches[1];
         const custom_node = gainRange.split(";");
         inner = "{gain-range-" + custom_node[0] + "}";
+        hasRangeOrArrow = true;
         addEnergyRing = false;
         addIconShadow = true;
         if (numLocs > 1) {
@@ -3026,11 +3058,28 @@ function getPresenceNodeInnerHTML(
           let range = damageOptions[0];
           let damage = damageOptions[1];
           inner = `<badge class="damage with-range"><value>${damage}</value>{range-${range}}</badge>`;
+          hasRangeOrArrow = true;
         } else {
           // damage in one of your lands
           let damage = damageOptions[0];
           inner = `<badge class="damage"><value>${damage}</value></badge>`;
         }
+        addIconShadow = true;
+        break;
+      }
+      case "defend": {
+        // defend(x) — in one of your lands; defend(x;y) — at range y. Track
+        // values split on every comma, so ';' is the separator here; ',' is
+        // accepted too for a growth presence-track()/presence-node().
+        const matches = regExp.exec(fullOption);
+        const [defend = "1", range] = matches
+          ? matches[1].split(/[;,]/).map((str) => str.trim())
+          : [];
+        const badge = `<badge class="defend"><value>${defend}</value></badge>`;
+        inner = range
+          ? `<cell-icons class="stack defend with-range">${badge}{range-${range}}</cell-icons>`
+          : badge;
+        hasRangeOrArrow = Boolean(range);
         addIconShadow = true;
         break;
       }
@@ -3085,6 +3134,11 @@ function getPresenceNodeInnerHTML(
         inner = `{${iconText}}`;
         break;
       }
+    }
+
+    if (hasRangeOrArrow && numLocs > 1) {
+      addEnergyRing = false;
+      addIconShadow = true;
     }
 
     // placement
@@ -4746,7 +4800,21 @@ function IconName(str, iconNum = 1) {
       break;
     case "damage":
       if (txt) {
-        if (isNaN(txt)) {
+        if (elementNames.has(txt)) {
+          // Elements are counted on the spirit, not in the land.
+          let elementName = IconName(txt);
+          localize = {
+            en: `1 Damage per ${elementName} Showing`,
+            fr: `1 Dégât par ${elementName} Présent`,
+            de: `1 Schaden pro ausliegendem ${elementName}`,
+            pl: `1 Obrażenie za każdy widoczny ${elementName}`,
+            ar: `1 ضرر لكل ${elementName} ظاهر`,
+            zh: `每個顯示的${elementName}造成1點傷害`,
+            hu: `1 Sebzés minden látható ${elementName} után`,
+            ko: `표시된 ${elementName}당 피해 1`,
+            ja: `表示されている${elementName}ごとに1ダメージ`,
+          };
+        } else if (isNaN(txt)) {
           let tokenName = IconName(txt);
           localize = {
             en: `1 Damage per ${tokenName} in a Land`,
@@ -4787,6 +4855,37 @@ function IconName(str, iconNum = 1) {
       }
       subText = localize[lang];
       break;
+    case "defend": {
+      // defend(x) / defend(x,y): num is the Defend value, txt the range.
+      const defendNum = num || 1;
+      if (txt) {
+        localize = {
+          en: `Defend ${defendNum} at Range ${txt}`,
+          fr: `Défense ${defendNum} à ${txt} de portée`,
+          de: `Verteidigung ${defendNum} mit ${txt} Reichweite`,
+          pl: `Obrona ${defendNum} w Zasięgu ${txt}`,
+          ar: `دفاع ${defendNum} في المدى ${txt}`,
+          zh: `距離${txt}防禦${defendNum}`,
+          hu: `Védelem ${defendNum} ${txt} távolságra`,
+          ko: `사정거리 ${txt}내에 방어 ${defendNum}`,
+          ja: `距離${txt}で防御${defendNum}`,
+        };
+      } else {
+        localize = {
+          en: `Defend ${defendNum} in one of your Lands`,
+          fr: `Défense ${defendNum} dans une de vos Régions`,
+          de: `Verteidigung ${defendNum} in 1 deiner Gebiete`,
+          pl: `Obrona ${defendNum} w jednej z twoich Krain`,
+          ar: `دفاع ${defendNum} في إحدى أراضيك`,
+          zh: `在你的1個區域防禦${defendNum}`,
+          hu: `Védelem ${defendNum} az egyik területeden`,
+          ko: `당신의 지역 중 한 곳에 방어 ${defendNum}`,
+          ja: `あなたの土地1つで防御${defendNum}`,
+        };
+      }
+      subText = localize[lang];
+      break;
+    }
     case "custom":
       subText = num;
       break;

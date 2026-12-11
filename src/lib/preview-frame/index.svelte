@@ -137,7 +137,7 @@
     stacked: {
       front: (sheet, sheets) => [
         `FRONTS ABOVE BACKS (sheet ${sheet} of ${sheets}). Print single-sided at Actual Size / 100% - turn off 'Fit to page'.`,
-        "Each card's back is directly below its front.",
+        "Each card's back is directly below its front. Fold on the line between them and both sides read the right way up.",
       ],
     },
   };
@@ -213,7 +213,9 @@
    *  of backs; "fronts" / "backs": just that side, for printers that can't
    *  print both. Every back is mirrored left-right so it lands behind its own
    *  front. "stacked": single-sided, each row of fronts has a row of backs
-   *  directly below it. `gap` (inches) separates the cards, for cutters that
+   *  directly below it, turned by `stackedBackTurn` degrees (0 or 180) so that
+   *  folding the pair along the line between them leaves both sides the right
+   *  way up. `gap` (inches) separates the cards, for cutters that
    *  need room between them; 0 butts them together so one cut frees two. */
   export const getCardSheetPDF = async (
     fileName,
@@ -223,7 +225,8 @@
     mode = "duplex",
     wid = 2.48,
     hit = 3.465,
-    gap = 0
+    gap = 0,
+    stackedBackTurn = 180
   ) => {
     showToast(`💾 Saving file locally`);
     const doc = new jsPDF({ orientation: "landscape", unit: "in", format: pageType });
@@ -283,7 +286,15 @@
           const y = y0 + Math.floor(n / cols) * 2 * stepY;
           doc.addImage(frontImages[s * perSheet + n], "JPEG", x, y, wid, hit);
           // Same alias each time, so the back image is embedded only once.
-          doc.addImage(backImage, "JPEG", x, y + stepY, wid, hit, "cardBack");
+          if (stackedBackTurn === 180) {
+            // jsPDF turns an image about the bottom-left corner of the box it
+            // is given, so a half turn lands it one box right and one box
+            // down: hand it the box up and to the right of the target.
+            const by = y + stepY - hit;
+            doc.addImage(backImage, "JPEG", x + wid, by, wid, hit, "cardBack", undefined, 180);
+          } else {
+            doc.addImage(backImage, "JPEG", x, y + stepY, wid, hit, "cardBack");
+          }
         });
         continue;
       }

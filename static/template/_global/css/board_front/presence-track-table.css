@@ -300,6 +300,7 @@ presence-node.right-subtext subtext {
    Children are flex-centered in the 130px anchor box, so the per-family
    deltas below express nudges as left/top from CENTER. */
 presence-node-multi {
+  --multi-shadow-h: 94px; /* the shadow backing behind one grouped icon */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -361,12 +362,26 @@ presence-node-multi node-plate.plays value {
 }
 
 presence-node-multi node-plate.shadow {
-  --plate-h: 94px;
+  --plate-h: var(--multi-shadow-h);
   position: absolute;
   left: calc(50% - 2.5px);
   top: calc(50% - 8px);
   transform: translate(-50%, -50%);
   z-index: 0;
+}
+
+/* Grouped range/arrow icons that carry no shadow of their own (gain-range
+   wraps itself in the plate above; move-presence draws its own, section 9).
+   The anchor paints the shadow behind its flex-centered child. Starting
+   position is the anchor's center — calibrate freely. */
+presence-node-multi.add-shadow:has(
+    > badge.damage.with-range,
+    > cell-icons.defend.with-range,
+    > cell-icons.range-token,
+    > cell-icons.incarna-add-move
+  ) {
+  background: url("../../images/customIcons/Presence Track Back.png") center / var(--multi-shadow-h)
+    no-repeat;
 }
 
 /* ===== 8. Deep layers (^ notation) =====
@@ -384,11 +399,14 @@ deep-layers {
   align-self: flex-start;
 }
 
-deep-layers > icon {
-  --icon-h: 37px;
+presence-node deep-layers > icon {
   position: absolute;
   background-position: center;
   transform: translate(-50%, -50%);
+}
+
+presence-node deep-layers > icon:not(.energy-blank) {
+  --icon-h: 37px;
 }
 
 deep-layers > icon.energy-blank {
@@ -592,15 +610,17 @@ presence-node-multi icon.gain-power-card-blank {
 
 presence-node range {
   height: 43px;
-  width: 80px;
+  width: 61px;
   margin-top: 0px;
   margin-bottom: 0px;
   line-height: 28px;
-  background-position-y: 29px;
+  background-position-y: 26px;
 }
 
 presence-node-multi range {
-  width: 64px;
+  width: 41px;
+  left: -11px;
+  top: -11px;
 }
 
 /* ===== 13. Damage & badges ===== */
@@ -621,6 +641,70 @@ presence-node badge.damage value {
   display: inline-block;
   position: relative;
   top: 13px;
+}
+
+/* defend(x) / defend(x;y): the shared defend badge (art + value face in
+   global.css). The at-range form rides a cell-icons stack with its {range-y}
+   arrow below a smaller shield. The value rules size the digit down from
+   the presence-node value rule's 48px. Starting values — calibrate freely. */
+presence-node badge.defend {
+  --defend-outline: #edd3b9;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+presence-node badge.defend value {
+  font-size: 44px;
+  line-height: 1;
+  left: 2px;
+}
+
+presence-node cell-icons.defend {
+  height: auto;
+}
+
+presence-node cell-icons.defend.with-range badge.defend {
+  width: 56px;
+  height: 56px;
+}
+
+presence-node cell-icons.defend.with-range badge.defend value {
+  font-size: 26px;
+}
+
+/* The range digit: one size in a track node and in a growth ring (where the
+   growth-cell range-value rule would otherwise lift it under the shield). */
+presence-node cell-icons.defend range-value {
+  font-size: 32px;
+  top: 0px;
+  bottom: auto;
+  left: 0px;
+}
+
+presence-node-multi cell-icons.defend range-value {
+  font-size: 28px;
+}
+
+presence-node-multi badge.defend {
+  width: 64px;
+  height: 64px;
+}
+
+presence-node-multi badge.defend value {
+  font-size: 26px;
+}
+
+presence-node-multi cell-icons.defend.with-range badge.defend {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  left: 13px;
+  top: 7px;
+}
+
+presence-node-multi cell-icons.defend.with-range badge.defend value {
+  font-size: 24px;
 }
 
 /* gain-card-play(n): the shared gain-plays badge — art from the badge family

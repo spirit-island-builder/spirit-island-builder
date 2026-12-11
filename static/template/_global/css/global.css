@@ -1467,6 +1467,24 @@ badge.gain-plays {
   background-image: url("../images/board/NewIcons/Cardplay Gain Blank.png");
 }
 
+/* defend(x) / defend(x,y): the Defend shield with its value on top, set in
+   the badge family's Energy Font with an outline so it reads on the black art.
+   Box sizes live with the contexts (growth-options.css section 8,
+   presence-track-table.css section 13). */
+badge.defend {
+  background-image: url("../images/board/NewIcons/Defend.png");
+}
+
+badge.defend value {
+  color: black;
+  /* --defend-outline: the outline colour, set per context (growth and the
+     presence tracks each match their own background). */
+  --_o: var(--defend-outline, #fff);
+  text-shadow: -2px 2px 0 var(--_o), 2px 2px 0 var(--_o), 2px -2px 0 var(--_o),
+    -2px -2px 0 var(--_o), 0 2px 0 var(--_o), 0 -2px 0 var(--_o), 2px 0 0 var(--_o),
+    -2px 0 0 var(--_o);
+}
+
 /* ---- Inline rules text ----
    Icons sitting in running text. The box model (display, background-*) comes
    from the bare `icon` rule above; this layer only holds what running text
