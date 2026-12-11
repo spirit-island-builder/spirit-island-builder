@@ -106,6 +106,8 @@ export const fixtures = [
   { name: "custom-with-icon", attrs: { values: "custom(My custom action,fire)" } },
   { name: "custom-wide", attrs: { values: "custom-wide(A wide custom action,fire,water)" } },
   { name: "custom-text-icon", attrs: { values: "custom(My custom action,text,ABC)" } },
+  { name: "conditional", attrs: { values: "conditional(fire,energy,If Fire, gain 1 Energy)" } },
+  { name: "conditional-no-text", attrs: { values: "conditional(fire,energy)" } },
 
   // fear (shares the scaling-gain helper with gain-energy)
   { name: "fear-flat", attrs: { values: "fear(2)" } },

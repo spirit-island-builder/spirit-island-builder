@@ -21,6 +21,10 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <code>conditional(icon1,icon2,text)</code> for growth:
+          two icons with a ?= between them. The text is yours to write, and is required
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <code>defend(x)</code> for growth and presence
           tracks: the Defend shield with its value on it, reading "Defend x in one of your Lands".
           <code>defend(x,y)</code> adds a range arrow for "Defend x at Range y" (in a presence

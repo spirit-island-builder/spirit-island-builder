@@ -534,6 +534,50 @@ icon-row.replace icon {
   top: -3px;
 }
 
+/* conditional(icon1,icon2,text): "X ?= Y" on one line; the font sizes the
+   ?= characters. Starting values — calibrate freely. */
+cell-icons.conditional {
+  justify-content: center;
+}
+
+/* --icon-h here is the size for ordinary icons (tokens, elements). The
+   full-size growth icons (gain-power-card, reclaim, ...) set --icon-h on
+   themselves in section 11, which beats this inherited value, so they keep
+   their normal size without being listed here. */
+icon-row.conditional {
+  --icon-h: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 34px;
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+icon-row.conditional icon {
+  margin: 0px;
+}
+
+/* The right icon takes its natural width: the 90px min-width the wide growth
+   icons carry would push it away from the ?=. */
+icon-row.conditional icon:last-child {
+  min-width: unset;
+}
+
+/* The heading font's = is too thin to read at this size, so the = alone is
+   set in Lato; the ? stays in the heading font. */
+icon-row.conditional .non-icon {
+  font-size: 34px;
+  margin: 0px;
+}
+
+icon-row.conditional .equals {
+  font-family: "Lato SemiBold";
+  font-weight: bold;
+}
+
 icon.replace-with,
 icon.replace-this,
 icon.replace-this-no-range,
@@ -795,10 +839,11 @@ cell-icons badge.damage value {
 }
 
 cell-icons badge.damage icon {
-  top: 5px;
+  top: 12px;
   filter: drop-shadow(1px 0px 0px #ead38d) drop-shadow(-1px 0px 0px #ead38d)
     drop-shadow(0px 1px 0px #ead38d) drop-shadow(0px -1px 0px #ead38d);
   color: black;
+  --icon-h: 39px;
 }
 
 /* Defend (art + value face in global.css). defend(x) is the bare shield;

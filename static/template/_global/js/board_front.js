@@ -1180,6 +1180,19 @@ const GROWTH_ACTION_RENDERERS = {
     }
     return [`<cell-icons class="custom" style='max-width:${blankWidth}px;'></cell-icons>`, ""];
   },
+  // conditional(icon1,icon2,text) — icon1 ?= icon2. There is no stock wording
+  // for a condition, so the text is required; commas in it are kept.
+  "conditional"(growthAction, growthActionType, ctx) {
+    const [icon1, icon2, ...textParts] = _splitOptions(ctx.options || "");
+    const conditionalText = textParts.join(", ");
+    if (!icon1 || !icon2 || !conditionalText) {
+      throw new Error("conditional needs two icons and text, ie. conditional(fire,energy,My text)");
+    }
+    return [
+      `<cell-icons class="conditional"><icon-row class="conditional">{${icon1}}<span class="non-icon">?<span class="equals">=</span></span>{${icon2}}</icon-row></cell-icons>`,
+      conditionalText,
+    ];
+  },
   "custom": _renderCustom,
   "custom-wide": _renderCustom,
   "add-token"(growthAction) {
@@ -4787,7 +4800,21 @@ function IconName(str, iconNum = 1) {
       break;
     case "damage":
       if (txt) {
-        if (isNaN(txt)) {
+        if (elementNames.has(txt)) {
+          // Elements are counted on the spirit, not in the land.
+          let elementName = IconName(txt);
+          localize = {
+            en: `1 Damage per ${elementName} Showing`,
+            fr: `1 Dégât par ${elementName} Présent`,
+            de: `1 Schaden pro ausliegendem ${elementName}`,
+            pl: `1 Obrażenie za każdy widoczny ${elementName}`,
+            ar: `1 ضرر لكل ${elementName} ظاهر`,
+            zh: `每個顯示的${elementName}造成1點傷害`,
+            hu: `1 Sebzés minden látható ${elementName} után`,
+            ko: `표시된 ${elementName}당 피해 1`,
+            ja: `表示されている${elementName}ごとに1ダメージ`,
+          };
+        } else if (isNaN(txt)) {
           let tokenName = IconName(txt);
           localize = {
             en: `1 Damage per ${tokenName} in a Land`,
