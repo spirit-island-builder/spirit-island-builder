@@ -1,69 +1,465 @@
 [
   {
+    "background": "/template/_global/images/board/Presence_Without_Text.png",
     "examples": [
       {
         "name": "Blue Lightning",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluelightning.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluelightning.png",
+        "tags": {
+          "color": ["blue"],
+          "texture": ["lightning"],
+          "vibe": ["fierce", "bright"]
+        }
       },
       {
         "name": "Brown Earth",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-brownearth.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-brownearth.png",
+        "tags": {
+          "color": ["brown"],
+          "texture": ["earth"],
+          "vibe": ["natural"]
+        }
       },
       {
         "name": "Green Grass",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-greengrass.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-greengrass.png",
+        "tags": {
+          "color": ["green"],
+          "texture": ["plant", "organic"],
+          "vibe": ["natural", "calm"]
+        }
       },
       {
         "name": "Blue Water",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluewater.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluewater.png",
+        "tags": {
+          "color": ["blue"],
+          "texture": ["water"],
+          "vibe": ["calm"]
+        }
       },
       {
         "name": "Red Lava",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-redlava.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-redlava.png",
+        "tags": {
+          "color": ["red", "black"],
+          "texture": ["fire", "stone"],
+          "vibe": ["fierce", "dark"]
+        }
       },
       {
         "name": "Red Mist",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-redmist.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-redmist.png",
+        "tags": {
+          "color": ["red"],
+          "texture": ["mist"],
+          "vibe": ["eerie"]
+        }
       },
       {
         "name": "Purple Fractal Mist",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-fractalmist.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-fractalmist.png",
+        "tags": {
+          "color": ["purple", "white"],
+          "texture": ["mist", "crystal"],
+          "vibe": ["mystical"]
+        }
       },
       {
         "name": "Smoke",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smoke.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smoke.png",
+        "tags": {
+          "color": ["white", "gray"],
+          "texture": ["smoke"],
+          "vibe": ["calm"]
+        }
       },
       {
         "name": "Smoke Black",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smokeblack.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smokeblack.png",
+        "tags": {
+          "color": ["black"],
+          "texture": ["smoke"],
+          "vibe": ["dark"]
+        }
       },
       {
         "name": "Smoke Fire",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smokefire.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smokefire.png",
+        "tags": {
+          "color": ["black", "orange"],
+          "texture": ["smoke", "fire"],
+          "vibe": ["dark", "fierce"]
+        }
       },
       {
         "name": "Purple Smoke",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-purplesmoke.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-purplesmoke.png",
+        "tags": {
+          "color": ["purple"],
+          "texture": ["smoke"],
+          "vibe": ["mystical", "dark"]
+        }
       },
       {
         "name": "Blue Metal",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluemetal.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluemetal.png",
+        "tags": {
+          "color": ["gray", "blue"],
+          "texture": ["metal"],
+          "vibe": ["cold"]
+        }
       },
       {
         "name": "Stonetile",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-stonetile.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-stonetile.png",
+        "tags": {
+          "color": ["brown"],
+          "texture": ["stone"],
+          "vibe": ["natural"]
+        }
       },
       {
         "name": "Lightning & Clouds",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-thundercloud.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-thundercloud.png",
+        "tags": {
+          "color": ["teal", "blue"],
+          "texture": ["lightning", "sky"],
+          "vibe": ["fierce"]
+        }
       },
       {
         "name": "Rainbow",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-rainbow.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-rainbow.png",
+        "tags": {
+          "color": ["multicolor"],
+          "texture": ["gradient"],
+          "vibe": ["bright"]
+        }
       },
       {
         "name": "Blue Sparkles",
-        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluesparkles.png"
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bluesparkles.png",
+        "tags": {
+          "color": ["teal", "black"],
+          "texture": ["sparkle"],
+          "vibe": ["mystical", "dark"]
+        }
+      },
+      {
+        "name": "Golden Sun",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-goldensun.png",
+        "tags": {
+          "color": ["yellow", "orange"],
+          "texture": ["fire", "smoke"],
+          "vibe": ["bright", "warm"]
+        }
+      },
+      {
+        "name": "Frost",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-frost.png",
+        "tags": {
+          "color": ["blue", "white"],
+          "texture": ["ice", "crystal"],
+          "vibe": ["cold", "calm"]
+        }
+      },
+      {
+        "name": "Deep Ocean",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-deepocean.png",
+        "tags": {
+          "color": ["blue", "teal"],
+          "texture": ["water"],
+          "vibe": ["calm", "dark"]
+        }
+      },
+      {
+        "name": "Night Sky",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-nightsky.png",
+        "tags": {
+          "color": ["purple", "black"],
+          "texture": ["sky", "sparkle"],
+          "vibe": ["mystical", "dark"]
+        }
+      },
+      {
+        "name": "Desert Sand",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-desertsand.png",
+        "tags": {
+          "color": ["brown", "yellow"],
+          "texture": ["earth"],
+          "vibe": ["warm", "natural"]
+        }
+      },
+      {
+        "name": "Crimson",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-crimson.png",
+        "tags": {
+          "color": ["red"],
+          "texture": ["mist"],
+          "vibe": ["fierce", "dark"]
+        }
+      },
+      {
+        "name": "White Mist",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-whitemist.png",
+        "tags": {
+          "color": ["white", "gray"],
+          "texture": ["mist"],
+          "vibe": ["calm", "cold"]
+        }
+      },
+      {
+        "name": "Swamp",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-swamp.png",
+        "tags": {
+          "color": ["green", "brown"],
+          "texture": ["water", "plant"],
+          "vibe": ["eerie", "natural"]
+        }
+      },
+      {
+        "name": "Sunset",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-sunset.png",
+        "tags": {
+          "color": ["orange", "pink", "purple", "multicolor"],
+          "texture": ["gradient", "sky"],
+          "vibe": ["warm"]
+        }
+      },
+      {
+        "name": "Pink Blossom",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-blossom.png",
+        "tags": {
+          "color": ["pink"],
+          "texture": ["plant", "sparkle"],
+          "vibe": ["calm", "bright"]
+        }
+      },
+      {
+        "name": "Gold Metal",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-goldmetal.png",
+        "tags": {
+          "color": ["gold", "yellow"],
+          "texture": ["metal"],
+          "vibe": ["bright", "warm"]
+        }
+      },
+      {
+        "name": "Granite",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-granite.png",
+        "tags": {
+          "color": ["gray"],
+          "texture": ["stone"],
+          "vibe": ["natural"]
+        }
+      },
+      {
+        "name": "Embers",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-embers.png",
+        "tags": {
+          "color": ["black", "orange"],
+          "texture": ["fire", "stone"],
+          "vibe": ["dark", "fierce"]
+        }
+      },
+      {
+        "name": "Aurora",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-aurora.png",
+        "tags": {
+          "color": ["blue", "teal", "green", "purple"],
+          "texture": ["sky"],
+          "vibe": ["mystical", "cold"]
+        }
+      },
+      {
+        "name": "Yellow Lightning",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-yellowlightning.png",
+        "tags": {
+          "color": ["yellow", "purple"],
+          "texture": ["lightning", "sky"],
+          "vibe": ["fierce", "dark"]
+        }
+      },
+      {
+        "name": "Teal Mist",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-tealmist.png",
+        "tags": {
+          "color": ["teal"],
+          "texture": ["mist"],
+          "vibe": ["calm", "mystical"]
+        }
+      },
+      {
+        "name": "Shadow Void",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-shadowvoid.png",
+        "tags": {
+          "color": ["black", "purple"],
+          "texture": ["mist", "smoke"],
+          "vibe": ["dark", "eerie"]
+        }
+      },
+      {
+        "name": "Storm Clouds",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-stormclouds.png",
+        "tags": {
+          "color": ["gray", "blue"],
+          "texture": ["sky", "mist"],
+          "vibe": ["dark", "cold"]
+        }
+      },
+      {
+        "name": "Coral Reef",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-coralreef.png",
+        "tags": {
+          "color": ["orange", "pink", "teal"],
+          "texture": ["water", "organic"],
+          "vibe": ["bright", "natural"]
+        }
+      },
+      {
+        "name": "Obsidian",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-obsidian.png",
+        "tags": {
+          "color": ["black"],
+          "texture": ["stone", "metal"],
+          "vibe": ["dark", "cold"]
+        }
+      },
+      {
+        "name": "Amethyst",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-amethyst.png",
+        "tags": {
+          "color": ["purple"],
+          "texture": ["crystal"],
+          "vibe": ["mystical"]
+        }
+      },
+      {
+        "name": "Emerald",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-emerald.png",
+        "tags": {
+          "color": ["green"],
+          "texture": ["crystal"],
+          "vibe": ["mystical", "bright"]
+        }
+      },
+      {
+        "name": "Bone",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bone.png",
+        "tags": {
+          "color": ["white", "brown"],
+          "texture": ["earth"],
+          "vibe": ["eerie"]
+        }
+      },
+      {
+        "name": "Mossy Stone",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-mossystone.png",
+        "tags": {
+          "color": ["gray", "green"],
+          "texture": ["stone", "plant", "organic"],
+          "vibe": ["natural"]
+        }
+      },
+      {
+        "name": "River Rapids",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-rapids.png",
+        "tags": {
+          "color": ["blue", "white"],
+          "texture": ["water"],
+          "vibe": ["fierce", "bright"]
+        }
+      },
+      {
+        "name": "Spirit Glow",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-spiritglow.png",
+        "tags": {
+          "color": ["teal", "black"],
+          "texture": ["lightning", "mist"],
+          "vibe": ["mystical", "eerie", "dark"]
+        }
+      },
+      {
+        "name": "Dawn",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-dawn.png",
+        "tags": {
+          "color": ["pink", "orange", "blue", "multicolor"],
+          "texture": ["gradient", "sky"],
+          "vibe": ["calm", "bright", "warm"]
+        }
+      },
+      {
+        "name": "Twilight",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-twilight.png",
+        "tags": {
+          "color": ["blue", "purple", "pink", "multicolor"],
+          "texture": ["gradient", "sky", "sparkle"],
+          "vibe": ["mystical", "calm"]
+        }
+      },
+      {
+        "name": "Vines",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-vines.png",
+        "tags": {
+          "color": ["brown", "green"],
+          "texture": ["plant", "organic"],
+          "vibe": ["natural"]
+        }
+      },
+      {
+        "name": "Amber",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-amber.png",
+        "tags": {
+          "color": ["orange", "gold", "yellow"],
+          "texture": ["crystal"],
+          "vibe": ["warm", "bright"]
+        }
+      },
+      {
+        "name": "Snow",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-snow.png",
+        "tags": {
+          "color": ["white", "blue"],
+          "texture": ["ice"],
+          "vibe": ["cold", "calm"]
+        }
+      },
+      {
+        "name": "Copper & Verdigris",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-copper.png",
+        "tags": {
+          "color": ["orange", "brown", "teal"],
+          "texture": ["metal"],
+          "vibe": ["warm"]
+        }
+      },
+      {
+        "name": "Cracked Earth",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-crackedearth.png",
+        "tags": {
+          "color": ["brown"],
+          "texture": ["earth", "stone"],
+          "vibe": ["natural", "warm"]
+        }
+      },
+      {
+        "name": "Sea Foam",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-seafoam.png",
+        "tags": {
+          "color": ["teal", "white"],
+          "texture": ["water"],
+          "vibe": ["calm", "bright"]
+        }
+      },
+      {
+        "name": "Wind",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-wind.png",
+        "tags": {
+          "color": ["blue", "white"],
+          "texture": ["sky"],
+          "vibe": ["calm", "bright", "cold"]
+        }
       }
     ]
   }

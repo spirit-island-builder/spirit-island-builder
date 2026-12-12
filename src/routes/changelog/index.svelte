@@ -21,6 +21,11 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> Many more <strong>Pre-Made Banners</strong> for the name
+          and presence tracks — sun, frost, ocean, night sky, sand, embers, aurora, stone, crystal and
+          more. The banner list can be filtered by color, texture or vibe
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <code>conditional(icon1,icon2,text)</code> for growth:
           two icons with a ?= between them. The text is yours to write, and is required
         </li>
