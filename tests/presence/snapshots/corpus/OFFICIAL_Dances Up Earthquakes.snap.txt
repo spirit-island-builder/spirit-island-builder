@@ -153,7 +153,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(https://dev.spirit-island-builder.pages.dev/template/MyCustomContent/BannerExamples/banner-redlava.png); background-size: 100% 80%;">
+<track-banner-art class="energy-track">
+<img src="https://dev.spirit-island-builder.pages.dev/template/MyCustomContent/BannerExamples/banner-redlava.png" alt="" style="height: 80%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(https://dev.spirit-island-builder.pages.dev/template/MyCustomContent/BannerExamples/banner-redlava.png); background-size: 100% 80%;">
+<track-banner-art class="plays-track">
+<img src="https://dev.spirit-island-builder.pages.dev/template/MyCustomContent/BannerExamples/banner-redlava.png" alt="" style="height: 80%;">
 </track-banner-art>

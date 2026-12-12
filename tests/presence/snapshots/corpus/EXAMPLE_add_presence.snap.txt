@@ -58,7 +58,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(null); background-size: 100% nullpx;">
+<track-banner-art class="energy-track">
+<img src="null" alt="">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(null); background-size: 100% nullpx;">
+<track-banner-art class="plays-track">
+<img src="null" alt="">
 </track-banner-art>

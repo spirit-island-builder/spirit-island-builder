@@ -1465,7 +1465,7 @@ growth presence-track presence-node {
   margin-left: 10px;
 }
 
-/* Height matches the real tracks' track-banner-art; the inline background-size
+/* Height matches the real tracks' track-banner-art; the inline height on its <img>
    carries the user's banner-v-scale through. addGrowthTrackBanners runs the art
    out to the growth panel's left edge, so it overlaps whatever sits to its left
    — z-index puts it between the panel art (growth-bottom is -2,

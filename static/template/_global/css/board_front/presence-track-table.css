@@ -198,11 +198,21 @@ track-banner-art {
   height: 130px;
   top: 0px;
   left: 0px;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center left;
+  /* centers the art vertically, and clips it when banner-v-scale is taller
+     than the box — what the old background-position/-size did */
+  align-items: center;
+  overflow: hidden;
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+/* The art itself. makeTrackBannerArt writes banner-v-scale as an inline
+   height; width always spans the box, so the image stretches to fit. */
+track-banner-art > img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
 }
 
 track-banner-art.combined-track {

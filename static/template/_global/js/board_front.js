@@ -1884,10 +1884,15 @@ function buildPresenceTracks() {
 // Builds the <track-banner-art> element for one track. Where it then goes
 // differs: the presence tracks park theirs on <board> and addTrackBanners moves
 // and measures them, while a growth presence-track() nests its own.
+//
+// The art is an <img> stretched to the box's width and to banner-v-scale in
+// height, not a CSS background: the image export (dom-to-image-more) rewrites
+// every element's `background` shorthand, and in some browsers that drops
+// background-size — the banner then came out at the upload's natural size,
+// oversized and cut off, in the download only.
 function makeTrackBannerArt(banner, trackTemplate, className) {
   const newTrackBanner = document.createElement("track-banner-art");
   newTrackBanner.classList.add(className);
-  newTrackBanner.style.backgroundImage = `url(${banner})`;
   let bannerScale = trackTemplate ? trackTemplate.getAttribute("banner-v-scale") : "";
   if (!bannerScale) {
     bannerScale = "100";
@@ -1895,7 +1900,12 @@ function makeTrackBannerArt(banner, trackTemplate, className) {
   if (bannerScale.at(-1) !== "%") {
     bannerScale = bannerScale + "px";
   }
-  newTrackBanner.style.backgroundSize = `100% ${bannerScale}`;
+  const bannerImage = document.createElement("img");
+  bannerImage.setAttribute("src", banner);
+  bannerImage.setAttribute("alt", "");
+  // An unparseable scale is dropped here and the stylesheet's 100% applies.
+  bannerImage.style.height = bannerScale;
+  newTrackBanner.appendChild(bannerImage);
   return newTrackBanner;
 }
 

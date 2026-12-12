@@ -36,19 +36,19 @@
 </growth-cell>
 <growth-cell id="s1g0a1">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{sacred-site}</ring-icon>
+</badge>{sacred-site}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per Sacred Site</growth-text>
 </growth-cell>
 <growth-cell id="s1g0a2">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{city}</ring-icon>
+</badge>{city}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per custom text &amp; chosen icon</growth-text>
 </growth-cell>
@@ -61,10 +61,10 @@
 <badge class="energy">
 <value>2</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>2</value>
-</badge>
-<ring-icon class="per energy">{water}</ring-icon>
+</badge>{water}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy and +2 more per Water Showing</growth-text>
 </growth-cell>
@@ -73,10 +73,10 @@
 <badge class="energy">
 <value>2</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{days-never-were}</ring-icon>
+</badge>{days-never-were}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy and +1 more per custom text &amp; chosen icon</growth-text>
 </growth-cell>
