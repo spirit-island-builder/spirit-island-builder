@@ -893,6 +893,10 @@ icon.jungle-presence {
     background-image: url("../images/board/german-landtype/dschungel-prasenz.png");
     --icon-ratio: var(--art-dschungel-prasenz-ratio);
   }
+  icon.spirit {
+    background-image: url("../images/50px-SpiritSIngle.png");
+    --icon-ratio: var(--art-50px-spirit-single-ratio);
+  }
 }
 
 icon.damage-1 {
