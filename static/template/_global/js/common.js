@@ -1,3 +1,8 @@
+// Shared by every inner-page renderer. Classic script: these top-level functions
+// are globals that the component scripts loaded after it call.
+/* exported escapeHTML, attrHTML, cssURL, replaceIcon, checkOverflowHeight, checkOverflowWidth */
+/* exported balanceText, processRulesText, getRangeModel */
+
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -22,10 +27,10 @@ function cssURL(url) {
 }
 
 function replaceIcon(html) {
-  var result = html;
+  let result = html;
 
-  var regEx = new RegExp("(\\{[^\\}]*\\})", "ig");
-  var matchs = result.match(regEx);
+  let regEx = new RegExp("(\\{[^\\}]*\\})", "ig");
+  let matchs = result.match(regEx);
   const elementNames = new Set([
     "sun",
     "moon",
@@ -62,7 +67,7 @@ function replaceIcon(html) {
     "sands-mountain",
   ]);
 
-  for (var match of matchs || []) {
+  for (let match of matchs || []) {
     const iconHtml = getIconHTML(match);
     result = result.replace(new RegExp(escapeRegExp(match), "ig"), iconHtml);
   }
@@ -71,10 +76,10 @@ function replaceIcon(html) {
 
   // Function that processes matches into icon HTML
   function getIconHTML(match) {
-    var iconName = match.replace("{", "").replace("}", "");
+    let iconName = match.replace("{", "").replace("}", "");
     let iconHtml;
 
-    var iconNamePieces = iconName.split(",");
+    let iconNamePieces = iconName.split(",");
     let elementCount = "";
     if (iconNamePieces[1]) {
       iconName = iconNamePieces[0];
@@ -84,7 +89,7 @@ function replaceIcon(html) {
     iconHtml = "";
 
     // Catch "/" options to merge into single icon
-    var iconSplit = iconName.split("/");
+    let iconSplit = iconName.split("/");
     if (iconSplit[1]) {
       let finalIcon = "";
       iconSplit.forEach((icon, i) => {
@@ -208,6 +213,7 @@ function replaceIcon(html) {
     } else if (iconName.startsWith("gain-energy-")) {
       let energy_num = iconName.substring(12);
       if (isNaN(energy_num)) {
+        // Not a number: leave the icon name as it is.
       } else {
         HTMLTag = "custom-energy"; //"<growth-energy><value>" + flatEnergy + "</value></growth-energy>"
         energy_num = `<value>${energy_num}</value>`;
