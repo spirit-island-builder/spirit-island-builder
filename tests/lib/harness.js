@@ -25,7 +25,7 @@ const commonSrc = fs.readFileSync(
   path.join(repoRoot, "static", "template", "_global", "js", "common.js"),
   "utf8"
 );
-const boardFrontSrc = fs.readFileSync(
+export const boardFrontSrc = fs.readFileSync(
   path.join(repoRoot, "static", "template", "_global", "js", "board_front.js"),
   "utf8"
 );
@@ -34,14 +34,17 @@ const boardFrontSrc = fs.readFileSync(
 // body contains boardHTML. Real <script> elements (not window.eval) because
 // board_front.js is strict-mode: eval would keep its functions scoped to the
 // eval call instead of attaching them to window.
-export function createRenderContext(boardHTML, requiredGlobal) {
+//
+// transformBoardFront lets a suite rewrite the board_front.js source before it
+// is loaded (the i18n suite uses it to record which IconName cases ran).
+export function createRenderContext(boardHTML, requiredGlobal, transformBoardFront = (src) => src) {
   // Detached VirtualConsole: the inner script logs every action it renders;
   // that noise would drown the suite's own output.
   const dom = new JSDOM(`<!DOCTYPE html><html><head></head><body>${boardHTML}</body></html>`, {
     runScripts: "dangerously",
     virtualConsole: new VirtualConsole(),
   });
-  for (const src of [commonSrc, boardFrontSrc]) {
+  for (const src of [commonSrc, transformBoardFront(boardFrontSrc)]) {
     const script = dom.window.document.createElement("script");
     script.textContent = src;
     dom.window.document.head.appendChild(script);
