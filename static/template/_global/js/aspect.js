@@ -4,6 +4,9 @@
 function startMain() {
   console.log("aspect startMain");
   var aspects = document.querySelectorAll("aspect");
+  // The generated text (innate power headings, icon names) follows the
+  // language chosen for the aspect.
+  setLanguageFrom(aspects[0]);
   for (var i = 0; i < aspects.length; i++) {
     if (aspects[i].hasAttribute("profile")) {
       aspects[i].classList.add("profile");
