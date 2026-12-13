@@ -1,13 +1,9 @@
 // Inputs for the i18n snapshot suite (see run.js).
 //
-// `languages` is every code IconName carries text for.
-//
 // `iconNameFixtures` are direct IconName() inputs for cases the growth and
 // presence fixtures never reach. An entry is either the `str` argument, or
 // [str, iconNum] when the count matters. `npm run testI18n -- --coverage`
 // lists the cases of IconName's main switch that nothing here exercises.
-
-export const languages = ["en", "de", "pl", "fr", "zh", "hu", "ar", "ko", "ja"];
 
 export const iconNameFixtures = [
   // presence / energy / plays

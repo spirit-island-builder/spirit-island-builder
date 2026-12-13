@@ -34,6 +34,14 @@ Translate the right-hand side only.
 From the repository root:
 
 ```bash
+npm run checkI18n
+```
+
+This lists, for each language, what is still missing, empty, or leaves out a slot the English message has. Those
+are gaps, not failures: an unfinished language is fine. It fails only on mistakes that would print wrong text, such
+as a slot the builder does not fill in or a message id that English does not have.
+
+```bash
 npm run testI18n
 ```
 

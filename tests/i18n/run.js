@@ -18,7 +18,8 @@ import { fileURLToPath } from "node:url";
 import { boardFrontSrc, createRenderContext, makeCompareOrUpdate } from "../lib/harness.js";
 import { fixtures as growthFixtures } from "../growth/fixtures.js";
 import { nodeFixtures } from "../presence/fixtures.js";
-import { iconNameFixtures, languages } from "./fixtures.js";
+import { iconNameFixtures } from "./fixtures.js";
+import { languageCodes as languages } from "../../src/lib/languages.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const snapshotDir = path.join(here, "snapshots");
