@@ -27,6 +27,8 @@ SIB_I18N.hu = {
     "incarna.empowerIncarna": "Megtestesülés Megerősítése",
     "incarna.addMoveIncarnaToLandWith":
       "Megtestesülés Lerakása/Mozgatása egy területre, ahol van {iconTxt}",
+    "incarna.addMoveIncarnaToLandWithPresence":
+      "Megtestesülés Lerakása/Mozgatása egy területre, ahol van Jelenléted",
     "incarna.addMoveIncarnaTo":
       "Megtestesülés Lerakása/Mozgatása egy területre, ahol van {iconPresence}",
     "incarna.youMayReplaceWithYourIncarna": "Lecserélheted egy {iconTxt}-ed a Megtestesülésedre",
@@ -37,7 +39,11 @@ SIB_I18N.hu = {
     // add-presence
     "addPresence.landWithout": "{iconReqSub} nélküli terület ",
     "addPresence.no": "{iconReqSub} nélküli ",
+    "addPresence.alsoWithout": "{iconReqSub}",
     "addPresence.landWith": ", ahol van {iconReq}",
+    "addPresence.landWithYourPresence": ", ahol van Jelenléted",
+    "addPresence.terrain": "{terrain}",
+    "addPresence.anyTerrain": "{terrain}",
     "addPresence.text": "{iconReq}",
     "addPresence.addAPresenceToAnyLand": "Jelenlét lerakása",
     "addPresence.addAPresence": "Jelenlét lerakása {opt3}",
@@ -54,8 +60,8 @@ SIB_I18N.hu = {
     "addPresence.addAPresenceAndA": "Jelenlét és {iconOpt3} lerakása",
     "addPresence.addAPresenceOrA": "Jelenlét vagy {iconOpt3} lerakása",
     "addPresence.addAInsteadOfAPresence": "{iconOpt3} lerakása Jelenlét helyett",
-    "addPresence.addAPresenceToAny": "Jelenlét lerakása bármely ",
-    "addPresence.addAPresenceTo2": "Jelenlét lerakása ",
+    "addPresence.addAPresenceToAny": "Jelenlét lerakása bármely {land}",
+    "addPresence.addAPresenceTo2": "Jelenlét lerakása {land}",
     "addPresence.addAPresence3": "Jelenlét lerakása",
     "addPresence.atRangeEqualToShowing": " a látható {iconNum}-nek megfelelő távolságra",
     "addPresence.atRange": " {iconNum} távolságra",
@@ -334,6 +340,8 @@ SIB_I18N.hu = {
       "sands-mountain": "Hegyvidék vagy Sivatag",
       "inland": "Belső",
       "coastal": "Tengerparti",
+      "inland-land": "Belső Terület",
+      "coastal-land": "Tengerparti Terület",
       "land": "terület",
       "invaders": "Telepesek",
     },

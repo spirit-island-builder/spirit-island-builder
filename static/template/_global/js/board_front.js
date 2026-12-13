@@ -2781,6 +2781,19 @@ function updatePresenceNodeIDs() {
 const _iconNameRegex = /\(([^)]+)\)/;
 const _iconNameCache = new Map();
 
+// A message slot that still knows which term it holds, so a catalog can ask
+// for a grammatical form of it: "w krainie z {iconReq:ins}". Printed without a
+// form it is exactly IconName(key).
+function termSlot(key) {
+  const text = IconName(key);
+  return {
+    termKey: String(key).trim().toLowerCase(),
+    toString() {
+      return text;
+    },
+  };
+}
+
 function IconName(str, iconNum = 1) {
   const cacheKey = str + "|" + iconNum;
   if (_iconNameCache.has(cacheKey)) {
@@ -2885,9 +2898,13 @@ function IconName(str, iconNum = 1) {
           case "add-move": {
             const iconTxt = IconName(txt);
             const iconPresence = IconName("presence");
-            localText = !terrains.has(txt)
-              ? translate("incarna.addMoveIncarnaToLandWith", { iconTxt })
-              : translate("incarna.addMoveIncarnaTo", { iconTxt, iconPresence });
+            // "Land with Presence" is its own message: de says "mit eigener
+            // Präsenz", which no slot around the bare word can produce.
+            localText = terrains.has(txt)
+              ? translate("incarna.addMoveIncarnaTo", { iconTxt, iconPresence })
+              : txt === "presence"
+              ? translate("incarna.addMoveIncarnaToLandWithPresence")
+              : translate("incarna.addMoveIncarnaToLandWith", { iconTxt });
             break;
           }
           case "replace": {
@@ -2981,10 +2998,10 @@ function IconName(str, iconNum = 1) {
           let phrase;
 
           if (isNegated) {
-            const iconReqSub = IconName(req.substring(3));
+            const iconReqSub = termSlot(req.substring(3));
             if (afterNegation) {
               // Carried by the "without" already said; just name the thing.
-              phrase = `${iconReqSub}`;
+              phrase = translate("addPresence.alsoWithout", { iconReqSub });
             } else {
               localText = landwith
                 ? translate("addPresence.landWithout", { iconReqSub })
@@ -2997,13 +3014,23 @@ function IconName(str, iconNum = 1) {
             phrase = `${IconName(req + "-land")}`;
             afterNegation = false;
           } else if (terrains.has(req)) {
-            phrase = `${IconName(req)}`;
+            // Through a message so a language can put the terrain in the case,
+            // and behind the preposition, that "add a Presence" needs: pl has
+            // "w Dżungli" but "na Mokradłach", and "w dowolnym Oceanie".
+            const terrain = termSlot(req);
+            phrase = presenceOptions.isAnyRange
+              ? translate("addPresence.anyTerrain", { terrain })
+              : translate("addPresence.terrain", { terrain });
             afterNegation = false;
           } else {
-            const iconReq = IconName(req);
-            localText = landwith
-              ? translate("addPresence.landWith", { iconReq })
-              : translate("addPresence.text", { iconReq });
+            const iconReq = termSlot(req);
+            // "Land with Your Presence" is its own message for the same reason
+            // as the incarna one: the German boards say "eigenes Gebiet".
+            localText = !landwith
+              ? translate("addPresence.text", { iconReq })
+              : req === "your-presence"
+              ? translate("addPresence.landWithYourPresence")
+              : translate("addPresence.landWith", { iconReq });
             phrase = localText;
             landwith = 0;
             afterNegation = false;
@@ -3094,10 +3121,12 @@ function IconName(str, iconNum = 1) {
           subText = localText;
         } else {
           // User wants an OR or an AND requirement
+          // The land is a slot, not a suffix: de puts the verb after it
+          // ("Präsenz in Binnengebiet platzieren").
           localText = presenceOptions.isAnyRange
-            ? translate("addPresence.addAPresenceToAny")
-            : translate("addPresence.addAPresenceTo2");
-          subText = localText + reqsText;
+            ? translate("addPresence.addAPresenceToAny", { land: reqsText })
+            : translate("addPresence.addAPresenceTo2", { land: reqsText });
+          subText = localText;
         }
       } else {
         localText = translate("addPresence.addAPresence3");
@@ -3117,7 +3146,13 @@ function IconName(str, iconNum = 1) {
       // Growth
       if (txt && !isNaN(txt)) {
         const iconNumTxt = IconName(num, txt);
-        localText = translate("gainElement.gain", { iconNumTxt });
+        // count and element separately as well, for languages where the
+        // number changes the element's case: pl "Otrzymaj 2 Wody".
+        localText = translate("gainElement.gain", {
+          iconNumTxt,
+          count: txt,
+          element: termSlot(num),
+        });
       } else if (options.at(-1).toLowerCase() === "and") {
         localText = translate("gainElement.gain2", { list: ListLocalize(options.slice(0, -1)) });
       } else {
@@ -3732,16 +3767,9 @@ function IconName(str, iconNum = 1) {
     case "wetland-sands":
     case "ocean":
     case "oceans":
-      subText = translateTerm("land", str);
-      break;
     case "inland-land":
     case "coastal-land":
-      {
-        const landTrim = str.split("-")[0];
-        subText = `${Capitalise(translateTerm("land", landTrim))} ${Capitalise(
-          translateTerm("land", "land")
-        )}`;
-      }
+      subText = translateTerm("land", str);
       break;
     case "inland":
     case "coastal":

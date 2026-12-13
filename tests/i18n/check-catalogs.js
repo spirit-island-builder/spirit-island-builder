@@ -52,7 +52,7 @@ const tabsLoadingCatalogs = [
 ];
 
 const errors = [];
-const slotPattern = /\{([A-Za-z_]\w*)\}/g;
+const slotPattern = /\{([A-Za-z_]\w*)(?::\w+)?\}/g;
 
 function read(file) {
   return fs.readFileSync(file, "utf8").split("\r\n").join("\n");

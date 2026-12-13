@@ -29,6 +29,20 @@ English is the reference. Anything missing from another language is shown in Eng
 
 Translate the right-hand side only.
 
+**`forms`** is optional, for languages where a word changes with its place in the sentence. It lists other forms of
+terms, grouped under a name you choose:
+
+```js
+forms: {
+  ins: { dahan: "Dahanami", blight: "Zarazą" },
+},
+```
+
+A message asks for a form by adding its name to the slot: `"w krainie z {iconReq:ins}"`. A term with no entry under
+that form prints as it would without it, so a form can be filled in a few terms at a time. The keys are the names
+the builder uses for icons (`dahan`, `blight`, `jungle`, `your-presence`). Only some slots carry a term this way;
+`pl.js` shows the ones that do.
+
 ## Checking your work
 
 From the repository root:

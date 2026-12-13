@@ -1,7 +1,7 @@
 # Translation system rollout plan
 
-As of 2026-12-12. Steps 0 to 4 and step 6 are done and committed on `dev`, not pushed. Step 5 has not started: it is
-blocked on open decision 1.
+As of 2026-12-12. Steps 0 to 4 and step 6 are done and committed on `dev`, not pushed. Step 5 has started for German
+and Polish (2026-12-13, uncommitted), from official references; the other languages wait on open decision 1.
 
 ## Overview
 
@@ -35,7 +35,7 @@ Owner. Status is one of: Not started, In progress, In review, Done.
 | 2    | Resolver with English fallback                              | 0          | No                            | Done        | Claude, 2026-12-12 | Commit `8db65da7`. `localized(table)` was replaced by `translate()` in step 3                          |
 | 3    | Strings extracted to per-language catalogs                  | 2          | Three fixes, listed in step 3 | In review   | Claude, 2026-12-12 | Commits `ac5bd6bf`, `4159bdd5`, `42837169`, `5e93e713`. Done by a codemod in one commit, not per group |
 | 4    | Completeness check and one language list                    | 3          | Korean button label           | In review   | Claude, 2026-12-12 | Commit `df5565f3`. The check lives in `tests/i18n/`, not `tools/i18n/`                                 |
-| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time   | Not started |                    | Blocked on open decision 1. Read the note at the top of step 5 first                                   |
+| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time   | In progress | Claude, 2026-12-13 | German and Polish growth wording started, uncommitted. Form mechanism partly built. See step 5         |
 | 6    | Adversary, aspect, lore and card strings on the same system | 3          | Aspect innate power headings  | In review   | Claude, 2026-12-12 | Commits `05239b3b`, `58d5340d`. Adds `npm run testComponents`                                          |
 
 Step 5 is the only step left. In review means committed and verified by the suites, and waiting for the repo owner to
@@ -450,6 +450,71 @@ Design that against one real language (Polish is first in the table) and not in 
 
 This is the step that moves wording toward the official boards, and the first that changes translated text on
 purpose. It is done one language at a time, and each language is its own commit and its own review.
+
+**German, first pass (2026-12-13)**
+
+The repo owner supplied a photo of the growth rows of four official German boards: Lure of the Deep Wilderness,
+Stone's Unyielding Defiance, Wandering Voice Keens Delirium and Downpour Drenches the World. All 27 captions on
+them now render word for word. None of it needed term forms, so the mechanism below is still not built.
+
+What the boards show, and what was changed to match:
+
+- Captions are noun-first infinitives with no article: "Präsenz platzieren", "Energie erhalten", "Präsenz bewegen",
+  "Alle Karten wiedererlangen", "2 Fähigkeitenkarten abwerfen". The catalog had imperatives ("Füge eine Präsenz
+  hinzu", "Erhalte Energie").
+- Gained elements are named with no verb: "2 Erde", "Luft", "Mond, Luft oder Pflanze".
+- A land is "Gebiet", not "Land". Your own land is "eigenes Gebiet", your Presence "eigene Präsenz".
+- The mountain terrain is "Berge". Inland is "Binnengebiet"; "Küstengebiet" is assumed by analogy.
+
+Renderer changes that made this possible, each leaving every other language byte-identical:
+
+- `addPresence.addAPresenceTo2` and `addPresence.addAPresenceToAny` take the land as a `{land}` slot; it used to be
+  appended after the message, which German word order cannot use.
+- New messages `addPresence.landWithYourPresence` and `incarna.addMoveIncarnaToLandWithPresence`.
+- New land terms `inland-land` and `coastal-land`, replacing a two-word composition in `IconName`.
+
+Only messages whose verb is on the photo were rewritten: the add-presence, gain-energy, gain-element, move-presence
+and incarna add/move families, and `reclaimNum`. Within those, everything not on the four boards is extrapolated
+from the pattern and has not been checked against a board. Push, gather, fear, damage, isolate, destroy, add-token,
+replace, range and the modified reclaim forms are still imperatives and still unchecked. So are the token names.
+
+**Polish, first pass, and the form mechanism (2026-12-13)**
+
+Reference: the Polish publisher's wiki, https://spirit-island.wiki.lacerta.pl/duchy/start, which gives the growth
+captions of twelve spirits as text (base game, Serpent, Wildfire, Downpour, Finder). Its glossary is
+https://spirit-island.wiki.lacerta.pl/slowniczek/start. Every growth caption on those twelve pages that the builder
+has an action for now renders as the wiki has it, with three known differences listed below.
+
+The form mechanism exists, in a smaller shape than the checklist below describes:
+
+- `translate()` in `common.js` reads `{slot:form}`. It is honoured when the slot value was made by `termSlot(key)` in
+  `board_front.js` and the language has `forms.<form>.<key>`; otherwise the slot prints as before.
+- Forms live in a `forms` section of the catalog, keyed by form name and then by the icon key, not inside `terms`.
+  Terms are still plain strings. Only `pl.js` has the section.
+- Only the add-presence land requirements and counted gain-element pass term slots so far. Every other call site
+  still passes finished text, so a form asked for there is ignored. Converting a call site is one line.
+- New messages, the same in every other language as what was printed before: `addPresence.terrain`,
+  `addPresence.anyTerrain`, `addPresence.alsoWithout`. `gainElement.gain` also receives `{count}` and `{element}`.
+- Not built: plural selection through `Intl.PluralRules`, and taking non-English terms out of `Capitalise` and
+  `makePlural`.
+
+Polish changes: land requirements carry their own preposition and case ("w Dżungli", "na Mokradłach", "w krainie z
+Dahanami", "w krainie bez Zarazy", "w dowolnym Oceanie"); "Otrzymaj 2 Wody"; "Zbierz 2 Energii oraz +1 za każdy
+widoczny Ogień"; "Zagraj +1 Kartę w tej Rundzie"; "Ignoruj Zasięg w tej Rundzie"; "turze" became "Rundzie"
+throughout; town is "osada" and blight "zaraza"; coastal is "Nadbrzeżna", which was "Zewnętrzne"; the
+"Zgromaź" typo and two wrong two-terrain names are fixed.
+
+Known differences from the wiki, left as they are:
+
+- The wiki joins two terrains with "albo" ("w Dżungli albo na Mokradłach"); the builder uses the one "or" word,
+  "lub", everywhere.
+- Ocean's board says "Dodaj 1 Obecność"; the builder says "Dodaj Obecność", as the other eleven boards do.
+- Ocean's "Zgromadź 1 Obecność w KAŻDYM Oceanie" and "Wypchnij 1 Obecność z KAŻDEGO Oceanu" were not looked at.
+
+Not checked against any source: gain-element without a count ("Otrzymaj Ogień lub Woda" wants the accusative
+"Wodę"), "za każdy widoczny" before a feminine element, push, gather and fear with a token name (nominative after
+a number or "za każdy"), the "w krainie z twoją Obecnością" wording, and the tokens the wiki does not have (wilds,
+disease, strife, badlands). The growth heading on the wiki is "Opcje Rozwoju"; the catalog keeps "ROZWÓJ".
 
 **Mechanism, first commit, no wording change**
 

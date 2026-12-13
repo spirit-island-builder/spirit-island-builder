@@ -63,9 +63,24 @@ function translate(id, slots) {
   if (!slots) {
     return message;
   }
-  return message.replace(/\{([A-Za-z_]\w*)\}/g, (match, name) =>
-    Object.prototype.hasOwnProperty.call(slots, name) ? String(slots[name]) : match
-  );
+  return message.replace(/\{([A-Za-z_]\w*)(?::(\w+))?\}/g, (match, name, form) => {
+    if (!Object.prototype.hasOwnProperty.call(slots, name)) {
+      return match;
+    }
+    const value = slots[name];
+    // {name:form} asks for a grammatical form of the term in the slot, such as
+    // {token:ins} for the Polish instrumental. It is honoured when the renderer
+    // passed the slot as a term (termSlot() in board_front.js) and the current
+    // language lists that form under forms.<form>.<term key>. Otherwise the
+    // slot prints as it would without the form.
+    if (form && value && value.termKey !== undefined) {
+      const forms = _catalogSection(lang, "forms")[form];
+      if (forms && Object.prototype.hasOwnProperty.call(forms, value.termKey)) {
+        return forms[value.termKey];
+      }
+    }
+    return String(value);
+  });
 }
 
 // The word filed under `key` in a term group ("token", "element", "land", ...)

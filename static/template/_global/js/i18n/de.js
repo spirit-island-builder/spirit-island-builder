@@ -25,46 +25,50 @@ SIB_I18N.de = {
 
     // incarna
     "incarna.empowerIncarna": "Incarna verstärken",
-    "incarna.addMoveIncarnaToLandWith": "Füge hinzu/Verschiebe Incarna in ein Gebiet mit {iconTxt}",
-    "incarna.addMoveIncarnaTo": "Füge hinzu/Verschiebe Incarna in {iconTxt}",
+    "incarna.addMoveIncarnaToLandWith": "Incarna in 1 Gebiet mit {iconTxt} platzieren/bewegen",
+    "incarna.addMoveIncarnaToLandWithPresence":
+      "Incarna in 1 Gebiet mit eigener Präsenz platzieren/bewegen",
+    "incarna.addMoveIncarnaTo": "Incarna in {iconTxt} platzieren/bewegen",
     "incarna.youMayReplaceWithYourIncarna": "Du darfst {iconTxt} durch dein Incarna ersetzen",
-    "incarna.moveIncarna": "Bewege Incarna",
+    "incarna.moveIncarna": "Incarna bewegen",
     "incarna.addAAtYourIncarna": "Füge ein {iconTxt} zu deinem Incarna hinzu",
     "incarna.yourIncarna": "Dein Incarna",
 
     // add-presence
-    "addPresence.landWithout": "Land ohne {iconReqSub} ",
+    "addPresence.landWithout": "Gebiet ohne {iconReqSub} ",
     "addPresence.no": "keine {iconReqSub} ",
-    "addPresence.landWith": "Land mit {iconReq}",
+    "addPresence.alsoWithout": "{iconReqSub}",
+    "addPresence.landWith": "Gebiet mit {iconReq}",
+    "addPresence.landWithYourPresence": "eigenes Gebiet",
+    "addPresence.terrain": "{terrain}",
+    "addPresence.anyTerrain": "{terrain}",
     "addPresence.text": "{iconReq}",
-    "addPresence.addAPresenceToAnyLand": "Füge eine Präsenz auf einem beliebigen Land hinzu",
-    "addPresence.addAPresence": "Füge eine Präsenz hinzu {opt3}",
-    "addPresence.addAPresenceTo": "Füge eine Präsenz auf {land} {iconPreposition} {iconOpt3} hinzu",
-    "addPresence.addAPresence2": "Füge eine Präsenz {iconPreposition} {iconOpt3} hinzu",
-    "addPresence.addAPresenceOrATo":
-      "Füge eine Präsenz oder ein {iconToken} auf einem beliebigen {landText} hinzu",
+    "addPresence.addAPresenceToAnyLand": "Präsenz in beliebigem Gebiet platzieren",
+    "addPresence.addAPresence": "Präsenz platzieren {opt3}",
+    "addPresence.addAPresenceTo": "Präsenz in {land} {iconPreposition} {iconOpt3} platzieren",
+    "addPresence.addAPresence2": "Präsenz {iconPreposition} {iconOpt3} platzieren",
+    "addPresence.addAPresenceOrATo": "Präsenz oder {iconToken} in beliebigem {landText} platzieren",
     "addPresence.addAPresenceOrATo2":
-      "Füge eine Präsenz oder ein {iconToken} auf einem beliebigen {landText} hinzu",
-    "addPresence.addAPresenceOrATo3": "Füge eine Präsenz oder ein {iconToken} auf {landText} hinzu",
-    "addPresence.addAPresenceOrATo4": "Füge eine Präsenz oder ein {iconToken} auf {landText} hinzu",
-    "addPresence.addAPresenceAndATo":
-      "Füge eine Präsenz und ein {iconToken} auf einem beliebigen {landText} hinzu",
+      "Präsenz oder {iconToken} in beliebigem {landText} platzieren",
+    "addPresence.addAPresenceOrATo3": "Präsenz oder {iconToken} in {landText} platzieren",
+    "addPresence.addAPresenceOrATo4": "Präsenz oder {iconToken} in {landText} platzieren",
+    "addPresence.addAPresenceAndATo": "Präsenz und {iconToken} in beliebigem {landText} platzieren",
     "addPresence.addAPresenceAndATo2":
-      "Füge eine Präsenz und ein {iconToken} auf einem beliebigen {landText} hinzu",
-    "addPresence.addAPresenceAndATo3": "Füge eine Präsenz und ein {iconToken} auf {landText} hinzu",
-    "addPresence.addAPresenceAndATo4": "Füge eine Präsenz und ein {iconToken} auf {landText} hinzu",
-    "addPresence.addAPresenceAndA": "Füge eine Präsenz und ein {iconOpt3} hinzu",
-    "addPresence.addAPresenceOrA": "Füge eine Präsenz oder ein {iconOpt3} hinzu",
-    "addPresence.addAInsteadOfAPresence": "Füge ein {iconOpt3} statt einer Präsenz hinzu",
-    "addPresence.addAPresenceToAny": "Ergänze um eine Präsenz ",
-    "addPresence.addAPresenceTo2": "Füge eine Präsenz hinzu ",
-    "addPresence.addAPresence3": "Füge eine Präsenz hinzu",
+      "Präsenz und {iconToken} in beliebigem {landText} platzieren",
+    "addPresence.addAPresenceAndATo3": "Präsenz und {iconToken} in {landText} platzieren",
+    "addPresence.addAPresenceAndATo4": "Präsenz und {iconToken} in {landText} platzieren",
+    "addPresence.addAPresenceAndA": "Präsenz und {iconOpt3} platzieren",
+    "addPresence.addAPresenceOrA": "Präsenz oder {iconOpt3} platzieren",
+    "addPresence.addAInsteadOfAPresence": "{iconOpt3} statt Präsenz platzieren",
+    "addPresence.addAPresenceToAny": "Präsenz in beliebigem {land} platzieren",
+    "addPresence.addAPresenceTo2": "Präsenz in {land} platzieren",
+    "addPresence.addAPresence3": "Präsenz platzieren",
     "addPresence.atRangeEqualToShowing": " mit Reichweite gleich ausliegender {iconNum}",
     "addPresence.atRange": " mit Reichweite {iconNum}",
 
     // gain-element
-    "gainElement.gain": "Erhalte {iconNumTxt}",
-    "gainElement.gain2": "Erhalte {list}",
+    "gainElement.gain": "{iconNumTxt}",
+    "gainElement.gain2": "{list}",
 
     // elements
     "elements.or": "ODER",
@@ -80,14 +84,14 @@ SIB_I18N.de = {
     "takePowerCard.takePowerCard3": "Fähigkeiten-karte nehmen",
 
     // gain-energy
-    "gainEnergy.gainEnergyPer": "Erhalte {txt} Energie pro {opt4} ",
-    "gainEnergy.gainEnergyAndMorePer": "Erhalte {num} Energie und +{txt} mehr pro {opt4}",
-    "gainEnergy.gainEnergyPerShowing": "Erhalte {txt} Energie pro ausliegendem {perIcon}",
-    "gainEnergy.gainEnergyPer2": "Erhalte {txt} Energie pro {perIcon}",
+    "gainEnergy.gainEnergyPer": "{txt} Energie pro {opt4} erhalten",
+    "gainEnergy.gainEnergyAndMorePer": "{num} Energie und +{txt} mehr pro {opt4} erhalten",
+    "gainEnergy.gainEnergyPerShowing": "{txt} Energie pro ausliegendem {perIcon} erhalten",
+    "gainEnergy.gainEnergyPer2": "{txt} Energie pro {perIcon} erhalten",
     "gainEnergy.gainEnergyAndMorePerShowing":
-      "Erhalte {num} Energie und +{txt} mehr pro ausliegender {perIcon} ",
-    "gainEnergy.gainEnergyAndMorePer2": "Erhalte {num} Energie und +{txt} mehr pro {perIcon}",
-    "gainEnergy.gainEnergy": "Erhalte Energie",
+      "{num} Energie und +{txt} mehr pro ausliegendem {perIcon} erhalten",
+    "gainEnergy.gainEnergyAndMorePer2": "{num} Energie und +{txt} mehr pro {perIcon} erhalten",
+    "gainEnergy.gainEnergy": "Energie erhalten",
 
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": "Karte ausspielen",
@@ -104,8 +108,8 @@ SIB_I18N.de = {
     "reclaimOne.reclaimOne": "1 Karte wiedererlangen",
 
     // reclaim-num
-    "reclaimNum.reclaimCard": "{num} Karte zurücknehmen",
-    "reclaimNum.reclaimCards": "{num} Karten zurücknehmen",
+    "reclaimNum.reclaimCard": "{num} Karte wiedererlangen",
+    "reclaimNum.reclaimCards": "{num} Karten wiedererlangen",
 
     // reclaim-half
     "reclaimHalf.reclaimHalfRoundUp": "Hälfte der Karten wiedererlangen",
@@ -156,10 +160,10 @@ SIB_I18N.de = {
     "increaseEnergy.energy": "+{num} Energie",
 
     // move-presence
-    "movePresence.moveAPresenceAndTogether": "Verschiebe gemeinsam 1 Präsenz und 1 {iconTxt}",
-    "movePresence.moveUpToPresenceTogether": "Bewege bis zu {txt} Präsenzen gemeinsam",
-    "movePresence.moveAPresenceToLand": "Verschiebe eine Präsenz in das Gebiet {iconNum}",
-    "movePresence.moveAPresence": "Präsenz {num} bewegen",
+    "movePresence.moveAPresenceAndTogether": "1 Präsenz und 1 {iconTxt} gemeinsam bewegen",
+    "movePresence.moveUpToPresenceTogether": "Bis zu {txt} Präsenzen gemeinsam bewegen",
+    "movePresence.moveAPresenceToLand": "Präsenz in {iconNum} bewegen",
+    "movePresence.moveAPresence": "Präsenz bewegen",
     "movePresence.moveAPresence2": "Präsenz {num} bewegen",
     "movePresence.atRangeEqualToShowing": " mit Reichweite gleich ausliegender {iconNum}",
 
@@ -305,7 +309,7 @@ SIB_I18N.de = {
     land: {
       "ocean": "Ozean",
       "oceans": "Ozeane",
-      "mountain": "Berg",
+      "mountain": "Berge",
       "jungle": "Dschungel",
       "sand": "Wüste",
       "sands": "Wüste",
@@ -320,16 +324,18 @@ SIB_I18N.de = {
       "wetland-sand": "Wüste oder Sumpf",
       "sands-wetland": "Wüste oder Sumpf",
       "wetland-sands": "Wüste oder Sumpf",
-      "mountain-jungle": "Berg oder Dschungel",
-      "jungle-mountain": "Berg oder Dschungel",
-      "mountain-wetland": "Berg oder Sumpf",
-      "wetland-mountain": "Berg oder Sumpf",
-      "mountain-sand": "Berg oder Wüste",
-      "sand-mountain": "Berg oder Wüste",
-      "mountain-sands": "Berg oder Wüste",
-      "sands-mountain": "Berg oder Wüste",
+      "mountain-jungle": "Berge oder Dschungel",
+      "jungle-mountain": "Berge oder Dschungel",
+      "mountain-wetland": "Berge oder Sumpf",
+      "wetland-mountain": "Berge oder Sumpf",
+      "mountain-sand": "Berge oder Wüste",
+      "sand-mountain": "Berge oder Wüste",
+      "mountain-sands": "Berge oder Wüste",
+      "sands-mountain": "Berge oder Wüste",
       "inland": "Binnengebiet",
       "coastal": "Küste",
+      "inland-land": "Binnengebiet",
+      "coastal-land": "Küstengebiet",
       "land": "gebiet",
       "invaders": "Invasoren",
     },
