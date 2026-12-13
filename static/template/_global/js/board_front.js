@@ -4583,7 +4583,7 @@ function IconName(str, iconNum = 1) {
         ar: `دمّر ${num} من حضورك`,
         zh: `摧毀${num}個你的靈跡`,
         hu: `${num} Jelenléted Elpusztítása`,
-        ko: "현신 ${num}개 파괴",
+        ko: `현신 ${num}개 파괴`,
         ja: `あなたのプレゼンス${num}個を破壊`,
       };
       subText = localized(localize);
