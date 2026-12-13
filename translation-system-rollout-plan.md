@@ -1,6 +1,7 @@
 # Translation system rollout plan
 
-As of 2026-12-12. Steps 0, 1, 1b and 2 are implemented and waiting for the repo owner's review and commit.
+As of 2026-12-12. Steps 0 to 4 and step 6 are done and committed on `dev`, not pushed. Step 5 has not started: it is
+blocked on open decision 1.
 
 ## Overview
 
@@ -22,22 +23,23 @@ What stays the same:
 
 ## Status
 
-Steps 0, 1, 1b and 2 are implemented in the working tree and in review. Nothing is committed. Whoever takes a step sets
-its status and puts their name, or the agent session, in Owner. Status is one of: Not started, In progress, In
-review, Done.
+Steps 0 to 4 and step 6 are committed on `dev` and not pushed. The repo owner has not yet looked at the rendered
+boards for steps 3, 4 and 6. Whoever takes a step sets its status and puts their name, or the agent session, in
+Owner. Status is one of: Not started, In progress, In review, Done.
 
-| Step | What it delivers                                            | Depends on | Changes wording             | Status      | Owner              | Notes                                                                                |
-| ---- | ----------------------------------------------------------- | ---------- | --------------------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------ |
-| 0    | Nine-language text snapshot suite                           | None       | No                          | In review   | Claude, 2026-12-12 | Built as `tests/i18n/` beside the existing suites, not as `tools/i18n/`              |
-| 1    | Plain bugs fixed                                            | 0          | Only the listed fixes       | In review   | Claude, 2026-12-12 | One English line changed; German and Polish wording is a best attempt. See step 1    |
-| 1b   | Arabic and Chinese use Western digits                       | 0          | Arabic and Chinese only     | In review   | Claude, 2026-12-12 | Fixes the wrong-branch defect. Decided by the repo owner. See step 1b                |
-| 2    | Resolver with English fallback                              | 0          | No                          | In review   | Claude, 2026-12-12 | The function is `localized(table)`                                                   |
-| 3    | Strings extracted to per-language catalogs                  | 2          | No                          | Not started |                    | Set-up moves the shared machinery to `common.js`; then one commit per group of cases |
-| 4    | Completeness check and one language list                    | 3          | No                          | Not started |                    |                                                                                      |
-| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time | Not started |                    | Blocked on open decision 1                                                           |
-| 6    | Adversary, aspect, lore and card strings on the same system | 3          | No                          | Not started |                    |                                                                                      |
+| Step | What it delivers                                            | Depends on | Changes wording               | Status      | Owner              | Notes                                                                                                  |
+| ---- | ----------------------------------------------------------- | ---------- | ----------------------------- | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
+| 0    | Nine-language text snapshot suite                           | None       | No                            | Done        | Claude, 2026-12-12 | `tests/i18n/`, commit `1da4bd2f`                                                                       |
+| 1    | Plain bugs fixed                                            | 0          | Only the listed fixes         | Done        | Claude, 2026-12-12 | Commit `8db65da7`. German and Polish wording is a best attempt. See step 1                             |
+| 1b   | Arabic and Chinese use Western digits                       | 0          | Arabic and Chinese only       | Done        | Claude, 2026-12-12 | Commit `8db65da7`. Decided by the repo owner                                                           |
+| 2    | Resolver with English fallback                              | 0          | No                            | Done        | Claude, 2026-12-12 | Commit `8db65da7`. `localized(table)` was replaced by `translate()` in step 3                          |
+| 3    | Strings extracted to per-language catalogs                  | 2          | Three fixes, listed in step 3 | In review   | Claude, 2026-12-12 | Commits `ac5bd6bf`, `4159bdd5`, `42837169`, `5e93e713`. Done by a codemod in one commit, not per group |
+| 4    | Completeness check and one language list                    | 3          | Korean button label           | In review   | Claude, 2026-12-12 | Commit `df5565f3`. The check lives in `tests/i18n/`, not `tools/i18n/`                                 |
+| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time   | Not started |                    | Blocked on open decision 1. Read the note at the top of step 5 first                                   |
+| 6    | Adversary, aspect, lore and card strings on the same system | 3          | Aspect innate power headings  | In review   | Claude, 2026-12-12 | Commits `05239b3b`, `58d5340d`. Adds `npm run testComponents`                                          |
 
-Steps 1, 1b and 2 are independent of each other. Steps 4, 5 and 6 are independent of each other once step 3 is done.
+Step 5 is the only step left. In review means committed and verified by the suites, and waiting for the repo owner to
+look at the boards.
 
 ## Ground rules for picking up a step
 
@@ -56,8 +58,9 @@ These apply to every step, whether a person or an agent does the work.
   no bundler.
 - Do not change the saved-file format. `generateHTML` and `readHTML` in each tab stay untouched by this plan.
 - A step that is marked as not changing wording must produce byte-identical output. Run `npm run testI18n`,
-  `npm run testGrowth` and `npm run testPresence` without updating baselines and require "all snapshots match" before
-  adding anything else. Where a later step says the harness prints IDENTICAL, this is what it means.
+  `npm run testGrowth`, `npm run testPresence` and `npm run testComponents` without updating baselines and require
+  "all snapshots match" before adding anything else. Where a later step says the harness prints IDENTICAL, this is
+  what it means.
 - A step that changes wording on purpose refreshes baselines with the matching `Update` script, and the snapshot
   diff is the list of changed lines to review.
 - `IconName` memoises. Clear `_iconNameCache` whenever the language changes in a test, or stale results hide
@@ -67,14 +70,19 @@ These apply to every step, whether a person or an agent does the work.
 
 **Before handing over**
 
-- Run the snapshot suites: `npm run testI18n`, `npm run testGrowth`, `npm run testPresence`. `CLAUDE.md` says the
-  repo has no tests; that is out of date.
+- Run the snapshot suites: `npm run testI18n`, `npm run testGrowth`, `npm run testPresence`,
+  `npm run testComponents`. Run `npm run checkI18n` and require "no errors".
+- Do not write scripts that contain backslashes through a Bash heredoc on this machine: the backslashes are
+  collapsed. Write the file with an editor tool instead.
+- Git checks files out with CRLF here (`core.autocrlf`). The test harness reads everything as LF; do the same in any
+  new script that matches text across lines.
 - Run prettier and eslint on the files you touched. `npm run checkFormatAndLint` fails on files this plan does not
   touch (line endings under `src/`, lint errors under `tools/visreg/`), so judge your own files only.
 - Edits under `static/template/_global/` only show in the preview after a hard refresh (Ctrl+F5). Form edits re-run
   the stale script.
 - If a dev server is already running on port 5173, use it. Do not start a second one.
-- The repo owner commits. Leave the working tree ready and propose a commit message; do not run `git commit`.
+- The repo owner commits, unless they have said otherwise for the session. Leave the working tree ready and propose
+  a commit message. Never push.
 - The repo owner checks the rendered boards by eye. Do not add screenshot or pixel comparisons unless asked.
 - Update this file: set the status, add a line in Notes with what changed and anything the next step needs to know.
 
@@ -153,8 +161,9 @@ is used as it is.
 
 **3. One resolver**
 
-`t(id, slots)` looks up the message in the current language, falls back to English, and logs a warning that names the
-missing id and language. It fills slots, resolving `{slot:form}` through the term table. Plural choice uses the
+`translate(id, slots)` looks up the message in the current language, falls back to English, and logs a warning that
+names the missing id and language. `translateTerm(group, key)` does the same for a single term. Both are in
+`common.js` and exist today. Resolving `{slot:form}` through the term table is step 5 and does not exist yet. Plural choice uses the
 browser's `Intl.PluralRules` and list joining uses `Intl.ListFormat`, so neither needs a library.
 
 **Considered and not chosen**
@@ -306,6 +315,34 @@ The fallback is per table, not per term. A term missing from one language's sub-
 
 ## Step 3: Extract catalogs
 
+**As built (2026-12-12)**
+
+- All 143 language-keyed objects left `board_front.js` in one commit, produced by a syntax-tree codemod, in place of
+  the planned commit per group. The file went from 7696 to about 5370 lines.
+- The resolver is `translate(id, slots)` and `translateTerm(group, key)`, not `t()`. `localized()` is gone.
+- Message ids were generated: `<case in camelCase>.<first words of the English text>`, some with a number suffix.
+  Slot names are the code's variable names (`{iconTxt}`, `{opt3}`). Renaming both to something a translator can
+  read is cheap now that `npm run checkI18n` catches a mismatch, and is worth doing before step 5.
+- Terms are grouped: `land`, `element`, `cardType`, `token`, `conjunction`, `infoTitle`, `sectionTitle`.
+- `.prettierignore` never excluded `_global/js`, so only `.eslintignore` changed.
+- Verified three ways: the snapshot suites matched without an update, a differential run compared 736,047 generated
+  inputs between the old and new renderer with no difference, and a browser run switched languages on each tab.
+- Translators' notes are in `static/template/_global/js/i18n/README.md`.
+
+Three things changed wording, each a fix:
+
+| Change                                     | Before                                                  | After                               |
+| ------------------------------------------ | ------------------------------------------------------- | ----------------------------------- |
+| Korean `destroy-presence`                  | Printed a literal `${num}`                              | Prints the number                   |
+| `or(...)` growth in a non-English language | Joined with English "or", in the icon band and the text | Joined with the language's own word |
+| `IconName("empower-incarna")`              | "Empower "                                              | "Empower Incarna", translated       |
+
+Left over, for step 5: list punctuation is still chosen by language code in `_listStyles` and `ListLocalize` in
+`board_front.js`; `then(...)` and the two repeat prefixes ("x2: ", "You may pay 2 Energy to") have ids but only an
+English entry.
+
+**Original plan**
+
 Every translated string moves out of `IconName` into per-language catalog files, with no change to output. This is
 the largest step and is mechanical. It lands as several commits, one group of cases at a time, each verified on its
 own.
@@ -315,30 +352,30 @@ own.
 The shared machinery moves to `common.js` here, before any catalog exists, so nothing is built in `board_front.js`
 and moved later. `IconName` and its option parsing stay in `board_front.js`: they are spirit-board grammar.
 
-- [ ] Bring `common.js` under lint and formatting: add `!static/template/_global/js/common.js` to `.eslintignore` and
+- [x] Bring `common.js` under lint and formatting: add `!static/template/_global/js/common.js` to `.eslintignore` and
       `.prettierignore`, next to the existing `board_front.js` exception. Land the resulting one-off formatting diff
       as its own commit, with no other change in it.
-- [ ] Move `lang`, `SUPPORTED_LANGUAGES` and `localized()` from `board_front.js` to `common.js`, and add the
+- [x] Move `lang`, `SUPPORTED_LANGUAGES` and `localized()` from `board_front.js` to `common.js`, and add the
       `SIB_I18N` registry there.
-- [ ] In the same commit, delete the top-level `let lang` from `board_front.js`, `adversary.js` and `board_lore.js`.
+- [x] In the same commit, delete the top-level `let lang` from `board_front.js`, `adversary.js` and `board_lore.js`.
       Two top-level `let lang` declarations in one page are a redeclaration error that stops the second script
       loading. `aspect.js` and `card.js` use a function-local `lang` and are left alone until step 6.
-- [ ] Add one helper in `common.js` that reads the `lang` attribute from an element, applies the unsupported-code
+- [x] Add one helper in `common.js` that reads the `lang` attribute from an element, applies the unsupported-code
       fallback, and sets `lang`. Call it from `startMain` in `board_front.js`, `adversary.js` and `board_lore.js` in
       place of their own attribute reads.
-- [ ] Create `static/template/_global/js/i18n/` with one classic script per language (`en.js`, `de.js`, `pl.js`,
+- [x] Create `static/template/_global/js/i18n/` with one classic script per language (`en.js`, `de.js`, `pl.js`,
       `fr.js`, `zh.js`, `hu.js`, `ar.js`, `ko.js`, `ja.js`), each registering
       `SIB_I18N.<lang> = { messages: {}, terms: {} }`.
-- [ ] Change the resolver to `t(id, slots)`: look up `SIB_I18N[lang].messages[id]`, fall back to English, fill
+- [x] Change the resolver to `t(id, slots)`: look up `SIB_I18N[lang].messages[id]`, fall back to English, fill
       `{name}` slots. Keep the step 2 form working until the last group is moved.
-- [ ] Load the catalog scripts after `common.js` and before `board_front.js` in the `slot="head"` of the three tabs
+- [x] Load the catalog scripts after `common.js` and before `board_front.js` in the `slot="head"` of the three tabs
       that load it: `src/routes/spirit-board/index.svelte`, `src/routes/aspect/index.svelte` and
       `src/routes/power-cards/index.svelte`.
-- [ ] Add the same script tags to the template HTML files under `static/template/` that load `board_front.js`, so
+- [x] Add the same script tags to the template HTML files under `static/template/` that load `board_front.js`, so
       they still work when opened standalone.
-- [ ] Extend `.eslintrc.cjs` so the `i18n/*.js` files get the same classic-script settings as `_global/js/*.js`.
-- [ ] Teach the harness to load the catalogs into the new context. It already loads `common.js`.
-- [ ] Check the adversary and spirit board back tabs by eye in a non-English language. No snapshot suite covers
+- [x] Extend `.eslintrc.cjs` so the `i18n/*.js` files get the same classic-script settings as `_global/js/*.js`.
+- [x] Teach the harness to load the catalogs into the new context. It already loads `common.js`.
+- [x] Check the adversary and spirit board back tabs by eye in a non-English language. No snapshot suite covers
       `adversary.js` or `board_lore.js`, and both are touched by the `lang` change.
 
 **Then one commit per group**
@@ -363,19 +400,36 @@ turn each `${variable}` into a named slot, and delete the inline object.
 
 ## Step 4: Completeness check and a single language list
 
+**As built (2026-12-12)**
+
+- The check is `tests/i18n/check-catalogs.js`, run by `npm run checkI18n` (`-- --quiet` for totals only). `tools/`
+  is excluded from git on the owner's machine, so nothing for the repo can live there.
+- A slot is judged against what the renderer passes for that id, read from the `translate("id", { ... })` calls,
+  not against the English message. Several translations rightly use a slot the English sentence leaves out.
+- It fails on: an id English lacks, a slot the renderer never fills, an id the renderer asks for that English
+  lacks, and the language lists disagreeing (`src/lib/languages.js`, the catalog files, `SUPPORTED_LANGUAGES` in
+  `common.js`, the catalog script tags in the five tabs). Missing ids, empty messages, dropped slots and terms
+  English lacks are reported without failing.
+- The list is `src/lib/languages.js`; the buttons are `src/lib/language-buttons.svelte`. Each tab still offers
+  only the languages it offered before, through an `exclude` list: power cards leave out Japanese, the spirit board
+  back leaves out Korean and Japanese. The button order is now the same in every tab.
+- The translators' README is `static/template/_global/js/i18n/README.md`, written in step 3 and extended here.
+
+**Original plan**
+
 Missing translations become a printed list, and adding a language becomes one catalog file plus one list entry.
 
 **Work**
 
-- [ ] Add `tools/i18n/check-catalogs.js`. It loads every catalog, compares message ids and slot names against
+- [x] Add `tools/i18n/check-catalogs.js`. It loads every catalog, compares message ids and slot names against
       English, and prints per language: missing ids, extra ids, and messages whose slots differ from the English ones.
-- [ ] Add `"checkI18n": "node tools/i18n/check-catalogs.js"` to the scripts in `package.json`. It exits non-zero on
+- [x] Add `"checkI18n": "node tools/i18n/check-catalogs.js"` to the scripts in `package.json`. It exits non-zero on
       extra ids or slot mismatches, and reports missing ids without failing, since incomplete languages are allowed.
-- [ ] Move the language list (code and display name) into one module under `src/lib/`. Import it in the five
+- [x] Move the language list (code and display name) into one module under `src/lib/`. Import it in the five
       `language-options.svelte` files (spirit board, spirit board back, power cards, aspect, adversary) and render the
       buttons from it.
-- [ ] Correct the Korean button label while there: it reads "한국인" (Korean person); the language is "한국어".
-- [ ] Write `tools/i18n/README.md` for translators: where the catalogs are, how slots work, how to run the check.
+- [x] Correct the Korean button label while there: it reads "한국인" (Korean person); the language is "한국어".
+- [x] Write `tools/i18n/README.md` for translators: where the catalogs are, how slots work, how to run the check.
 
 **Done when**
 
@@ -384,6 +438,15 @@ Missing translations become a printed list, and adding a language becomes one ca
 - The harness prints IDENTICAL.
 
 ## Step 5: Term table with grammatical forms
+
+**Read first (note from step 3, 2026-12-12)**
+
+The mechanism below is harder than it reads. `IconName` resolves a term to finished text before it reaches a
+message: the code does `const iconTxt = IconName(txt)` and passes the string as a slot. By the time
+`translate()` sees `{iconTxt}` it is "Bestien", not the term `beasts`, so `{iconTxt:gen}` has nothing to look
+a form up in. The first commit of this step therefore has to change what the call sites pass: the term's group and
+key, or an object carrying all its forms, with custom icon names and free text passing through as plain strings.
+Design that against one real language (Polish is first in the table) and not in the abstract.
 
 This is the step that moves wording toward the official boards, and the first that changes translated text on
 purpose. It is done one language at a time, and each language is its own commit and its own review.
@@ -427,19 +490,37 @@ Open decision 1: where the official wording for each language comes from.
 
 ## Step 6: Other components
 
+**As built (2026-12-12)**
+
+- `adversary.js` and `board_lore.js` read `adversary.*` and `lore.*` messages. Their tabs load the catalogs.
+- `card.js` uses the existing `infoTitle` terms, plus a new `infoTitle.threshold`, in place of a `card.*` prefix:
+  its table was a copy of those terms. It sets the shared language once per card, before the card's text is built.
+- `aspect.js` carried the same table and never read it. The table is deleted.
+- The aspect tab's language buttons did nothing: the language was read into an unused variable. The aspect now sets
+  the shared language, which translates the SPEED / RANGE / TARGET headings of its innate powers. This is the one
+  wording change in the step, in its own commit (`58d5340d`).
+- `npm run testComponents` (`tests/components/`) snapshots all the text these four renderers produce, per
+  language, from one or two templates each. Baselines were taken before the change and matched after it.
+- Two `lang !== "en"` tests remain, in `card.js` (threshold label) and `board_lore.js` (setup and play style
+  titles). They keep English output as it was.
+- The standalone template files for these components still load `general.js`, which does not exist, so they were
+  already broken when opened directly and were left alone.
+
+**Original plan**
+
 The adversary, aspect, spirit board back and card renderers move their strings onto the same catalogs and resolver,
 so the inner page has one translation system. The resolver, the language state and the registry are already in
 `common.js` from step 3; this step only converts strings.
 
 **Work**
 
-- [ ] Move the `localize` globals in `adversary.js`, `aspect.js`, `board_lore.js` and `card.js` into the catalogs
+- [x] Move the `localize` globals in `adversary.js`, `aspect.js`, `board_lore.js` and `card.js` into the catalogs
       under a prefix per component (`adversary.*`, `aspect.*`, `lore.*`, `card.*`), and replace their reads with `t()`.
-- [ ] Switch `aspect.js` and `card.js` from their function-local `lang` to the shared one in `common.js`. The other
+- [x] Switch `aspect.js` and `card.js` from their function-local `lang` to the shared one in `common.js`. The other
       renderers already use it from step 3.
-- [ ] Load the catalog scripts in the `slot="head"` of the tabs that do not yet load them: adversary and spirit board
+- [x] Load the catalog scripts in the `slot="head"` of the tabs that do not yet load them: adversary and spirit board
       back.
-- [ ] Extend the harness corpus, or add a second small script, to cover the headings and labels these renderers
+- [x] Extend the harness corpus, or add a second small script, to cover the headings and labels these renderers
       produce.
 
 **Done when**
@@ -450,24 +531,38 @@ so the inner page has one translation system. The resolver, the language state a
 
 ## Defects found along the way
 
-The step 0 suite exposed defects beyond the ones step 1 set out to fix. The first is fixed by step 1b. The rest are open.
+**Fixed**
 
-| Defect                                                                                                                                                                                                                       | Evidence                                                                                                         | Proposed home                                                   |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Arabic and Chinese took the wrong branch wherever `IconName` tests the first option as a number. The option was rewritten to native numerals first (`numLocalize`), so `isNaN(num)`, `num > 0` and `num === 0` all misfired. | Chinese `add-token(1,badlands)` read "添加 1 個一到你的 1 個區域" where English reads "Add a Badlands".          | Fixed in step 1b by switching both languages to Western digits. |
-| Three English fragments are added outside `IconName`, in `getGrowthActionTextAndIcons`, in every language.                                                                                                                   | "x2: " for repeats, "You may pay 2 Energy to " for `^cost()`, and "Then" for `then()`.                           | Step 3: give them message ids like any other string.            |
-| The `empower-incarna` case in `IconName` is unreachable: the `incarna` prefix is stripped before the switch, leaving "empower-". `{empower-incarna}` is only ever used as an icon; the text comes from `incarna(empower)`.   | `IconName("empower-incarna")` returns "Empower ".                                                                | Step 3: delete the dead case.                                   |
-| Stray spaces where an optional word is empty.                                                                                                                                                                                | `add-token(0,beasts,wilds,or)` reads "Add a Beasts or Wilds " with a trailing space; Korean has a doubled space. | Step 3: build the optional word into the message.               |
-| The Korean language button reads "한국인" (Korean person); the language is "한국어".                                                                                                                                         | `language-options.svelte` in five tabs.                                                                          | Step 4, already listed there.                                   |
+| Defect                                                                                                                                                          | Fixed in                  |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| Arabic and Chinese took the wrong branch wherever `IconName` tests the first option as a number, because the option had been rewritten to native numerals first | Step 1b                   |
+| Korean `destroy-presence` printed a literal `${num}`                                                                                                            | Step 3, commit `4159bdd5` |
+| `or(...)` growth printed English "or" in every language                                                                                                         | Step 3, commit `5e93e713` |
+| `IconName("empower-incarna")` returned "Empower "                                                                                                               | Step 3, commit `5e93e713` |
+| The Korean language button read "한국인" (Korean person)                                                                                                        | Step 4                    |
+| The aspect tab's language buttons changed nothing                                                                                                               | Step 6, commit `58d5340d` |
+| The suites failed on a CRLF checkout                                                                                                                            | Step 3, commit `5e93e713` |
+
+**Open**
+
+| Defect                                                                                                                                      | Evidence                                                                                                                                                      | Proposed home                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `then(...)` and the two growth repeat prefixes are English in every language                                                                | `npm run checkI18n` lists `conjunction.then`, `growth.repeat` and `growth.payEnergyToRepeat` as missing in all eight languages                                | Translators, or step 5                                                |
+| `presenceNode.payEnergyTo` is empty in every language but English                                                                           | `npm run checkI18n`, under "empty"                                                                                                                            | Translators, or step 5                                                |
+| Stray spaces where an optional word is empty                                                                                                | `add-token(0,beasts,wilds,or)` reads "Add a Beasts or Wilds " with a trailing space; Korean has a doubled space                                               | Step 5: build the optional word into the message                      |
+| Translations that leave out a slot the English message has, some of which lose a number                                                     | `npm run checkI18n`, under "leaves out a slot": German `damage.damageInOneOfYourLands` drops `{num}`                                                          | Step 5, per language                                                  |
+| The spirit board back has Korean and Japanese text but its tab offers neither; power cards have Japanese text but the tab does not offer it | `exclude` lists in the two `language-options.svelte` files                                                                                                    | Repo owner: remove the `exclude` to offer them                        |
+| `npm run testI18n` shows `energy-number \| 3 => 33` and `plays-number \| 2 => 22`                                                           | The node prints its number twice in the markup: once in the ring (`<value>`) and once as the label under it (`<subtext>`). The suite reads both as one string | Repo owner to decide whether the label under a plain number is wanted |
+| Eight standalone template files for adversary, aspect, lore and cards load `general.js`, which does not exist                               | `grep -l general.js static/template/MyCustomContent/*/*.html`                                                                                                 | Outside this plan                                                     |
 
 ## Open decisions
 
-Three decisions belong to the repo owner. Only the first blocks work, and only step 5.
+Three decisions belong to the repo owner. Only the first is open, and it blocks step 5.
 
-| #   | Decision                                                                                               | Recommendation                                                                                                                                            | Blocks        | Decided |
-| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | ------- |
-| 1   | Where the official wording for each language comes from: owned boards, scans, or volunteer translators | Start step 5 with the languages that have a reference in hand                                                                                             | Step 5        |         |
-| 2   | Slot syntax in catalogs                                                                                | `{name}` and `{name:form}`: trivial to parse, readable by non-programmers                                                                                 | Step 3 set-up |         |
-| 3   | How far to go                                                                                          | Steps 0 to 2 regardless. Steps 3 and 4 if more languages or contributors are expected. Step 5 is the only one that improves fidelity, and it needs step 3 | Nothing       |         |
+| #   | Decision                                                                                               | Recommendation                                                                                                                                            | Blocks        | Decided                    |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- | -------------------------- |
+| 1   | Where the official wording for each language comes from: owned boards, scans, or volunteer translators | Start step 5 with the languages that have a reference in hand                                                                                             | Step 5        |                            |
+| 2   | Slot syntax in catalogs                                                                                | `{name}` and `{name:form}`: trivial to parse, readable by non-programmers                                                                                 | Step 3 set-up | 2026-12-12: as recommended |
+| 3   | How far to go                                                                                          | Steps 0 to 2 regardless. Steps 3 and 4 if more languages or contributors are expected. Step 5 is the only one that improves fidelity, and it needs step 3 | Nothing       |                            |
 
 Record each decision in the Decided column with the date.

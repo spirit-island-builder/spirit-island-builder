@@ -21,8 +21,20 @@ npm run writeFormatAndLint # prettier --write + eslint  (use this to fix)
 npm run svelteCheck        # svelte-check
 ```
 
-Node 16. There is **no test framework** in this repo — nothing to run, and no `test` script. Verification is manual:
-`npm run dev`, open the tab, exercise the form, watch the preview.
+Node 16. There is no test framework and no `test` script, but `tests/` holds jsdom snapshot suites for the inner-page
+renderers. Run them before and after touching anything under `static/template/_global/js/`:
+
+```bash
+npm run testGrowth      # growth section markup            (testGrowthUpdate rewrites the snapshots)
+npm run testPresence    # presence track markup            (testPresenceUpdate)
+npm run testI18n        # generated text in nine languages (testI18nUpdate)
+npm run testComponents  # adversary, lore, card and aspect text per language (testComponentsUpdate)
+npm run testSanitize    # loaded-file sanitizer
+npm run checkI18n       # translation gaps; fails only on real mistakes
+```
+
+They pin markup and wording, not layout: jsdom does not lay anything out. How a piece looks is still checked by
+hand: `npm run dev`, open the tab, exercise the form, watch the preview.
 
 A husky `pre-commit` hook runs `lint-staged` (eslint + prettier on staged `js/svelte/css/json/html`).
 
@@ -129,3 +141,8 @@ They're both the examples served to users and the reference for what `generateHT
   is now `common.js`). Harmless in-app, since the preview iframe supplies its own `<head>` and ignores the
   template's — but those files are broken if opened standalone in a browser.
 - Two `<style>`-based extension points in templates: `icon.custom1/2/3` background images for user-supplied icons.
+- Generated text is translated. The words live in `static/template/_global/js/i18n/<lang>.js`, one classic script per
+  language, which every tab's `slot="head"` must load after `common.js` and before the renderer. Renderers call
+  `translate(id, slots)` and `translateTerm(group, key)` from `common.js`; never put a language-keyed object in a
+  renderer. The language list for the editor is `src/lib/languages.js`. `translation-system-rollout-plan.md` has the
+  design and what is left.
