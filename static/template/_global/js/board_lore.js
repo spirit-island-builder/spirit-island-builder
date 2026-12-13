@@ -1,14 +1,9 @@
 /* global attrHTML */
 
-let lang = "en";
-
 function startMain() {
   let board = document.querySelectorAll("board")[0];
 
-  if (board.getAttribute("lang")) {
-    lang = board.getAttribute("lang");
-    console.log("found language " + lang);
-  }
+  setLanguageFrom(board);
 
   board.innerHTML = replaceIcon(board.innerHTML);
   buildLoreBoard();

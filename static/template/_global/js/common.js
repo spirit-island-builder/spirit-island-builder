@@ -2,6 +2,87 @@
 // are globals that the component scripts loaded after it call.
 /* exported escapeHTML, attrHTML, cssURL, replaceIcon, checkOverflowHeight, checkOverflowWidth */
 /* exported balanceText, processRulesText, getRangeModel */
+/* exported SIB_I18N, setLanguageFrom, translate, translateTerm */
+
+// ---------------------------------------------------------------------------
+// Localization
+//
+// The text a renderer prints comes from per-language catalogs, one classic
+// script each under i18n/, loaded after this file and before the renderer:
+//
+//   SIB_I18N.de = { messages: { id: "text with {slots}" }, terms: { group: { key: "word" } } }
+//
+// English is the reference catalog: anything missing from another language
+// reads as English, with a console warning the first time.
+// ---------------------------------------------------------------------------
+
+// The language of the piece being rendered. Always one of SUPPORTED_LANGUAGES;
+// set it through setLanguageFrom().
+let lang = "en";
+const SUPPORTED_LANGUAGES = new Set(["en", "fr", "de", "pl", "ar", "zh", "hu", "ko", "ja"]);
+const SIB_I18N = {};
+
+// Reads the lang attribute of the piece's root element (<board>, ...) and makes
+// it the current language. A missing or unsupported code means English.
+function setLanguageFrom(element) {
+  let requested = (element && element.getAttribute("lang")) || "en";
+  if (!SUPPORTED_LANGUAGES.has(requested)) {
+    console.warn(`Unsupported language "${requested}". Showing English.`);
+    requested = "en";
+  }
+  lang = requested;
+  return lang;
+}
+
+const _warnedMissingTranslations = new Set();
+function _warnMissingTranslation(warning) {
+  if (!_warnedMissingTranslations.has(warning)) {
+    _warnedMissingTranslations.add(warning);
+    console.warn(warning);
+  }
+}
+
+function _catalogSection(language, section) {
+  const catalog = SIB_I18N[language];
+  return (catalog && catalog[section]) || {};
+}
+
+// The message `id` in the current language, with each {name} replaced by
+// slots[name]. A {name} with no matching slot is left as written, so icon
+// shorthand such as {fire} in a message passes through untouched.
+function translate(id, slots) {
+  let message = _catalogSection(lang, "messages")[id];
+  if (message === undefined) {
+    message = _catalogSection("en", "messages")[id];
+    if (message === undefined) {
+      _warnMissingTranslation(`No message "${id}" in any catalog.`);
+      return id;
+    }
+    _warnMissingTranslation(`No "${lang}" translation for "${id}". Showing English.`);
+  }
+  if (!slots) {
+    return message;
+  }
+  return message.replace(/\{([A-Za-z_]\w*)\}/g, (match, name) =>
+    Object.prototype.hasOwnProperty.call(slots, name) ? String(slots[name]) : match
+  );
+}
+
+// The word filed under `key` in a term group ("token", "element", "land", ...)
+// in the current language. Returns undefined when no catalog has the key, which
+// callers use to tell a known term from free text.
+function translateTerm(group, key) {
+  const own = _catalogSection(lang, "terms")[group];
+  if (own && Object.prototype.hasOwnProperty.call(own, key)) {
+    return own[key];
+  }
+  const english = _catalogSection("en", "terms")[group];
+  if (lang !== "en" && english && Object.prototype.hasOwnProperty.call(english, key)) {
+    _warnMissingTranslation(`No "${lang}" translation for ${group} "${key}". Showing English.`);
+    return english[key];
+  }
+  return undefined;
+}
 
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -6,30 +6,7 @@
 /* global processRulesText */
 /* global getRangeModel */
 /* global escapeHTML, attrHTML, cssURL */
-
-let lang = "en";
-
-// Every language the builder carries translations for. `lang` is always one
-// of these: startMain falls back to English for anything else.
-const SUPPORTED_LANGUAGES = new Set(["en", "fr", "de", "pl", "ar", "zh", "hu", "ko", "ja"]);
-
-// The one place a translation is chosen. `table` is keyed by language code
-// (the tables near numLocalize, or the per-case `localize` objects built inside
-// IconName). A language missing from it reads as English, with a console
-// warning the first time, instead of printing "undefined" on the board.
-const _warnedMissingTranslations = new Set();
-function localized(table) {
-  if (Object.prototype.hasOwnProperty.call(table, lang)) {
-    return table[lang];
-  }
-  const sample = typeof table.en === "string" ? table.en : Object.keys(table.en || {})[0];
-  const warning = `No "${lang}" translation for: ${sample}. Showing English.`;
-  if (!_warnedMissingTranslations.has(warning)) {
-    _warnedMissingTranslations.add(warning);
-    console.warn(warning);
-  }
-  return table.en;
-}
+/* global lang, setLanguageFrom, translate, translateTerm */
 
 // Verbose per-action logging for the growth pipeline. Flip on when debugging;
 // keep off in production — it logs every action on every render.
@@ -43,11 +20,7 @@ async function startMain() {
       console.log("CREATING SPIRIT BOARD");
     }
     const board = document.querySelectorAll("board")[0];
-    lang = board.getAttribute("lang") || "en";
-    if (!SUPPORTED_LANGUAGES.has(lang)) {
-      console.warn(`Unsupported language "${lang}". Showing English.`);
-      lang = "en";
-    }
+    setLanguageFrom(board);
     if (DEBUG) {
       console.log("found language " + lang);
     }
@@ -2066,459 +2039,18 @@ function parseAdditionalTrackTags(additionalTrack, i) {
   return additionalTrackHTML;
 }
 
-// Localize
-let Energy = {
-  en: "Energy",
-  fr: "Energie",
-  de: "Energie",
-  pl: "Energia",
-  ar: "طاقة",
-  zh: "能量",
-  hu: "Energia",
-  ko: `에너지`,
-  ja: `エネルギー`,
-};
-let Turn = {
-  en: "Turn",
-  fr: "Tour",
-  de: "Runde",
-  pl: "Rundę",
-  ar: "دور",
-  zh: "回合",
-  hu: "Forduló",
-  ko: `차례`,
-  ja: `ターン`,
-};
-let CardPlay = {
-  en: "Card Play",
-  fr: "Jouer une Carte",
-  de: "Karte ausspielen",
-  pl: "Zagraj jedną",
-  ar: "استخدام البطاقة",
-  zh: "卡牌使用",
-  hu: "Kártyakijátszás",
-  ko: `카드 사용 횟수`,
-  ja: `カードプレイ`,
-};
-let CardPlays = {
-  en: "Card Plays",
-  fr: "Jouer des Cartes",
-  de: "Karten ausspielen",
-  pl: "Zagrane Karty",
-  ar: "استخدامات البطاقة",
-  zh: "卡牌使用次數",
-  hu: "Kijátszható kártyák",
-  ko: `카드 사용 횟수`,
-  ja: `カードプレイ`,
-};
-let Cost = {
-  en: "Cost",
-  fr: "Coût",
-  de: "Kosten",
-  pl: "Koszt",
-  ar: "التكلفة",
-  zh: "費用",
-  hu: "Költség",
-  ko: `비용`,
-  ja: `コスト`,
-};
-let landtypeNames = {
-  en: {
-    "ocean": "Ocean",
-    "oceans": "Ocean",
-    "mountain": "Mountain",
-    "jungle": "Jungle",
-    "sand": "Sands",
-    "sands": "Sands",
-    "wetland": "Wetland",
-    "jungle-wetland": "Jungle or Wetland",
-    "wetland-jungle": "Jungle or Wetland",
-    "jungle-sand": "Jungle or Sands",
-    "sand-jungle": "Jungle or Sands",
-    "jungle-sands": "Jungle or Sands",
-    "sands-jungle": "Jungle or Sands",
-    "sand-wetland": "Sands or Wetland",
-    "wetland-sand": "Sands or Wetland",
-    "sands-wetland": "Sands or Wetland",
-    "wetland-sands": "Sands or Wetland",
-    "mountain-jungle": "Mountain or Jungle",
-    "jungle-mountain": "Mountain or Jungle",
-    "mountain-wetland": "Mountain or Wetland",
-    "wetland-mountain": "Mountain or Wetland",
-    "mountain-sand": "Mountain or Sands",
-    "sand-mountain": "Mountain or Sands",
-    "mountain-sands": "Mountain or Sands",
-    "sands-mountain": "Mountain or Sands",
-    "inland": "Inland",
-    "coastal": "Coastal",
-    "land": "land",
-    "invaders": "Invaders",
-  },
-  fr: {
-    "ocean": "océan",
-    "oceans": "océans",
-    "mountain": "montagne",
-    "jungle": "jungle",
-    "sand": "désert",
-    "sands": "déserts",
-    "wetland": "fange",
-    "jungle-wetland": "jungle ou fange",
-    "wetland-jungle": "fange ou jungle",
-    "jungle-sand": "jungle ou désert",
-    "sand-jungle": "désert ou jungle",
-    "jungle-sands": "jungle ou déserts",
-    "sands-jungle": "déserts ou jungle",
-    "sand-wetland": "désert ou fange",
-    "wetland-sand": "fange ou désert",
-    "sands-wetland": "déserts ou fange",
-    "wetland-sands": "fange ou déserts",
-    "mountain-jungle": "montagne ou jungle",
-    "jungle-mountain": "jungle ou montagne",
-    "mountain-wetland": "montagne ou fange",
-    "wetland-mountain": "fange ou montagne",
-    "mountain-sand": "montagne ou désert",
-    "sand-mountain": "désert ou montagne",
-    "mountain-sands": "montagne ou déserts",
-    "sands-mountain": "déserts ou montagne",
-    "inland": "Intérieures",
-    "coastal": "Côtières",
-    "land": "région",
-    "invaders": "Envahisseurs",
-  },
-  de: {
-    "ocean": "Ozean",
-    "oceans": "Ozeane",
-    "mountain": "Berg",
-    "jungle": "Dschungel",
-    "sand": "Wüste",
-    "sands": "Wüste",
-    "wetland": "Sumpf",
-    "jungle-wetland": "Dschungel oder Sumpf",
-    "wetland-jungle": "Dschungel oder Sumpf",
-    "jungle-sand": "Dschungel oder Wüste",
-    "sand-jungle": "Dschungel oder Wüste",
-    "jungle-sands": "Dschungel oder Wüste",
-    "sands-jungle": "Dschungel oder Wüste",
-    "sand-wetland": "Wüste oder Sumpf",
-    "wetland-sand": "Wüste oder Sumpf",
-    "sands-wetland": "Wüste oder Sumpf",
-    "wetland-sands": "Wüste oder Sumpf",
-    "mountain-jungle": "Berg oder Dschungel",
-    "jungle-mountain": "Berg oder Dschungel",
-    "mountain-wetland": "Berg oder Sumpf",
-    "wetland-mountain": "Berg oder Sumpf",
-    "mountain-sand": "Berg oder Wüste",
-    "sand-mountain": "Berg oder Wüste",
-    "mountain-sands": "Berg oder Wüste",
-    "sands-mountain": "Berg oder Wüste",
-    "inland": "Binnengebiet",
-    "coastal": "Küste",
-    "land": "gebiet",
-    "invaders": "Invasoren",
-  },
-  pl: {
-    "ocean": "Ocean",
-    "oceans": "Ocean",
-    "mountain": "Góry",
-    "jungle": "Dżungla",
-    "sand": "Pustynia",
-    "sands": "Pustynia",
-    "wetland": "Mokradła",
-    "jungle-wetland": "Dżungla lub Pustynia",
-    "wetland-jungle": "Mokradła lub Dżungla",
-    "jungle-sand": "Dżungla lub Pustynia",
-    "sand-jungle": "Dżungla lub Pustynia",
-    "jungle-sands": "Dżungla lub Pustynia",
-    "sands-jungle": "Dżungla lub Pustynia",
-    "sand-wetland": "Pustynia lub Mokradła",
-    "wetland-sand": "Pustynia lub Mokradła",
-    "sands-wetland": "Pustynia lub Mokradła",
-    "wetland-sands": "Pustynia lub Mokradła",
-    "mountain-jungle": "Góry lub Jungle",
-    "jungle-mountain": "Góry lub Jungle",
-    "mountain-wetland": "Góry lub Mokradła",
-    "wetland-mountain": "Góry lub Mokradła",
-    "mountain-sand": "Góry lub Pustynia",
-    "sand-mountain": "Góry lub Pustynia",
-    "mountain-sands": "Góry lub Pustynia",
-    "sands-mountain": "Góry lub Pustynia",
-    "inland": "Wewnętrzne",
-    "coastal": "Zewnętrzne",
-    "land": "kraina",
-    "invaders": "Najeźdźcy",
-  },
-  hu: {
-    "ocean": "Óceán",
-    "oceans": "Óceán",
-    "mountain": "Hegyvidék",
-    "jungle": "Őserdő",
-    "sand": "Sivatag",
-    "sands": "Sivatag",
-    "wetland": "Mocsár",
-    "jungle-wetland": "Őserdő vagy Mocsár",
-    "wetland-jungle": "Őserdő vagy Mocsár",
-    "jungle-sand": "Őserdő vagy Sivatag",
-    "sand-jungle": "Őserdő vagy Sivatag",
-    "jungle-sands": "Őserdő vagy Sivatag",
-    "sands-jungle": "Őserdő vagy Sivatag",
-    "sand-wetland": "Sivatag vagy Mocsár",
-    "wetland-sand": "Sivatag vagy Mocsár",
-    "sands-wetland": "Sivatag vagy Mocsár",
-    "wetland-sands": "Sivatag vagy Mocsár",
-    "mountain-jungle": "Hegyvidék vagy Őserdő",
-    "jungle-mountain": "Hegyvidék vagy Őserdő",
-    "mountain-wetland": "Hegyvidék vagy Mocsár",
-    "wetland-mountain": "Hegyvidék vagy Mocsár",
-    "mountain-sand": "Hegyvidék vagy Sivatag",
-    "sand-mountain": "Hegyvidék vagy Sivatag",
-    "mountain-sands": "Hegyvidék vagy Sivatag",
-    "sands-mountain": "Hegyvidék vagy Sivatag",
-    "inland": "Belső",
-    "coastal": "Tengerparti",
-    "land": "terület",
-    "invaders": "Telepesek",
-  },
-  zh: {
-    "ocean": "海洋",
-    "oceans": "海洋",
-    "mountain": "山地",
-    "jungle": "叢林",
-    "sand": "沙漠",
-    "sands": "沙漠",
-    "wetland": "濕地",
-    "jungle-wetland": "叢林或濕地",
-    "wetland-jungle": "叢林或濕地",
-    "jungle-sand": "叢林或沙漠",
-    "sand-jungle": "叢林或沙漠",
-    "jungle-sands": "叢林或沙漠",
-    "sands-jungle": "叢林或沙漠",
-    "sand-wetland": "沙漠或濕地",
-    "wetland-sand": "沙漠或濕地",
-    "sands-wetland": "沙漠或濕地",
-    "wetland-sands": "沙漠或濕地",
-    "mountain-jungle": "山地或叢林",
-    "jungle-mountain": "山地或叢林",
-    "mountain-wetland": "山地或濕地",
-    "wetland-mountain": "山地或濕地",
-    "mountain-sand": "山地或沙漠",
-    "sand-mountain": "山地或沙漠",
-    "mountain-sands": "山地或沙漠",
-    "sands-mountain": "山地或沙漠",
-    "inland": "內陸",
-    "coastal": "海岸",
-    "land": "區域",
-    "invaders": "侵略者",
-  },
-  ar: {
-    "ocean": "محيط",
-    "oceans": "محيط",
-    "mountain": "جبل",
-    "jungle": "غابة",
-    "sand": "صحراء",
-    "sands": "صحراء",
-    "wetland": "أرض رطبة",
-    "jungle-wetland": "غابة أو أرض رطبة",
-    "wetland-jungle": "غابة أو أرض رطبة",
-    "jungle-sand": "غابة أو صحراء",
-    "sand-jungle": "غابة أو صحراء",
-    "jungle-sands": "غابة أو صحراء",
-    "sands-jungle": "غابة أو صحراء",
-    "sand-wetland": "صحراء أو أرض رطبة",
-    "wetland-sand": "صحراء أو أرض رطبة",
-    "sands-wetland": "صحراء أو أرض رطبة",
-    "wetland-sands": "صحراء أو أرض رطبة",
-    "mountain-jungle": "جبل أو غابة",
-    "jungle-mountain": "جبل أو غابة",
-    "mountain-wetland": "جبل أو أرض رطبة",
-    "wetland-mountain": "جبل أو أرض رطبة",
-    "mountain-sand": "جبل أو صحراء",
-    "sand-mountain": "جبل أو صحراء",
-    "mountain-sands": "جبل أو صحراء",
-    "sands-mountain": "جبل أو صحراء",
-    "inland": "داخلي",
-    "coastal": "ساحلي",
-    "land": "أرض",
-    "invaders": "غزاة",
-  },
-  ko: {
-    "ocean": "바다",
-    "oceans": "바다",
-    "mountain": "산악",
-    "jungle": "정글",
-    "sand": "사막",
-    "sands": "사막",
-    "wetland": "습지",
-    "jungle-wetland": "정글 또는 습지",
-    "wetland-jungle": "정글 또는 습지",
-    "jungle-sand": "정글 또는 사막",
-    "sand-jungle": "정글 또는 사막",
-    "jungle-sands": "정글 또는 사막",
-    "sands-jungle": "정글 또는 사막",
-    "sand-wetland": "사막 또는 습지",
-    "wetland-sand": "사막 또는 습지",
-    "sands-wetland": "사막 또는 습지",
-    "wetland-sands": "사막 또는 습지",
-    "mountain-jungle": "산악 또는 정글",
-    "jungle-mountain": "산악 또는 정글",
-    "mountain-wetland": "산악 또는 습지",
-    "wetland-mountain": "산악 또는 습지",
-    "mountain-sand": "산악 또는 사막",
-    "sand-mountain": "산악 또는 사막",
-    "mountain-sands": "산악 또는 사막",
-    "sands-mountain": "산악 또는 사막",
-    "inland": "내륙",
-    "coastal": "해안",
-    "land": "지역",
-    "invaders": "침략자",
-  },
-  ja: {
-    "ocean": "海",
-    "oceans": "海",
-    "mountain": "山",
-    "jungle": "ジャングル",
-    "sand": "砂漠",
-    "sands": "砂漠",
-    "wetland": "湿地",
-    "jungle-wetland": "ジャングルまたは湿地",
-    "wetland-jungle": "ジャングルまたは湿地",
-    "jungle-sand": "ジャングルまたは砂漠",
-    "sand-jungle": "ジャングルまたは砂漠",
-    "jungle-sands": "ジャングルまたは砂漠",
-    "sands-jungle": "ジャングルまたは砂漠",
-    "sand-wetland": "砂漠または湿地",
-    "wetland-sand": "砂漠または湿地",
-    "sands-wetland": "砂漠または湿地",
-    "wetland-sands": "砂漠または湿地",
-    "mountain-jungle": "山またはジャングル",
-    "jungle-mountain": "山またはジャングル",
-    "mountain-wetland": "山または湿地",
-    "wetland-mountain": "山または湿地",
-    "mountain-sand": "山または砂漠",
-    "sand-mountain": "山または砂漠",
-    "mountain-sands": "山または砂漠",
-    "sands-mountain": "山または砂漠",
-    "inland": "内陸",
-    "coastal": "沿岸",
-    "land": "土地",
-    "invaders": "侵略者",
-  },
-};
+// Options arrive as strings. A single digit comes back as a number, which
+// IconName's `num > 0` and `num === 0` checks rely on; anything else comes back
+// undefined, so callers write `_asDigit(x) || x`. Zero is falsy, so "0" stays a
+// string through that idiom, and the checks that care test for both.
+//
+// Every language prints Western digits. Do not swap native numerals in here:
+// the result is tested as a number, so a non-digit sends every numeric option
+// down the wrong branch.
+function _asDigit(value) {
+  return /^[0-9]$/.test(String(value)) ? Number(value) : undefined;
+}
 
-// Every language uses Western digits, so each entry maps a digit to itself.
-// The lookup still matters: it turns the digit string from an option ("1")
-// into a number, which IconName's `num === 0` and `num > 0` checks rely on.
-// Do not put native numerals here: IconName tests the looked-up value as a
-// number, so a non-digit sends every numeric option down the wrong branch.
-let numLocalize = {
-  en: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  fr: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  de: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  pl: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  ar: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  zh: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  hu: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  ko: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-  ja: {
-    0: 0,
-    1: 1,
-    2: 2,
-    3: 3,
-    4: 4,
-    5: 5,
-    6: 6,
-    7: 7,
-    8: 8,
-    9: 9,
-  },
-};
 const elementNames = new Set(["sun", "moon", "fire", "air", "plant", "water", "earth", "animal"]);
 const terrainSingle = new Set(["wetland", "wetlands", "mountain", "sand", "sands", "jungle"]);
 const terrainDouble = new Set([
@@ -2744,18 +2276,8 @@ function getPresenceNodeHtml(
       const valueNum = Math.abs(matches[1]);
       valueText = `<value>${-valueNum}</value>`;
       iconDeepLayers = "energy-blank";
-      let localize = {
-        en: `Pay ${valueNum} Energy to ${subText}`,
-        fr: ``,
-        de: ``,
-        pl: ``,
-        ar: ``,
-        zh: ``,
-        hu: ``,
-        ko: ``,
-        ja: ``,
-      };
-      subText = localized(localize);
+      let localText = translate("presenceNode.payEnergyTo", { valueNum, subText });
+      subText = localText;
     }
     presenceNode.innerHTML =
       "<deep-layers>" +
@@ -2918,9 +2440,7 @@ function getPresenceNodeInnerHTML(
       case "plays": {
         const matches = regExp.exec(fullOption);
         const num = matches[1];
-        inner = `<node-plate class="plays"><value>${
-          localized(numLocalize)[num] || num
-        }</value></node-plate>`;
+        inner = `<node-plate class="plays"><value>${_asDigit(num) || num}</value></node-plate>`;
         splitOptions[i] = `plays-special(${num})`;
         addEnergyRing = false;
         addIconShadow = false;
@@ -2930,9 +2450,7 @@ function getPresenceNodeInnerHTML(
       case "plays-default": {
         const matches = regExp.exec(fullOption);
         const num = matches[1];
-        inner = `<node-plate class="plays"><value>${
-          localized(numLocalize)[num] || num
-        }</value></node-plate>`;
+        inner = `<node-plate class="plays"><value>${_asDigit(num) || num}</value></node-plate>`;
         splitOptions[i] = first ? `plays-first(${num})` : num; // rename the option
         addEnergyRing = false;
         addIconShadow = false;
@@ -2942,9 +2460,7 @@ function getPresenceNodeInnerHTML(
       case "special-default": {
         const matches = regExp.exec(fullOption);
         const num = matches[1];
-        inner = `<node-plate class="special"><value>${
-          localized(numLocalize)[num] || num
-        }</value></node-plate>`;
+        inner = `<node-plate class="special"><value>${_asDigit(num) || num}</value></node-plate>`;
         addEnergyRing = false;
         addIconShadow = false;
         break;
@@ -3261,275 +2777,6 @@ function updatePresenceNodeIDs() {
 // Module-level constants for IconName — avoids per-call allocation
 const _iconNameRegex = /\(([^)]+)\)/;
 const _iconNameCache = new Map();
-const _localizeElements = {
-  en: {
-    sun: "sun",
-    moon: "moon",
-    fire: "fire",
-    air: "air",
-    plant: "plant",
-    water: "water",
-    earth: "earth",
-    animal: "animal",
-    star: "element",
-    any: "any",
-    copy: "Element you have at least 1 of",
-  },
-  fr: {
-    sun: "Soleil",
-    moon: "Lune",
-    fire: "Feu",
-    air: "Air",
-    plant: "Flore",
-    water: "Eau",
-    earth: "Terre",
-    animal: "Faune",
-    star: "Elément",
-    any: "Au choix",
-    copy: "Elément dont vous avez au moins 1",
-  },
-  de: {
-    sun: "Sonne",
-    moon: "Mond",
-    fire: "Feuer",
-    air: "Luft",
-    plant: "Pflanze",
-    water: "Wasser",
-    earth: "Erde",
-    animal: "Tier",
-    star: "Element",
-    any: "Beliebig",
-    copy: "Element, von dem du mindestens 1 hast",
-  },
-  pl: {
-    sun: "słońce",
-    moon: "księżyc",
-    fire: "ogień",
-    air: "powietrze",
-    plant: "roślinność",
-    water: "woda",
-    earth: "ziemia",
-    animal: "zwierzęcość",
-    star: "źródło mocy",
-    any: "dowolne",
-    copy: "Żywioł, którego masz co najmniej 1",
-  },
-  ar: {
-    sun: "الشمس",
-    moon: "القمر",
-    fire: "نار",
-    air: "هواء",
-    plant: "نبات",
-    water: "ماء",
-    earth: "أرض",
-    animal: "حيوان",
-    star: "عنصر تقليدي",
-    any: "أي",
-    copy: "عنصر لديك واحد منه على الأقل",
-  },
-  zh: {
-    sun: "日",
-    moon: "月",
-    fire: "火",
-    air: "氣",
-    plant: "植物",
-    water: "水",
-    earth: "土",
-    animal: "動物",
-    star: "元素",
-    any: "任意",
-    copy: "你至少有1個的元素",
-  },
-  hu: {
-    sun: "Nap",
-    moon: "Hold",
-    fire: "Tűz",
-    air: "Levegő",
-    plant: "Növény",
-    water: "Víz",
-    earth: "Föld",
-    animal: "Állat",
-    star: "Elem",
-    any: "Bármi",
-    copy: "Elem, amiből legalább 1 van",
-  },
-  ko: {
-    sun: "태양",
-    moon: "달",
-    fire: "불",
-    air: "공기",
-    plant: "식물",
-    water: "물",
-    earth: "흙",
-    animal: "동물",
-    star: "원소",
-    any: "아무거나",
-    copy: "최소 1개 있는 원소",
-  },
-  ja: {
-    sun: "太陽",
-    moon: "月",
-    fire: "火",
-    air: "空気",
-    plant: "植物",
-    water: "水",
-    earth: "大地",
-    animal: "動物",
-    star: "エレメント",
-    any: "任意",
-    copy: "少なくとも1つ持っているエレメント",
-  },
-};
-const _localizeCardTypes = {
-  en: { major: "major", minor: "minor", unique: "unique" },
-  fr: { major: "Majeur", minor: "Mineur", unique: "Unique" },
-  de: { major: "Größere", minor: "Kleinere", unique: "Einzigartige" },
-  pl: { major: "Większą", minor: "Mniejszą", unique: "Unikalną" },
-  ar: { major: "كبرى", minor: "صغرى", unique: "فريدة" },
-  zh: { major: "重要", minor: "次要", unique: "獨特" },
-  hu: { major: "Nagyobb", minor: "Kisebb", unique: "Egyedi" },
-  ko: { major: "메이저", minor: "마이너", unique: "고유" },
-  ja: { major: "メジャー", minor: "マイナー", unique: "ユニーク" },
-};
-const _localizeTokens = {
-  en: {
-    explorer: "explorer",
-    town: "town",
-    city: "city",
-    blight: "blight",
-    beast: "beasts",
-    beasts: "beasts",
-    disease: "disease",
-    wilds: "wilds",
-    badland: "badlands",
-    badlands: "badlands",
-    strife: "strife",
-    vitality: "vitality",
-  },
-  fr: {
-    explorer: "Explorateur",
-    town: "Village",
-    city: "Ville",
-    blight: "Désolation",
-    beast: "Bêtes",
-    beasts: "Bêtes",
-    disease: "Maladie",
-    wilds: "Ronces",
-    badland: "Terres Hostiles",
-    badlands: "Terres Hostiles",
-    strife: "Discorde",
-    vitality: "Vitalité",
-  },
-  de: {
-    explorer: "Entdecker",
-    town: "Siedlung",
-    city: "Stadt",
-    blight: "Seuche",
-    beast: "Bestien",
-    beasts: "Bestien",
-    disease: "Krankheit",
-    wilds: "Wildnis",
-    badland: "Ödlande",
-    badlands: "Ödlande",
-    strife: "Zwist",
-    vitality: "Lebenskraft",
-  },
-  pl: {
-    explorer: "odkrywca",
-    town: "miasteczko",
-    city: "miasto",
-    blight: "zaraźliwość",
-    beast: "bestie",
-    beasts: "bestie",
-    disease: "choroba",
-    wilds: "dzicz",
-    badland: "pustkowia",
-    badlands: "pustkowia",
-    strife: "niezgoda",
-    vitality: "witalność",
-  },
-  ar: {
-    explorer: "مستكشف",
-    town: "بلدة",
-    city: "مدينة",
-    blight: "آفة",
-    beast: "وحوش",
-    beasts: "وحوش",
-    disease: "مرض",
-    wilds: "برية",
-    badland: "أرض قاحلة",
-    badlands: "أراض قاحلة",
-    strife: "صراع",
-    vitality: "حيوية",
-  },
-  zh: {
-    explorer: "探險者",
-    town: "城鎮",
-    city: "城市",
-    blight: "荒疫",
-    beast: "野獸",
-    beasts: "野獸",
-    disease: "疾病",
-    wilds: "荒野",
-    badland: "荒地",
-    badlands: "荒地",
-    strife: "紛爭",
-    vitality: "活力",
-  },
-  hu: {
-    explorer: "Felfedező",
-    town: "Falu",
-    city: "Város",
-    blight: "Métely",
-    beast: "Fenevad",
-    beasts: "Fenevad",
-    disease: "Betegség",
-    wilds: "Vadon",
-    badland: "Pusztaság",
-    badlands: "Pusztaság",
-    strife: "Viszály",
-    vitality: "Vitalitás",
-  },
-  ko: {
-    explorer: "탐험가",
-    town: "마을",
-    city: "도시",
-    blight: "황폐",
-    beast: "야수",
-    beasts: "야수",
-    disease: "질병",
-    wilds: "야생",
-    badland: "불모지",
-    badlands: "불모지",
-    strife: "분쟁",
-    vitality: "활력",
-  },
-  ja: {
-    explorer: "探検者",
-    town: "町",
-    city: "都市",
-    blight: "荒廃",
-    beast: "獣",
-    beasts: "獣",
-    disease: "病気",
-    wilds: "荒野",
-    badland: "荒れ地",
-    badlands: "荒れ地",
-    strife: "争い",
-    vitality: "活力",
-  },
-};
-const _localizeConjunctions = {
-  en: { and: "and", or: "or", at: "at", from: "from" },
-  fr: { and: "et", or: "ou", at: "à", from: "de" },
-  de: { and: "und", or: "oder", at: "bei", from: "von" },
-  pl: { and: "i", or: "lub", at: "w", from: "z" },
-  ar: { and: "و", or: "أو", at: "في", from: "من" },
-  zh: { and: "和", or: "或", at: "在", from: "從" },
-  hu: { and: "és", or: "vagy", at: "-nál/-nél", from: "-ról/-ről" },
-  ko: { and: "그리고", or: "또는", at: "에서", from: "에서" },
-  ja: { and: "と", or: "または", at: "で", from: "から" },
-};
 
 function IconName(str, iconNum = 1) {
   const cacheKey = str + "|" + iconNum;
@@ -3541,7 +2788,7 @@ function IconName(str, iconNum = 1) {
   let opt3 = "";
   let opt4 = "";
   let options;
-  let localize;
+  let localText;
 
   // identify if 'str' contains options
   const matches = _iconNameRegex.exec(str);
@@ -3555,7 +2802,7 @@ function IconName(str, iconNum = 1) {
     options = options.map((str) => str.trim());
     num = options[0];
     if (!isNaN(num)) {
-      num = localized(numLocalize)[num] || num;
+      num = _asDigit(num) || num;
     }
     txt = options[1] || "";
     opt3 = options[2] || "";
@@ -3612,182 +2859,75 @@ function IconName(str, iconNum = 1) {
 
   if (str.includes("/")) {
     // If it is a split icon, unsplit it.
-    localize = {};
     subText = `${IconName(str.split("/")[0])}/${IconName(str.split("/")[1])}`;
     return subText;
   }
 
   switch (str) {
     case "presence":
-      localize = {
-        en: "Presence",
-        fr: `Présence`,
-        de: "Präsenz",
-        pl: "Obecnością",
-        ar: "حضور",
-        zh: "你的靈跡",
-        hu: "Jelenléted",
-        ko: "현신",
-        ja: `プレゼンス`,
-      };
-      subText = localized(localize);
+      localText = translate("presence.presence");
+      subText = localText;
       break;
     case "your-presence":
-      localize = {
-        en: "Your Presence",
-        fr: `Votre Présence`,
-        de: "Deine Präsenz",
-        pl: "twoją Obecnością",
-        ar: "حضورك",
-        zh: "你的靈跡",
-        hu: "Jelenléted",
-        ko: "당신의 현신",
-        ja: `あなたのプレゼンス`,
-      };
-      subText = localized(localize);
+      localText = translate("yourPresence.yourPresence");
+      subText = localText;
       break;
     case "incarna":
       if (num) {
         switch (num) {
           case "empower":
-            localize = {
-              en: "Empower Incarna",
-              fr: `Renforcer Incarna`,
-              de: "Incarna verstärken",
-              pl: "Wzmocnij Inkarna",
-              ar: `تمكين التجسد`,
-              zh: `強化化身`,
-              hu: "Megtestesülés Megerősítése",
-              ko: `화신의 권능 활성화`,
-              ja: `インカルナ強化`,
-            };
+            localText = translate("incarna.empowerIncarna");
             break;
           case "addmove":
           case "add-move": {
             const iconTxt = IconName(txt);
             const iconPresence = IconName("presence");
-            localize = {
-              en: !terrains.has(txt)
-                ? `Add/Move Incarna to Land with ${iconTxt}`
-                : `Add/Move Incarna to ${iconTxt}`,
-              fr: !terrains.has(txt)
-                ? `Ajoutez/Déplacez Incarna vers une Région avec ${iconTxt}`
-                : `Ajoutez/Déplacez Incarna vers ${iconTxt}`,
-              de: !terrains.has(txt)
-                ? `Füge hinzu/Verschiebe Incarna in ein Gebiet mit ${iconTxt}`
-                : `Füge hinzu/Verschiebe Incarna in ${iconTxt}`,
-              pl: !terrains.has(txt)
-                ? `Dodaj/Przenieś Inkarna do Krainy z ${iconTxt}`
-                : `Dodaj/Przenieś Inkarna do Krainy z ${iconPresence}`,
-              ar: !terrains.has(txt)
-                ? `أضف/حرّك التجسد إلى أرض مع ${iconTxt}`
-                : `أضف/حرّك التجسد إلى أرض مع ${iconPresence}`,
-              zh: !terrains.has(txt)
-                ? `添加/移動化身到有${iconTxt}的區域`
-                : `添加/移動化身到有${iconPresence}的區域`,
-              hu: !terrains.has(txt)
-                ? `Megtestesülés Lerakása/Mozgatása egy területre, ahol van ${iconTxt}`
-                : `Megtestesülés Lerakása/Mozgatása egy területre, ahol van ${iconPresence}`,
-              ko: !terrains.has(txt)
-                ? `${iconTxt}이 있는 지역에 화신 이동/추가`
-                : `${iconPresence}이 있는 지역에 화신 이동/추가`,
-              ja: !terrains.has(txt)
-                ? `${iconTxt}がある土地にインカルナを追加/移動`
-                : `${iconPresence}がある土地にインカルナを追加/移動`,
-            };
+            localText = !terrains.has(txt)
+              ? translate("incarna.addMoveIncarnaToLandWith", { iconTxt })
+              : translate("incarna.addMoveIncarnaTo", { iconTxt, iconPresence });
             break;
           }
           case "replace": {
             const iconTxt = IconName(txt);
-            localize = {
-              en: `You may Replace ${iconTxt} with your Incarna`,
-              fr: `Vous pouvez remplacer ${iconTxt} avec votre Incarna`,
-              de: `Du darfst ${iconTxt} durch dein Incarna ersetzen`,
-              pl: `Możesz Zamienić ${iconTxt} na twoje Inkarna`,
-              ar: `يمكنك استبدال ${iconTxt} بتجسدك`,
-              zh: `你可以用你的化身替換${iconTxt}`,
-              hu: `Lecserélheted egy ${iconTxt}-ed a Megtestesülésedre`,
-              ko: `${iconTxt} 1개를 당신의 화신으로 교체할 수 있다`,
-              ja: `${iconTxt}をあなたのインカルナと交換できます`,
-            };
+            localText = translate("incarna.youMayReplaceWithYourIncarna", { iconTxt });
             break;
           }
           case "move":
-            localize = {
-              en: "Move Incarna",
-              fr: `Déplacez Incarna`,
-              de: "Bewege Incarna",
-              pl: "Przesuń Inkarna",
-              ar: `حرّك التجسد`,
-              zh: `移動化身`,
-              hu: "Megtestesülés Mozgatása",
-              ko: `화신 이동`,
-              ja: `インカルナ移動`,
-            };
+            localText = translate("incarna.moveIncarna");
             break;
           case "add-token": {
             const iconTxt = IconName(txt);
-            localize = {
-              en: `Add a ${iconTxt} at your Incarna`,
-              fr: `Ajoutez un ${iconTxt} à votre Incarna`,
-              de: `Füge ein ${iconTxt} zu deinem Incarna hinzu`,
-              pl: `Dodaj ${iconTxt} na twoje Inkarna`,
-              ar: `أضف ${iconTxt} عند تجسدك`,
-              zh: `在你的化身處添加${iconTxt}`,
-              hu: `Rakj le egy ${iconTxt}-t a Megtestesülésedre`,
-              ko: `당신의 화신이 있는 지역에 ${iconTxt} 1개 추가`,
-              ja: `あなたのインカルナに${iconTxt}を追加`,
-            };
+            localText = translate("incarna.addAAtYourIncarna", { iconTxt });
             break;
           }
           default:
-            localize = {
-              en: "Empower Incarna",
-              fr: `Renforcer Incarna`,
-              de: "Incarna verstärken",
-              pl: "Wzmocnij Inkarna",
-              ar: `تمكين التجسد`,
-              zh: `強化化身`,
-              hu: "Megtestesülés Megerősítése",
-              ko: `화신의 권능 활성화`,
-              ja: `インカルナ強化`,
-            };
+            localText = translate("incarna.empowerIncarna");
         }
       } else {
-        localize = {
-          en: "Your Incarna",
-          fr: `Votre Incarna`,
-          de: "Dein Incarna",
-          pl: "Twoje Inkarna",
-          ar: "تجسدك",
-          zh: "你的化身",
-          hu: "a Megtestesülésed",
-          ko: `당신의 화신`,
-          ja: `あなたのインカルナ`,
-        };
+        localText = translate("incarna.yourIncarna");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "energy":
-      subText = `${num} ${localized(Energy)}`;
+      subText = `${num} ${translate("vocab.energy")}`;
       break;
     case "bonusenergy":
-      subText = `+${num} ${localized(Energy)}`;
+      subText = `+${num} ${translate("vocab.energy")}`;
       break;
     case "energy-first":
-      subText = `${localized(Energy)}/${localized(Turn)}`;
+      subText = `${translate("vocab.energy")}/${translate("vocab.turn")}`;
       break;
     case "energy-special":
-      subText = `${num} ${localized(Energy)}`;
+      subText = `${num} ${translate("vocab.energy")}`;
       break;
     case "plays":
-      subText = `${num} ${num > 1 ? localized(CardPlays) : localized(CardPlay)}`;
+      subText = `${num} ${num > 1 ? translate("vocab.cardPlays") : translate("vocab.cardPlay")}`;
       break;
     case "plays-special":
-      subText = `${num} ${num > 1 ? localized(CardPlays) : localized(CardPlay)}`;
+      subText = `${num} ${num > 1 ? translate("vocab.cardPlays") : translate("vocab.cardPlay")}`;
       break;
     case "plays-first":
-      subText = `${localized(CardPlays)}`;
+      subText = `${translate("vocab.cardPlays")}`;
       break;
     case "add-presence": {
       // Structure comes from the shared parser; the wording below is this
@@ -3843,18 +2983,10 @@ function IconName(str, iconNum = 1) {
               // Carried by the "without" already said; just name the thing.
               phrase = `${iconReqSub}`;
             } else {
-              localize = {
-                en: landwith ? `Land without ${iconReqSub} ` : `no ${iconReqSub} `,
-                fr: landwith ? `Région sans ${iconReqSub} ` : `aucun ${iconReqSub} `,
-                de: landwith ? `Land ohne ${iconReqSub} ` : `keine ${iconReqSub} `,
-                pl: landwith ? `Kraina bez ${iconReqSub} ` : `bez ${iconReqSub} `,
-                ar: landwith ? `أرض بدون ${iconReqSub} ` : `بدون ${iconReqSub} `,
-                zh: landwith ? `沒有${iconReqSub}的區域 ` : `沒有${iconReqSub} `,
-                hu: landwith ? `${iconReqSub} nélküli terület ` : `${iconReqSub} nélküli `,
-                ko: landwith ? `${iconReqSub}가 없는 지역 ` : `${iconReqSub} 없음 `,
-                ja: landwith ? `${iconReqSub}のない土地 ` : `${iconReqSub}なし `,
-              };
-              phrase = localized(localize);
+              localText = landwith
+                ? translate("addPresence.landWithout", { iconReqSub })
+                : translate("addPresence.no", { iconReqSub });
+              phrase = localText;
             }
             afterNegation = true;
             landwith = 0;
@@ -3866,18 +2998,10 @@ function IconName(str, iconNum = 1) {
             afterNegation = false;
           } else {
             const iconReq = IconName(req);
-            localize = {
-              en: landwith ? `Land with ${iconReq}` : `${iconReq}`,
-              fr: landwith ? `Région avec ${iconReq}` : `${iconReq}`,
-              de: landwith ? `Land mit ${iconReq}` : `${iconReq}`,
-              pl: landwith ? `Kraina z ${iconReq}` : `${iconReq}`,
-              ar: landwith ? `أرض مع ${iconReq}` : `${iconReq}`,
-              zh: landwith ? `有${iconReq}的區域` : `${iconReq}`,
-              hu: landwith ? `, ahol van ${iconReq}` : `${iconReq}`,
-              ko: landwith ? `${iconReq}가 있는 지역` : `${iconReq}`,
-              ja: landwith ? `${iconReq}がある土地` : `${iconReq}`,
-            };
-            phrase = localized(localize);
+            localText = landwith
+              ? translate("addPresence.landWith", { iconReq })
+              : translate("addPresence.text", { iconReq });
+            phrase = localText;
             landwith = 0;
             afterNegation = false;
           }
@@ -3886,33 +3010,13 @@ function IconName(str, iconNum = 1) {
         reqsText = reqParts.join(operator);
       }
       if (presenceOptions.mode === "any") {
-        localize = {
-          en: `Add a Presence to any Land`,
-          fr: `Ajoutez une Présence sur n'importe quelle Région`,
-          de: `Füge eine Präsenz auf einem beliebigen Land hinzu`,
-          pl: `Dodaj Obecność do dowolnej Krainy`,
-          ar: `أضف حضوراً إلى أي أرض`,
-          zh: `添加靈跡到任意區域`,
-          hu: `Jelenlét lerakása`,
-          ko: `원하는 지역에 현신 1개 추가`,
-          ja: `任意の土地にプレゼンスを追加`,
-        };
-        subText = localized(localize);
+        localText = translate("addPresence.addAPresenceToAnyLand");
+        subText = localText;
       } else if (presenceOptions.mode !== "plain") {
         if (presenceOptions.mode === "text") {
           // User wants a custom text presence addition
-          localize = {
-            en: `Add a Presence ${opt3}`,
-            fr: `Ajoutez une Présence ${opt3}`,
-            de: `Füge eine Präsenz hinzu ${opt3}`,
-            pl: `Dodaj Obecność ${opt3}`,
-            ar: `أضف حضوراً ${opt3}`,
-            zh: `添加靈跡 ${opt3}`,
-            hu: `Jelenlét lerakása ${opt3}`,
-            ko: `${opt3}에 현신 1개 추가`,
-            ja: `プレゼンスを追加 ${opt3}`,
-          };
-          subText = localized(localize);
+          localText = translate("addPresence.addAPresence", { opt3 });
+          subText = localText;
         } else if (presenceOptions.mode === "relative") {
           let preposition = "at";
           if (range > 0) {
@@ -3925,31 +3029,15 @@ function IconName(str, iconNum = 1) {
             // from Sacred Site". Whole sentences per language for the same
             // reason as the token form: ko and ja put the land first.
             const land = reqsText.trim();
-            localize = {
-              en: `Add a Presence to ${land} ${iconPreposition} ${iconOpt3}`,
-              fr: `Ajoutez une Présence à ${land} ${iconPreposition} ${iconOpt3}`,
-              de: `Füge eine Präsenz auf ${land} ${iconPreposition} ${iconOpt3} hinzu`,
-              pl: `Dodaj Obecność do ${land} ${iconPreposition} ${iconOpt3}`,
-              ar: `أضف حضوراً إلى ${land} ${iconPreposition} ${iconOpt3}`,
-              zh: `添加靈跡到${land}${iconPreposition}${iconOpt3}`,
-              hu: `Jelenlét lerakása ${land} területre ${iconOpt3} ${iconPreposition}`,
-              ko: `${iconOpt3}${iconPreposition} ${land}에 현신 1개 추가`,
-              ja: `${iconOpt3}${iconPreposition}${land}にプレゼンスを追加`,
-            };
+            localText = translate("addPresence.addAPresenceTo", {
+              land,
+              iconPreposition,
+              iconOpt3,
+            });
           } else {
-            localize = {
-              en: `Add a Presence ${iconPreposition} ${iconOpt3}`,
-              fr: `Ajoutez une Présence ${iconPreposition} ${iconOpt3}`,
-              de: `Füge eine Präsenz ${iconPreposition} ${iconOpt3} hinzu`,
-              pl: `Dodaj Obecność ${iconPreposition} ${iconOpt3}`,
-              ar: `أضف حضوراً ${iconPreposition} ${iconOpt3}`,
-              zh: `添加靈跡 ${iconPreposition} ${iconOpt3}`,
-              hu: `Jelenlét lerakása ${iconPreposition} ${iconOpt3}`,
-              ko: `${iconOpt3}${iconPreposition} 현신 1개 추가`,
-              ja: `${iconOpt3} ${iconPreposition} プレゼンスを追加`,
-            };
+            localText = translate("addPresence.addAPresence2", { iconPreposition, iconOpt3 });
           }
-          subText = localized(localize);
+          subText = localText;
         } else if (presenceOptions.mode === "token" && presenceOptions.reqs.length) {
           // Token *and* a land requirement — "Add a Presence or a Beasts to any
           // Ocean". Written as whole sentences per language rather than by
@@ -3962,149 +3050,63 @@ function IconName(str, iconNum = 1) {
           const landText = reqsText.trim();
           const isOrJoin = presenceOptions.tokenJoin === "or";
           const any = presenceOptions.isAnyRange;
-          localize = {
-            en: `Add a Presence ${isOrJoin ? "or" : "and"} a ${iconToken} to ${
-              any ? "any " : ""
-            }${landText}`,
-            fr: `Ajoutez une Présence ${isOrJoin ? "ou" : "et"} un ${iconToken} à ${
-              any ? "n'importe quel " : ""
-            }${landText}`,
-            de: `Füge eine Präsenz ${isOrJoin ? "oder" : "und"} ein ${iconToken} ${
-              any ? "auf einem beliebigen " : "auf "
-            }${landText} hinzu`,
-            pl: `Dodaj Obecność ${isOrJoin ? "lub" : "i"} ${iconToken} do ${
-              any ? "dowolnej " : ""
-            }${landText}`,
-            ar: `أضف حضوراً ${isOrJoin ? "أو" : "و"} ${iconToken} إلى ${
-              any ? "أي " : ""
-            }${landText}`,
-            zh: `添加靈跡${isOrJoin ? "或" : "和"}${iconToken}到${any ? "任意" : ""}${landText}`,
-            hu: `Jelenlét ${isOrJoin ? "vagy" : "és"} ${iconToken} lerakása ${
-              any ? "bármely " : ""
-            }${landText}`,
-            ko: `${any ? "아무 " : ""}${landText}에 현신 1개 ${
-              isOrJoin ? "혹은" : "및"
-            } ${iconToken} 1개 추가`,
-            ja: `${any ? "任意の" : ""}${landText}にプレゼンス${
-              isOrJoin ? "または" : "と"
-            }${iconToken}を追加`,
-          };
-          subText = localized(localize);
+          localText = isOrJoin
+            ? any
+              ? isOrJoin
+                ? translate("addPresence.addAPresenceOrATo", { iconToken, landText })
+                : translate("addPresence.addAPresenceOrATo2", { iconToken, landText })
+              : isOrJoin
+              ? translate("addPresence.addAPresenceOrATo3", { iconToken, landText })
+              : translate("addPresence.addAPresenceOrATo4", { iconToken, landText })
+            : any
+            ? isOrJoin
+              ? translate("addPresence.addAPresenceAndATo", { iconToken, landText })
+              : translate("addPresence.addAPresenceAndATo2", { iconToken, landText })
+            : isOrJoin
+            ? translate("addPresence.addAPresenceAndATo3", { iconToken, landText })
+            : translate("addPresence.addAPresenceAndATo4", { iconToken, landText });
+          subText = localText;
         } else if (presenceOptions.mode === "token") {
           // User wants to add a token in growth
           switch (presenceOptions.tokenJoin) {
             case "and": {
               //add presence and token
               const iconOpt3 = IconName(opt3);
-              localize = {
-                en: `Add a Presence and a ${iconOpt3}`,
-                fr: `Ajoutez une Présence et un ${iconOpt3}`,
-                de: `Füge eine Präsenz und ein ${iconOpt3} hinzu`,
-                pl: `Dodaj Obecność i ${iconOpt3}`,
-                ar: `أضف حضوراً و ${iconOpt3}`,
-                zh: `添加靈跡和${iconOpt3}`,
-                hu: `Jelenlét és ${iconOpt3} lerakása`,
-                ko: `현신 1개 및 ${iconOpt3} 1개 추가`,
-                ja: `プレゼンスと${iconOpt3}を追加`,
-              };
+              localText = translate("addPresence.addAPresenceAndA", { iconOpt3 });
               break;
             }
             case "or": {
               //add presence or token
               const iconOpt3 = IconName(opt3);
-              localize = {
-                en: `Add a Presence or a ${iconOpt3}`,
-                fr: `Ajoutez une Présence ou un ${iconOpt3}`,
-                de: `Füge eine Präsenz oder ein ${iconOpt3} hinzu`,
-                pl: `Dodaj Obecność lub ${iconOpt3}`,
-                ar: `أضف حضوراً أو ${iconOpt3}`,
-                zh: `添加靈跡或${iconOpt3}`,
-                hu: `Jelenlét vagy ${iconOpt3} lerakása`,
-                ko: `현신 1개 혹은 ${iconOpt3} 1개 추가`,
-                ja: `プレゼンスまたは${iconOpt3}を追加`,
-              };
+              localText = translate("addPresence.addAPresenceOrA", { iconOpt3 });
               break;
             }
             case "instead": {
               // Legacy: superseded by the add-token(...) action
               const iconOpt3 = IconName(opt3);
-              localize = {
-                en: `Add a ${iconOpt3} instead of a Presence`,
-                fr: `Ajoutez un ${iconOpt3} au lieu d'une Présence`,
-                de: `Füge ein ${iconOpt3} statt einer Präsenz hinzu`,
-                pl: `Dodaj ${iconOpt3} zamiast Obecności`,
-                ar: `أضف ${iconOpt3} بدلاً من الحضور`,
-                zh: `添加${iconOpt3}而非靈跡`,
-                hu: `${iconOpt3} lerakása Jelenlét helyett`,
-                ko: `현신 대신 ${iconOpt3} 1개 추가`,
-                ja: `プレゼンスの代わりに${iconOpt3}を追加`,
-              };
+              localText = translate("addPresence.addAInsteadOfAPresence", { iconOpt3 });
               break;
             }
           }
-          subText = localized(localize);
+          subText = localText;
         } else {
           // User wants an OR or an AND requirement
-          localize = {
-            en: presenceOptions.isAnyRange ? `Add a Presence to any ` : `Add a Presence to `,
-            fr: presenceOptions.isAnyRange
-              ? `Ajoutez une Présence à n'importe quel `
-              : `Ajoutez une Présence à `,
-            de: presenceOptions.isAnyRange
-              ? `Ergänze um eine Präsenz `
-              : `Füge eine Präsenz hinzu `,
-            pl: presenceOptions.isAnyRange ? `Dodaj Obecność do dowolnej ` : `Dodaj Obecność do `,
-            ar: presenceOptions.isAnyRange ? `أضف حضوراً إلى أي ` : `أضف حضوراً إلى `,
-            zh: presenceOptions.isAnyRange ? `添加靈跡到任意` : `添加靈跡到`,
-            hu: presenceOptions.isAnyRange ? `Jelenlét lerakása bármely ` : `Jelenlét lerakása `,
-            ko: presenceOptions.isAnyRange
-              ? `아무 대지에 현신 1개 추가 `
-              : ` 대지에 현신 1개 추가 `,
-            ja: presenceOptions.isAnyRange ? `任意の土地にプレゼンスを追加 ` : `プレゼンスを追加 `,
-          };
-          subText = localized(localize) + reqsText;
+          localText = presenceOptions.isAnyRange
+            ? translate("addPresence.addAPresenceToAny")
+            : translate("addPresence.addAPresenceTo2");
+          subText = localText + reqsText;
         }
       } else {
-        localize = {
-          en: `Add a Presence`,
-          fr: `Ajoutez une Présence`,
-          de: `Füge eine Präsenz hinzu`,
-          pl: `Dodaj Obecność`,
-          ar: `أضف حضوراً`,
-          zh: `添加靈跡`,
-          hu: `Jelenlét lerakása`,
-          ko: `현신 1개 추가`,
-          ja: `プレゼンスを追加`,
-        };
-        subText = localized(localize);
+        localText = translate("addPresence.addAPresence3");
+        subText = localText;
       }
       // variable range
       if (isNaN(range) && !presenceOptions.isAnyRange) {
         const iconNum = IconName(range);
-        localize = {
-          en: elementNames.has(range)
-            ? ` at Range equal to ${iconNum} Showing`
-            : ` at Range ${iconNum}`,
-          fr: elementNames.has(range)
-            ? ` à Portée égale aux ${iconNum} Présents`
-            : ` à Portée ${iconNum}`,
-          de: elementNames.has(range)
-            ? ` mit Reichweite gleich ausliegender ${iconNum}`
-            : ` mit Reichweite ${iconNum}`,
-          pl: elementNames.has(range)
-            ? ` w Zasięgu równym widocznym ${iconNum}`
-            : ` w Zasięgu ${iconNum}`,
-          ar: elementNames.has(range) ? ` في مدى يساوي ${iconNum} الظاهرة` : ` في مدى ${iconNum}`,
-          zh: elementNames.has(range) ? ` 距離等於顯示的${iconNum}` : ` 距離${iconNum}`,
-          hu: elementNames.has(range)
-            ? ` a látható ${iconNum}-nek megfelelő távolságra`
-            : ` ${iconNum} távolságra`,
-          ko: elementNames.has(range) ? ` ${iconNum} 표시와 동일한 거리에` : ` 거리 ${iconNum}에`,
-          ja: elementNames.has(range)
-            ? ` 表示されている${iconNum}と同じ距離で`
-            : ` 距離${iconNum}で`,
-        };
-        subText = subText + localized(localize);
+        localText = elementNames.has(range)
+          ? translate("addPresence.atRangeEqualToShowing", { iconNum })
+          : translate("addPresence.atRange", { iconNum });
+        subText = subText + localText;
       }
       break;
     }
@@ -4112,142 +3114,42 @@ function IconName(str, iconNum = 1) {
       // Growth
       if (txt && !isNaN(txt)) {
         const iconNumTxt = IconName(num, txt);
-        localize = {
-          en: `Gain ${iconNumTxt}`,
-          fr: `Gagnez ${iconNumTxt}`,
-          de: `Erhalte ${iconNumTxt}`,
-          pl: `Zyskaj ${iconNumTxt}`,
-          ar: `احصل على ${iconNumTxt}`,
-          zh: `獲得${iconNumTxt}`,
-          hu: `${iconNumTxt} szerzése`,
-          ko: `${iconNumTxt} 획득`,
-          ja: `${iconNumTxt}を獲得`,
-        };
+        localText = translate("gainElement.gain", { iconNumTxt });
       } else if (options.at(-1).toLowerCase() === "and") {
-        localize = {
-          en: `Gain ${ListLocalize(options.slice(0, -1))}`,
-          fr: `Gagnez ${ListLocalize(options.slice(0, -1))}`,
-          de: `Erhalte ${ListLocalize(options.slice(0, -1))}`,
-          pl: `Zyskaj ${ListLocalize(options.slice(0, -1))}`,
-          ar: `احصل على ${ListLocalize(options.slice(0, -1))}`,
-          zh: `獲得${ListLocalize(options.slice(0, -1))}`,
-          hu: `${ListLocalize(options.slice(0, -1))} szerzése`,
-          ko: `${ListLocalize(options.slice(0, -1))} 획득`,
-          ja: `${ListLocalize(options.slice(0, -1))}を獲得`,
-        };
+        localText = translate("gainElement.gain2", { list: ListLocalize(options.slice(0, -1)) });
       } else {
-        localize = {
-          en: `Gain ${ListLocalize(options, "or")}`,
-          fr: `Gagnez ${ListLocalize(options, "or")}`,
-          de: `Erhalte ${ListLocalize(options, "or")}`,
-          pl: `Zyskaj ${ListLocalize(options, "or")}`,
-          ar: `احصل على ${ListLocalize(options, "or")}`,
-          zh: `獲得${ListLocalize(options, "or")}`,
-          hu: `${ListLocalize(options, "or")} szerzése`,
-          ko: `${ListLocalize(options, "or")} 획득`,
-          ja: `${ListLocalize(options, "or")}を獲得`,
-        };
+        localText = translate("gainElement.gain2", { list: ListLocalize(options, "or") });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "elements":
     case "or-presence":
-      localize = {
-        en: "OR",
-        fr: `OU`,
-        de: "ODER",
-        pl: "ALBO",
-        ar: "أو",
-        zh: "或",
-        hu: `VAGY`,
-        ko: `혹은`,
-        ja: `または`,
-      };
-      subText = `${IconName(num)} ${localized(localize)} ${IconName(txt)}`;
+      localText = translate("elements.or");
+      subText = `${IconName(num)} ${localText} ${IconName(txt)}`;
       break;
     case "gain-power-card":
       if (txt) {
         let numName = IconName(num);
-        localize = {
-          en: `Gain ${numName} Power Card ${txt}`,
-          fr: `Gagnez ${numName} Carte Pouvoir ${txt}`,
-          de: `${numName} Fähigkeiten-karte erhalten ${txt}`,
-          pl: `Pozyskaj ${numName} Kartę Mocy ${txt}`,
-          ar: `احصل على بطاقة قوة ${numName} ${txt}`,
-          zh: `獲得${numName}法術牌${txt}`,
-          hu: `${numName} Erőkártya szerzése ${txt}`,
-          ko: `${txt} 능력 카드 ${numName}장 획득`,
-          ja: `${numName} パワーカード獲得 ${txt}`,
-        };
+        localText = translate("gainPowerCard.gainPowerCard", { numName, txt });
       } else if (num) {
         let numName = IconName(num);
-        localize = {
-          en: `Gain ${numName} Power Card`,
-          fr: `Gagnez ${numName} Carte Pouvoir`,
-          de: `${numName} Fähigkeiten-karte erhalten`,
-          pl: `Pozyskaj ${numName} Kartę Mocy`,
-          ar: `احصل على بطاقة قوة ${numName}`,
-          zh: `獲得${numName}法術牌`,
-          hu: `${numName} Erőkártya szerzése`,
-          ko: `능력 카드 ${numName}장 획득`,
-          ja: `${numName} パワーカード獲得`,
-        };
+        localText = translate("gainPowerCard.gainPowerCard2", { numName });
       } else {
-        localize = {
-          en: "Gain Power Card",
-          fr: `Gagnez Carte Pouvoir`,
-          de: "Fähigkeiten-karte erhalten",
-          pl: "Pozyskaj Kartę Mocy",
-          ar: "احصل على بطاقة قوة",
-          zh: "獲得法術牌",
-          hu: "Erőkártya szerzése",
-          ko: "능력 카드 획득",
-          ja: `パワーカード獲得`,
-        };
+        localText = translate("gainPowerCard.gainPowerCard3");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "take-power-card":
       if (txt) {
         let numName = IconName(num);
-        localize = {
-          en: `Take ${numName} Power Card ${txt}`,
-          fr: `Prenez ${numName} Carte Pouvoir ${txt}`,
-          de: `${numName} Fähigkeiten-karte nehmen ${txt}`,
-          pl: `Weź ${numName} Kartę Mocy ${txt}`,
-          ar: `خذ بطاقة قوة ${numName} ${txt}`,
-          zh: `拿取${numName}法術牌${txt}`,
-          hu: `${numName} Erőkártya elvétele ${txt}`,
-          ko: `${txt} 능력 카드 ${numName}장 가져오기`,
-          ja: `${numName} パワーカードを取る ${txt}`,
-        };
+        localText = translate("takePowerCard.takePowerCard", { numName, txt });
       } else if (num) {
         let numName = IconName(num);
-        localize = {
-          en: `Take ${numName} Power Card`,
-          fr: `Prenez ${numName} Carte Pouvoir`,
-          de: `${numName} Fähigkeiten-karte nehmen`,
-          pl: `Weź ${numName} Kartę Mocy`,
-          ar: `خذ بطاقة قوة ${numName}`,
-          zh: `拿取${numName}法術牌`,
-          hu: `${numName} Erőkártya elvétele`,
-          ko: `능력 카드 ${numName}장 가져오기`,
-          ja: `${numName} パワーカードを取る`,
-        };
+        localText = translate("takePowerCard.takePowerCard2", { numName });
       } else {
-        localize = {
-          en: "Take Power Card",
-          fr: `Prenez Carte Pouvoir`,
-          de: "Fähigkeiten-karte nehmen",
-          pl: "Weź Kartę Mocy",
-          ar: "خذ بطاقة قوة",
-          zh: "拿取法術牌",
-          hu: "Erőkártya elvétele",
-          ko: `능력 카드 가져오기`,
-          ja: `パワーカードを取る`,
-        };
+        localText = translate("takePowerCard.takePowerCard3");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "gain-energy":
       // gain-energy(2,  1  ,days-never-were,custom text & chosen icon)
@@ -4256,494 +3158,156 @@ function IconName(str, iconNum = 1) {
         // custom text
         if (num === 0 || num === "0") {
           // custom text, no flat energy
-          localize = {
-            en: `Gain ${txt} Energy per ${opt4}`,
-            fr: `Gagnez ${txt} Energie par ${opt4}`,
-            de: `Erhalte ${txt} Energie pro ${opt4} `,
-            pl: `+${txt} Energii za każde ${opt4}`,
-            ar: `احصل على ${txt} طاقة لكل ${opt4}`,
-            zh: `每個${opt4}獲得${txt}能量`,
-            hu: `Szerzel ${txt} Energiát minden ${opt4} után`,
-            ko: `${opt4}마다 ${txt} 에너지 획득`,
-            ja: `${opt4}ごとに${txt}エネルギーを獲得`,
-          };
+          localText = translate("gainEnergy.gainEnergyPer", { txt, opt4 });
         } else {
           // custom text, with flat energy
-          localize = {
-            en: `Gain ${num} Energy and +${txt} more per ${opt4}`,
-            fr: `Gagnez ${num} Energie et +${txt} plus par ${opt4}`,
-            de: `Erhalte ${num} Energie und +${txt} mehr pro ${opt4}`,
-            pl: `+${num} Energii. +${txt} za każde ${opt4}`,
-            ar: `احصل على ${num} طاقة و+${txt} إضافية لكل ${opt4}`,
-            zh: `獲得${num}能量，每個${opt4}額外+${txt}`,
-            hu: `Szerzel ${num} Energiát és +${txt}-t minden ${opt4} után`,
-            ko: `${num} 에너지 획득, ${txt} ${opt4}마다 1씩 추가 획득`,
-            ja: `${num}エネルギーを獲得し、${opt4}ごとに+${txt}追加`,
-          };
+          localText = translate("gainEnergy.gainEnergyAndMorePer", { num, txt, opt4 });
         }
       } else if (opt3) {
         const perIcon = IconName(opt3);
         if (num === 0 || num === "0") {
           // scaling, no flat energy
-          localize = {
-            en: elementNames.has(opt3)
-              ? `Gain ${txt} Energy per ${perIcon} Showing`
-              : `Gain ${txt} Energy per ${perIcon}`,
-            fr: elementNames.has(opt3)
-              ? `Gagnez ${txt} Energie par ${perIcon} Présent`
-              : `Gagnez ${txt} Energie par ${perIcon}`,
-            de: elementNames.has(opt3)
-              ? `Erhalte ${txt} Energie pro ausliegendem ${perIcon}`
-              : `Erhalte ${txt} Energie pro ${perIcon}`,
-            pl: elementNames.has(opt3)
-              ? `+${txt} Energii za każdy widoczny ${perIcon}`
-              : `+${txt} Energii za każdy ${perIcon}`,
-            ar: elementNames.has(opt3)
-              ? `احصل على ${txt} طاقة لكل ${perIcon} ظاهر`
-              : `احصل على ${txt} طاقة لكل ${perIcon}`,
-            zh: elementNames.has(opt3)
-              ? `每個顯示的${perIcon}獲得${txt}能量`
-              : `每個${perIcon}獲得${txt}能量`,
-            hu: elementNames.has(opt3)
-              ? `Szerzel ${txt} Energiát minden látható ${perIcon} után`
-              : `Szerzel ${txt} Energiát minden ${perIcon} után`,
-            ko: elementNames.has(opt3)
-              ? `표시된 ${perIcon}당 ${txt} 에너지 획득`
-              : `${perIcon}당 ${txt} 에너지 획득`,
-            ja: elementNames.has(opt3)
-              ? `表示されている${perIcon}ごとに${txt}エネルギーを獲得`
-              : `${perIcon}ごとに${txt}エネルギーを獲得`,
-          };
+          localText = elementNames.has(opt3)
+            ? translate("gainEnergy.gainEnergyPerShowing", { txt, perIcon })
+            : translate("gainEnergy.gainEnergyPer2", { txt, perIcon });
         } else {
           // scaling w/ flat energy
-          localize = {
-            en: elementNames.has(opt3)
-              ? `Gain ${num} Energy and +${txt} more per ${perIcon} Showing`
-              : `Gain ${num} Energy and +${txt} more per ${perIcon}`,
-            fr: elementNames.has(opt3)
-              ? `Gagnez ${num} Energie et +${txt} plus par ${perIcon} Présent`
-              : `Gagnez ${num} Energie et +${txt} plus par ${perIcon}`,
-            de: elementNames.has(opt3)
-              ? `Erhalte ${num} Energie und +${txt} mehr pro ausliegender ${perIcon} `
-              : `Erhalte ${num} Energie und +${txt} mehr pro ${perIcon}`,
-            pl: elementNames.has(opt3)
-              ? `+${num} Energii i +${txt} za każdy widoczny ${perIcon}`
-              : `+${num} Energii i +${txt} za każdy ${perIcon}`,
-            ar: elementNames.has(opt3)
-              ? `احصل على ${num} طاقة و+${txt} إضافية لكل ${perIcon} ظاهر`
-              : `احصل على ${num} طاقة و+${txt} إضافية لكل ${perIcon}`,
-            zh: elementNames.has(opt3)
-              ? `獲得${num}能量，每個顯示的${perIcon}額外+${txt}`
-              : `獲得${num}能量，每個${perIcon}額外+${txt}`,
-            hu: elementNames.has(opt3)
-              ? `Szerzel ${num} Energiát és +${txt} minden látható ${perIcon} után`
-              : `Szerzel ${num} Energiát és +${txt}-t minden ${perIcon} után`,
-            ko: elementNames.has(opt3)
-              ? `${num} 에너지 획득 및 표시된 ${perIcon}당 +${txt} 추가`
-              : `${num} 에너지 획득 및 ${perIcon}당 +${txt} 추가`,
-            ja: elementNames.has(opt3)
-              ? `${num}エネルギーを獲得し、表示されている${perIcon}ごとに+${txt}追加`
-              : `${num}エネルギーを獲得し、${perIcon}ごとに+${txt}追加`,
-          };
+          localText = elementNames.has(opt3)
+            ? translate("gainEnergy.gainEnergyAndMorePerShowing", { num, txt, perIcon })
+            : translate("gainEnergy.gainEnergyAndMorePer2", { num, txt, perIcon });
         }
       } else {
         // flat energy
-        localize = {
-          en: `Gain Energy`,
-          fr: `Gagnez Energie`,
-          de: `Erhalte Energie`,
-          pl: `Zbierz Energię`,
-          ar: `احصل على طاقة`,
-          zh: `獲得能量`,
-          hu: `Energia szerzése`,
-          ko: `에너지 획득`,
-          ja: `エネルギーを獲得`,
-        };
+        localText = translate("gainEnergy.gainEnergy");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "gain-card-play":
       subText =
         num && num > 1
-          ? `+${num} ${localized(CardPlays)}/${localized(Turn)}`
-          : `+1 ${localized(CardPlay)}/${localized(Turn)}`;
+          ? `+${num} ${translate("vocab.cardPlays")}/${translate("vocab.turn")}`
+          : `+1 ${translate("vocab.cardPlay")}/${translate("vocab.turn")}`;
       break;
     case "growth-gain-card-play":
       num = num || 1;
-      localize = {
-        en: num > 1 ? ` +${num} Card Plays this turn` : ` +${num} Card Play this turn`,
-        fr: num > 1 ? ` +${num} Cartes jouées ce tour` : ` +${num} Cartes jouées ce tour`,
-        de: num > 1 ? "Karte ausspielen" : "Karte ausspielen",
-        pl: num > 1 ? "Zagrane Karty" : "Zagraj jedną",
-        ar: num > 1 ? ` +${num} استخدامات البطاقة هذا الدور` : ` +${num} استخدام البطاقة هذا الدور`,
-        zh: num > 1 ? ` +${num}張卡牌使用次數本回合` : ` +${num}張卡牌使用次數本回合`,
-        hu:
-          num > 1
-            ? ` +${num} kijátszható kártya ebben a fordulóban`
-            : ` +${num} kijátszható kártya ebben a fordulóban`,
-        ko: num > 1 ? ` 이번 차례에 카드 사용 횟수 +${num}` : ` 이번 차례에 카드 사용 횟수 +${num}`,
-        ja: num > 1 ? ` +${num} 今ターンのカードプレイ` : ` +${num} 今ターンのカードプレイ`,
-      };
-      subText = localized(localize);
+      localText =
+        num > 1
+          ? translate("growthGainCardPlay.cardPlaysThisTurn", { num })
+          : translate("growthGainCardPlay.cardPlayThisTurn", { num });
+      subText = localText;
       break;
     case "reclaim-all":
     case "reclaim":
       if (txt) {
         const iconTxt = IconName(txt);
         if (elementNames.has(txt)) {
-          localize = {
-            en: "Reclaim All Cards with " + iconTxt,
-            fr: "Récupérez toutes les Cartes avec " + iconTxt,
-            de: "Nimm alle Karten wieder auf " + iconTxt,
-            pl: "Odzyskaj wszystkie Karty z " + iconTxt,
-            ar: "استعد جميع البطاقات مع " + iconTxt,
-            zh: "回收所有有" + iconTxt + "的法術牌",
-            hu: "Kártyák visszavétele, amin van " + iconTxt,
-            ko: iconTxt + "능력 카드 모두 회수 ",
-            ja: iconTxt + "を持つすべてのカードを回収",
-          };
+          localText = translate("reclaimAll.reclaimAllCardsWith", { iconTxt });
         } else {
           // non-english need translation updates
-          localize = {
-            en: `Reclaim All ${iconTxt} Cards`,
-            fr: "Récupérez toutes les Cartes avec " + iconTxt,
-            de: "Nimm alle Karten wieder auf " + iconTxt,
-            pl: "Odzyskaj wszystkie Karty z " + iconTxt,
-            ar: "استعد جميع البطاقات مع " + iconTxt,
-            zh: "回收所有有" + iconTxt + "的法術牌",
-            hu: "Kártyák visszavétele, amin van " + iconTxt,
-            ko: iconTxt + "능력 카드 모두 회수 ",
-            ja: iconTxt + "を持つすべてのカードを回収",
-          };
+          localText = translate("reclaimAll.reclaimAllCards", { iconTxt });
         }
       } else {
-        localize = {
-          en: "Reclaim Cards",
-          fr: `Récupérez les Cartes`,
-          de: "Alle Karten wiedererlangen",
-          pl: "Odzyskaj Karty",
-          ar: "استعد البطاقات",
-          zh: "回收法術牌",
-          hu: "Kártyák visszavétele",
-          ko: `카드 회수`,
-          ja: `カードを回収`,
-        };
+        localText = translate("reclaimAll.reclaimCards");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "reclaim-one":
       if (txt) {
         const iconTxt = IconName(txt);
         if (elementNames.has(txt)) {
-          localize = {
-            en: "Reclaim One Card with " + iconTxt,
-            fr: "Récupérer une Carte avec " + iconTxt,
-            de: "Nimm eine Karte mit wieder auf " + iconTxt,
-            pl: "Odzyskaj Jedną Kartę z " + iconTxt,
-            ar: "استعد بطاقة واحدة مع " + iconTxt,
-            zh: "回收1張有" + iconTxt + "的法術牌",
-            hu: "Egy Erőkártya visszavétele, amin van " + iconTxt,
-            ko: iconTxt + "카드 1장 회수",
-            ja: iconTxt + "を持つカード1枚を回収",
-          };
+          localText = translate("reclaimOne.reclaimOneCardWith", { iconTxt });
         } else {
-          localize = {
-            // non-english need translation updates
-            en: `Reclaim One ${iconTxt} Card`,
-            fr: "Récupérer une Carte avec " + iconTxt,
-            de: "Nimm eine Karte mit wieder auf " + iconTxt,
-            pl: "Odzyskaj Jedną Kartę z " + iconTxt,
-            ar: "استعد بطاقة واحدة مع " + iconTxt,
-            zh: "回收1張有" + iconTxt + "的法術牌",
-            hu: "Egy Erőkártya visszavétele, amin van " + iconTxt,
-            ko: iconTxt + "카드 1장 회수",
-            ja: iconTxt + "を持つカード1枚を回収",
-          };
+          localText = translate("reclaimOne.reclaimOneCard", { iconTxt });
         }
       } else {
-        localize = {
-          en: "Reclaim One",
-          fr: "Récupérer une Carte",
-          de: "1 Karte wiedererlangen",
-          pl: "Odzyskaj Jedną",
-          ar: "استعد بطاقة واحدة",
-          zh: "回收1張法術牌",
-          hu: "Egy Erőkártya visszavétele",
-          ko: `카드 1장 회수`,
-          ja: `カード1枚を回収`,
-        };
+        localText = translate("reclaimOne.reclaimOne");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "reclaim-num":
       if (num === 1) {
-        localize = {
-          en: `Reclaim ${num} Card`,
-          fr: `Récupérer ${num} carte`,
-          de: `${num} Karte zurücknehmen`,
-          pl: `Odzyskaj ${num} kartę`,
-          ar: `استرداد ${num} بطاقة`,
-          zh: `取回${num}张牌`,
-          hu: `${num} lap visszavételezése`,
-          ko: `카드 ${num}장 회수`,
-          ja: `カードを${num}枚回収する`,
-        };
+        localText = translate("reclaimNum.reclaimCard", { num });
       } else {
-        localize = {
-          en: `Reclaim ${num} Cards`,
-          fr: `Récupérer ${num} cartes`,
-          de: `${num} Karten zurücknehmen`,
-          pl: `Odzyskaj ${num} kart`,
-          ar: `استرداد ${num} بطاقات`,
-          zh: `取回${num}张牌`,
-          hu: `${num} lap visszavételezése`,
-          ko: `카드 ${num}장 회수`,
-          ja: `カードを${num}枚回収する`,
-        };
+        localText = translate("reclaimNum.reclaimCards", { num });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "reclaim-half":
-      localize = {
-        en: "Reclaim Half <em>(round up)</em>",
-        fr: "Récupérez la moitié <em>(arrondi vers le haut)</em>",
-        de: "Hälfte der Karten wiedererlangen",
-        pl: "Odzyskaj połowę <em>(zaokrąglając w górę)</em>",
-        ar: "استعد النصف <em>(تقريب للأعلى)</em>",
-        zh: "回收一半法術牌<em>(向上取整)</em>",
-        hu: "Erőkártyák felének visszavétele <em>(felfelé kerekítve)</em>",
-        ko: "카드 절반 회수 <em>(올림)</em>",
-        ja: `半分回収 <em>(切り上げ)</em>`,
-      };
-      subText = localized(localize);
+      localText = translate("reclaimHalf.reclaimHalfRoundUp");
+      subText = localText;
       break;
     case "reclaim-custom":
-      localize = {
-        en: "Reclaim " + txt,
-        fr: "Récupérez " + txt,
-        de: "Karten wiedererlangen " + txt,
-        pl: "Odzyskaj " + txt,
-        ar: "استعد " + txt,
-        zh: "回收" + txt,
-        hu: txt + " visszavétele",
-        ko: txt + " 카드 회수",
-        ja: txt + "を回収",
-      };
-      subText = localized(localize);
+      localText = translate("reclaimCustom.reclaim", { txt });
+      subText = localText;
       break;
     case "forget-power-card":
-      localize = {
-        en: "Forget Power Card",
-        fr: "Oubliez des Cartes Pouvoir",
-        de: "Fähigkeiten-karte vergessen",
-        pl: "Zapomnij Kartę Mocy",
-        ar: "انسَ بطاقة القوة",
-        zh: "遺忘法術牌",
-        hu: "Erőkártya elfelejtése",
-        ko: `카드 1장 망각`,
-        ja: `パワーカードを忘れる`,
-      };
-      subText = localized(localize);
+      localText = translate("forgetPowerCard.forgetPowerCard");
+      subText = localText;
       break;
     case "discard":
       if (num) {
-        localize = {
-          en: "Discard a Power Card with " + num,
-          fr: "Défaussez une Carte Pouvoir avec " + num,
-          de: "Wirf eine Fähigkeiten-karte ab mit " + num,
-          pl: "Odrzuć 1 Kartę Mocy z " + num,
-          ar: "تخلص من بطاقة قوة مع " + num,
-          zh: "棄置有" + num + "的法術牌",
-          hu: "Erőkártya eldobása, amin van " + num,
-          ko: "능력 카드" + num + "장을 버리기",
-          ja: num + "を持つパワーカードを捨てる",
-        };
+        localText = translate("discard.discardAPowerCardWith", { num });
       } else {
-        localize = {
-          en: "Discard a Card",
-          fr: "Défaussez une Carte",
-          de: "1 Fähigkeiten-karte abwerfen",
-          pl: "Odrzuć 1 Kartę Mocy",
-          ar: "تخلص من بطاقة",
-          zh: "棄置1張法術牌",
-          hu: "Erőkártya eldobása",
-          ko: "능력 카드 1장 버리기",
-          ja: `カードを捨てる`,
-        };
+        localText = translate("discard.discardACard");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "destroy-presence":
       num = num ? num : 1;
-      localize = {
-        en: `Destroy ${num} of your Presence`,
-        fr: `Détruisez ${num} de votre Présence`,
-        de: "Zerstöre 1 deiner Präsenzen",
-        pl: "Zniszcz 1 ze swoich Obecności",
-        ar: `دمّر ${num} من حضورك`,
-        zh: `摧毀${num}個你的靈跡`,
-        hu: `${num} Jelenléted Elpusztítása`,
-        ko: `현신 ${num}개 파괴`,
-        ja: `あなたのプレゼンス${num}個を破壊`,
-      };
-      subText = localized(localize);
+      localText = translate("destroyPresence.destroyOfYourPresence", { num });
+      subText = localText;
       break;
     case "destroyed-presence":
-      localize = {
-        en: "Destroyed Presence",
-        fr: "Destruisez la Présence",
-        de: "Zerstörte Präsenz",
-        pl: "Zniszczona Obecność",
-        ar: "حضور مدمّر",
-        zh: "被摧毀的靈跡",
-        hu: "Elpusztított Jelenlét",
-        ko: "파괴된 현신",
-        ja: `破壊されたプレゼンス`,
-      };
+      localText = translate("destroyedPresence.destroyedPresence");
       if (iconNum > 1) {
-        localize = {
-          en: "up to " + iconNum + " Destroyed Presence",
-          fr: "jusqu'à " + iconNum + " Présence Détruite",
-          de: "bis zu " + iconNum + " zerstörte Präsenz",
-          pl: "do " + iconNum + " Zniszczonych Obecności",
-          ar: "حتى " + iconNum + " حضور مدمّر",
-          zh: "至多" + (localized(numLocalize)[iconNum] || iconNum) + " 被摧毀的靈跡",
-          hu: "legfeljebb " + iconNum + " Elpusztított Jelenlét",
-          ko: "파괴된 현신을" + iconNum + "개까지",
-          ja: `最大` + iconNum + `個の破壊されたプレゼンス`,
-        };
+        localText = translate("destroyedPresence.upToDestroyedPresence", { iconNum });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "make-fast":
-      localize = {
-        en: "One of your Powers may be Fast",
-        fr: "Un de vos Pouvoirs peut être Rapide",
-        de: "Eine deiner Fähigkeiten darf schnell sein",
-        pl: "Jedna z twoich Mocy może być Szybka",
-        ar: "يمكن أن تكون إحدى قواك سريعة",
-        zh: "可以將你的一個法術改為快速",
-        hu: "Egy Erőd ehet Gyors",
-        ko: "당신의 능력 1개를 빠른 능력으로 간주",
-        ja: `あなたのパワーの1つを高速にできます`,
-      };
-      subText = localized(localize);
+      localText = translate("makeFast.oneOfYourPowersMayBe");
+      subText = localText;
       break;
     case "gain-card-pay-2":
-      localize = {
-        en: "Pay 2 Energy to Gain a Power Card",
-        fr: "Payez 2 Energie pour Gagnez une Carte Pouvoir",
-        de: "Zahle 2 Energie, um 1 Fähigkeiten-karte zu erlangen",
-        pl: "Wydaj 2 Energii, by Pozyskać Kartę Mocy",
-        ar: "ادفع 2 طاقة للحصول على بطاقة قوة",
-        zh: "支付2能量以獲得1張法術牌",
-        hu: "Fizess 2 Energiát, hogy szerezz 1 Erőkártyát",
-        ko: "에너지 2를 지불해서 능력 카드 1장 획득",
-        ja: `エネルギー2を支払ってパワーカードを獲得`,
-      };
-      subText = localized(localize);
+      localText = translate("gainCardPay2.pay2EnergyToGainA");
+      subText = localText;
       break;
     case "ignore-range":
-      localize = {
-        en: "You may ignore Range this turn",
-        fr: "Vous pouvez ignorer la Portée ce tour-ci",
-        de: "Ignoriere diese Runde Reichweite",
-        pl: "W tej turze możesz ignorować Zasięg Mocy",
-        ar: "يمكنك تجاهل المدى هذا الدور",
-        zh: "這回合你可以無視距離上限",
-        hu: "A távolságokat figyelmen kívül hagyhatod ebben a fordulóban",
-        ko: "이번 차례에 사정거리 무시 가능",
-        ja: `今ターンは距離を無視できます`,
-      };
-      subText = localized(localize);
+      localText = translate("ignoreRange.youMayIgnoreRangeThisTurn");
+      subText = localText;
       break;
     case "markerplus":
-      localize = {
-        en: "Prepare " + iconNum + " Element Marker" + plural,
-        fr: "Preparez " + iconNum + " Marqueur d'Element" + plural,
-        de: iconNum + " Element-Marker vorbereiten",
-        pl:
-          iconNum > 1
-            ? "Przygotuj " + iconNum + " Znaczników Żywiołów"
-            : "Przygotuj 1 Znacznik Żywiołów",
-        ar: "جهّز " + iconNum + " علامة عنصر" + plural,
-        zh: "準備" + iconNum + "個元素標記" + plural,
-        hu: "Készíts elő " + iconNum + " Elemjelzőt" + plural,
-        ko: "원소 마커" + iconNum + "개 준비",
-        ja: iconNum + "個のエレメントマーカーを準備" + plural,
-      };
-      subText = localized(localize);
+      localText =
+        iconNum > 1
+          ? translate("markerplus.prepareElementMarker", { iconNum, plural })
+          : translate("markerplus.prepareElementMarker2", { iconNum, plural });
+      subText = localText;
       break;
     case "markerminus":
-      localize = {
-        en: "Discard " + iconNum + " Element Marker" + plural,
-        fr: "Défaussez " + iconNum + " Marqueur d'Element" + plural,
-        de: iconNum + " Element-Marker ablegen",
-        pl:
-          iconNum > 1 ? "Odrzuć " + iconNum + " Znaczników Żywiołów" : "Odrzuć 1 Znacznik Żywiołów",
-        ar: "تخلص من " + iconNum + " علامة عنصر" + plural,
-        zh: "棄置" + iconNum + "個元素標記" + plural,
-        hu: "Dobj el " + iconNum + " Elemjelzőt" + plural,
-        ko: "원소 마커" + iconNum + "개 버리기",
-        ja: iconNum + "個のエレメントマーカーを捨てる" + plural,
-      };
-      subText = localized(localize);
+      localText =
+        iconNum > 1
+          ? translate("markerminus.discardElementMarker", { iconNum, plural })
+          : translate("markerminus.discardElementMarker2", { iconNum, plural });
+      subText = localText;
       break;
     case "isolate":
       if (num) {
-        localize = {
-          en: "Isolate a Land",
-          fr: "Isolez une Région",
-          de: "Isoliere ein Land",
-          pl: "Izoluj Krainę",
-          ar: "اعزل أرضاً",
-          zh: "隔離一個區域",
-          hu: "Izolálj egy területet",
-          ko: "대상 지역을 고립시킨다",
-          ja: `土地1つを孤立させる`,
-        };
+        localText = translate("isolate.isolateALand");
       } else {
-        localize = {
-          en: "Isolate " + iconNum + " of your Lands",
-          fr: "Isolez " + iconNum + " de vos Régions",
-          de: iconNum + " deiner Gebiete isolieren",
-          pl: iconNum > 1 ? "Izoluj " + iconNum + " twoje krainy" : "Izoluj 1 twoją krainę",
-          ar: "اعزل " + iconNum + " من أراضيك",
-          zh: "阻隔 " + (localized(numLocalize)[iconNum] || iconNum) + " 你的區域",
-          hu: "Izoláld " + iconNum + " területedet",
-          ko: "당신의 지역 중 " + iconNum + "개의 지역을 고립시킨다",
-          ja: `あなたの土地` + iconNum + `個を孤立させる`,
-        };
+        localText =
+          iconNum > 1
+            ? translate("isolate.isolateOfYourLands", { iconNum })
+            : translate("isolate.isolateOfYourLands2", { iconNum });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "reclaim-none":
-      localize = {
-        en: "Reclaim None",
-        fr: "Ne Récupérez Aucun",
-        de: "Nichts wiedererlangen",
-        pl: "Nie Odzyskuj Karty",
-        ar: "لا تسترد شيئاً",
-        zh: "不回收法術牌",
-        hu: "Nem vehetsz vissza",
-        ko: "회수 없음",
-        ja: `回収しない`,
-      };
-      subText = localized(localize);
+      localText = translate("reclaimNone.reclaimNone");
+      subText = localText;
       break;
     case "increase-energy":
-      localize = {
-        en: "+" + num + " Energy",
-        fr: "+" + num + " Energie",
-        de: "+" + num + " Energie",
-        pl: "+" + num + " Energii",
-        ar: "+" + num + " طاقة",
-        zh: "+" + num + " 能量",
-        hu: "+" + num + " Energia",
-        ko: "에너지" + "+" + num,
-        ja: `+` + num + ` エネルギー`,
-      };
-      subText = localized(localize);
+      localText = translate("increaseEnergy.energy", { num });
+      subText = localText;
       break;
     case "move-presence":
     case "growth-move-presence":
@@ -4751,93 +3315,33 @@ function IconName(str, iconNum = 1) {
         if (isNaN(txt)) {
           // Move a presence and a token together
           const iconTxt = IconName(txt);
-          localize = {
-            en: `Move a Presence and ${iconTxt} together`,
-            fr: `Déplacez une Présence et ${iconTxt} ensemble`,
-            de: `Verschiebe gemeinsam 1 Präsenz und 1 ${iconTxt}`,
-            pl: `Przesuń Obecność i ${iconTxt} jednocześnie`,
-            ar: `حرّك حضوراً و${iconTxt} معاً`,
-            zh: `一起移動靈跡和${iconTxt}`,
-            hu: `Jelenlét és ${iconTxt} mozgatása együtt`,
-            ko: `${iconTxt}와 함께 현신 이동`,
-            ja: `プレゼンスと${iconTxt}を一緒に移動`,
-          };
+          localText = translate("movePresence.moveAPresenceAndTogether", { iconTxt });
         } else {
           // Move x presence
-          localize = {
-            en: "Move up to " + txt + " Presence together",
-            fr: "Déplacez jusqu'à " + txt + " Présences ensemble",
-            de: "Bewege bis zu " + txt + " Präsenzen gemeinsam",
-            pl: "Przesuń do " + txt + " Obecności jednocześnie",
-            ar: "حرّك حتى " + txt + " حضور معاً",
-            zh: "一起移動最多" + txt + "個靈跡",
-            hu: "Legfeljebb " + txt + " Jelenlét mozgatása együtt",
-            ko: "현신을 " + txt + "개까지 함께 이동",
-            ja: "最大" + txt + "個のプレゼンスを一緒に移動",
-          };
+          localText = translate("movePresence.moveUpToPresenceTogether", { txt });
         }
       } else {
         // only one parameter
         if (isNaN(num) && !elementNames.has(num)) {
           // its a terrain
           const iconNum = IconName(num);
-          localize = {
-            en: "Move a Presence to " + iconNum + " land",
-            fr: "Déplacez une Présence vers " + iconNum + " Région",
-            de: "Verschiebe eine Präsenz in das Gebiet " + iconNum,
-            pl: "Przesuń Obecność do " + iconNum,
-            ar: "حرّك حضوراً إلى أرض " + iconNum,
-            zh: "移動靈跡到" + iconNum + "區域",
-            hu: "Jelenlét mozgatása " + iconNum + " területre",
-            ko: iconNum + "지역으로 현신 1개 이동",
-            ja: iconNum + "の土地にプレゼンスを移動",
-          };
+          localText = translate("movePresence.moveAPresenceToLand", { iconNum });
         } else {
           // its a number or an element
           if (str.includes("growth")) {
             // no # in growth
-            localize = {
-              en: "Move a Presence",
-              fr: "Déplacez une Presence",
-              de: "Präsenz " + num + " bewegen",
-              pl: "Przesuń Obecność",
-              ar: "حرّك حضوراً",
-              zh: "移動靈跡",
-              hu: "Jelenlét mozgatása",
-              ko: "현신 1개 이동",
-              ja: `プレゼンスを移動`,
-            };
+            localText = translate("movePresence.moveAPresence", { num });
           } else {
-            localize = {
-              en: "Move a Presence " + num,
-              fr: "Déplacez une Présence " + num,
-              de: "Präsenz " + num + " bewegen",
-              pl: "Przenieś Obecność " + num,
-              ar: "حرّك حضوراً " + num,
-              zh: "移動靈跡" + num,
-              hu: "Jelenlét mozgatása " + num,
-              ko: "현신 " + num + "개 이동",
-              ja: "プレゼンスを移動 " + num,
-            };
+            localText = translate("movePresence.moveAPresence2", { num });
           }
         }
       }
-      subText = localized(localize);
+      subText = localText;
       // Check for element-range
       if (elementNames.has(num)) {
         const iconNum = IconName(num);
-        localize = {
-          en: ` at Range equal to ${iconNum} Showing`,
-          fr: ` à Portée égale aux ${iconNum} Présents`,
-          de: ` mit Reichweite gleich ausliegender ${iconNum}`,
-          pl: ` w Zasięgu równym widocznym ${iconNum}`,
-          ar: ` في مدى يساوي ${iconNum} الظاهرة`,
-          zh: ` 距離等於顯示的${iconNum}`,
-          hu: ` a látható ${iconNum}-nek megfelelő távolságra`,
-          ko: `사정거리는 ${iconNum}의 수와 같다`,
-          ja: ` 表示されている${iconNum}と同じ距離で`,
-        };
-        subText += localized(localize);
+        localText = translate("movePresence.atRangeEqualToShowing", { iconNum });
+        subText += localText;
       }
       break;
     case "damage":
@@ -4845,118 +3349,38 @@ function IconName(str, iconNum = 1) {
         if (elementNames.has(txt)) {
           // Elements are counted on the spirit, not in the land.
           let elementName = IconName(txt);
-          localize = {
-            en: `1 Damage per ${elementName} Showing`,
-            fr: `1 Dégât par ${elementName} Présent`,
-            de: `1 Schaden pro ausliegendem ${elementName}`,
-            pl: `1 Obrażenie za każdy widoczny ${elementName}`,
-            ar: `1 ضرر لكل ${elementName} ظاهر`,
-            zh: `每個顯示的${elementName}造成1點傷害`,
-            hu: `1 Sebzés minden látható ${elementName} után`,
-            ko: `표시된 ${elementName}당 피해 1`,
-            ja: `表示されている${elementName}ごとに1ダメージ`,
-          };
+          localText = translate("damage.1DamagePerShowing", { elementName });
         } else if (isNaN(txt)) {
           let tokenName = IconName(txt);
-          localize = {
-            en: `1 Damage per ${tokenName} in a Land`,
-            fr: `1 Dégât par ${tokenName} dans une Terre`,
-            de: `1 Schaden pro ${tokenName} in einem Land`,
-            pl: `1 Obrażenie za ${tokenName} w Krainie`,
-            ar: `1 ضرر لكل ${tokenName} في أرض`,
-            zh: `每片土地每个${tokenName}造成1点伤害`,
-            hu: `1 Sebzés / ${tokenName} egy Területen`,
-            ko: `한 지역 내 ${tokenName}당 피해 1`,
-            ja: `1つの土地の${tokenName}ごとに1ダメージ`,
-          };
+          localText = translate("damage.1DamagePerInALand", { tokenName });
         } else {
-          localize = {
-            en: `${txt} Damage at Range ${num}`,
-            fr: `${txt} Dégat à ${num} de portée`,
-            de: `${txt} Schaden mit ${num} Reichweite`,
-            pl: `${txt} Obrażeń w Zasięgu ${num}`,
-            ar: `${txt} ضرر في المدى ${num}`,
-            zh: `距離${num}造成${txt}傷害`,
-            hu: `${txt} Sebzés ${num} távolságra`,
-            ko: `사정거리 ${num}내에 피해 ${txt}`,
-            ja: `距離${num}で${txt}ダメージ`,
-          };
+          localText = translate("damage.damageAtRange", { txt, num });
         }
       } else {
-        localize = {
-          en: `${num} Damage in one of your Lands`,
-          fr: `${num} Dégat à une de vos Régions`,
-          de: "1 Schaden in 1 deiner Gebiete",
-          pl: "1 Obrażenie w jednej z twoich Krain",
-          ar: `${num} ضرر في إحدى أراضيك`,
-          zh: `在你的1個區域造成${num}點傷害`,
-          hu: `${num} Sebzés az egyik területeden`,
-          ko: `당신의 지역 중 한 곳에 피해 ${num}`,
-          ja: `あなたの土地1つで${num}ダメージ`,
-        };
+        localText = translate("damage.damageInOneOfYourLands", { num });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "defend": {
       // defend(x) / defend(x,y): num is the Defend value, txt the range.
       const defendNum = num || 1;
       if (txt) {
-        localize = {
-          en: `Defend ${defendNum} at Range ${txt}`,
-          fr: `Défense ${defendNum} à ${txt} de portée`,
-          de: `Verteidigung ${defendNum} mit ${txt} Reichweite`,
-          pl: `Obrona ${defendNum} w Zasięgu ${txt}`,
-          ar: `دفاع ${defendNum} في المدى ${txt}`,
-          zh: `距離${txt}防禦${defendNum}`,
-          hu: `Védelem ${defendNum} ${txt} távolságra`,
-          ko: `사정거리 ${txt}내에 방어 ${defendNum}`,
-          ja: `距離${txt}で防御${defendNum}`,
-        };
+        localText = translate("defend.defendAtRange", { defendNum, txt });
       } else {
-        localize = {
-          en: `Defend ${defendNum} in one of your Lands`,
-          fr: `Défense ${defendNum} dans une de vos Régions`,
-          de: `Verteidigung ${defendNum} in 1 deiner Gebiete`,
-          pl: `Obrona ${defendNum} w jednej z twoich Krain`,
-          ar: `دفاع ${defendNum} في إحدى أراضيك`,
-          zh: `在你的1個區域防禦${defendNum}`,
-          hu: `Védelem ${defendNum} az egyik területeden`,
-          ko: `당신의 지역 중 한 곳에 방어 ${defendNum}`,
-          ja: `あなたの土地1つで防御${defendNum}`,
-        };
+        localText = translate("defend.defendInOneOfYourLands", { defendNum });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     }
     case "custom":
       subText = num;
       break;
     case "gain-range":
-      localize = {
-        en: `+${num} Range`,
-        fr: `+${num} Portée`,
-        de: `+${num} Reichweite`,
-        pl: `+${num} Zasięgu`,
-        ar: `+${num} مدى`,
-        zh: `+${num} 距離`,
-        hu: `+${num} távolság`,
-        ko: `사정거리 +${num}`,
-        ja: `+${num} 距離`,
-      };
-      subText = localized(localize);
+      localText = translate("gainRange.range", { num });
+      subText = localText;
       if (txt) {
-        localize = {
-          en: ` on ${txt}`,
-          fr: ` sur ${txt}`,
-          de: ` auf ${txt}`,
-          pl: ` na ${txt}`,
-          ar: ` على ${txt}`,
-          zh: ` 在${txt}上`,
-          hu: ` ${txt} területre`,
-          ko: `${txt}에`,
-          ja: ` ${txt}で`,
-        };
-        subText += localized(localize);
+        localText = translate("gainRange.on", { txt });
+        subText += localText;
       }
       break;
     case "growth-gain-range":
@@ -4964,113 +3388,33 @@ function IconName(str, iconNum = 1) {
         switch (txt) {
           case "powers":
           case "power":
-            localize = {
-              en: `Your Powers gain +${num} Range this turn`,
-              fr: `Vos Pouvoirs gagnent +${num} de Portée ce tour`,
-              de: `Deine Fähigkeiten erhalten +${num} Reichweite in diesem Zug`,
-              pl: `W tej turze twoje Moce zyskują +${num} zasięgu`,
-              ar: `تكتسب قواك +${num} مدى هذا الدور`,
-              zh: `你的法術本回合獲得+${num}距離`,
-              hu: `+${num} távolság minden Erődre ebben a fordulóban`,
-              ko: `이번 차례에 당신의 능력은 사정 거리 +${num}`,
-              ja: `今ターン、あなたのパワーは+${num}距離を得る`,
-            };
+            localText = translate("growthGainRange.yourPowersGainRangeThisTurn", { num });
             break;
           case "power cards":
-            localize = {
-              en: `Your Power Cards gain +${num} Range this turn`,
-              fr: `Vos Cartes Pouvoirs gagnent +${num} de Portée ce tour-ci`,
-              de: `Deine Fähigkeiten erhalten +${num} Reichweite in diesem Zug`,
-              pl: `W tej turze twoje Karty Mocy zyskują +${num} zasięgu`,
-              ar: `تكتسب بطاقات القوة لديك +${num} مدى هذا الدور`,
-              zh: `你的法術牌本回合獲得+${num}距離`,
-              hu: `+${num} távolság minden Erőkártyádra ebben a fordulóban`,
-              ko: `이번 차례에 당신의 능력 카드들은 사정 거리 +${num}`,
-              ja: `今ターン、あなたのパワーカードは+${num}距離を得る`,
-            };
+            localText = translate("growthGainRange.yourPowerCardsGainRangeThis", { num });
             break;
           case "everything":
-            localize = {
-              en: `+${num} Range on everything this turn`,
-              fr: `+${num} de Portée sur tout ce tour-ci`,
-              de: `+${num} Reichweite in diesem Zug`,
-              pl: `+${num} zasięgu dla wszystkich twoich akcji w tej turze`,
-              ar: `+${num} مدى على كل شيء هذا الدور`,
-              zh: `本回合所有東西獲得+${num}距離`,
-              hu: `+${num} távolság mindenre ebben a fordulóban`,
-              ko: `이번 차례에 사정 거리 +${num}(모든 경우에 대해)`,
-              ja: `今ターン、すべてに+${num}距離`,
-            };
+            localText = translate("growthGainRange.rangeOnEverythingThisTurn", { num });
             break;
           case "innate":
           case "innate power":
           case "innate powers":
-            localize = {
-              en: `Your Innate Powers gain +${num} Range this turn`,
-              fr: `Vos Pouvoirs Innés gagnent +${num} de Portée ce tour`,
-              de: `Deine Basisfähigkeiten erhalten +${num} Reichweite während diesem Zug`,
-              pl: `W tej turze twoje Wrodzone Moce zyskują +${num} zasięgu`,
-              ar: `تكتسب قواك الفطرية +${num} مدى هذا الدور`,
-              zh: `你的固有法術本回合獲得+${num}距離`,
-              hu: `+${num} távolság az Ősi Erőidre ebben a fordulóban`,
-              ko: `이번 차례에 당신의 타고난 능력은 사정 거리 +${num}`,
-              ja: `今ターン、あなたの固有パワーは+${num}距離を得る`,
-            };
+            localText = translate("growthGainRange.yourInnatePowersGainRangeThis", { num });
             break;
           default:
-            localize = {
-              en: `+${num} Range on ${txt} this turn`,
-              fr: `+${num} de Portée sur ${txt} ce tour`,
-              de: `+${num} Reichweite auf ${txt} in diesem Zug`,
-              pl: `W tej turze ${txt} zyskuje +${num} zasięgu`,
-              ar: `+${num} مدى على ${txt} هذا الدور`,
-              zh: `${txt}本回合獲得+${num}距離`,
-              hu: `+${num} távolság ${txt} ebben a fordulóban`,
-              ko: `이번 차례에 ${txt} 사정 거리 +${num}`,
-              ja: `今ターン、${txt}に+${num}距離`,
-            };
+            localText = translate("growthGainRange.rangeOnThisTurn", { num, txt });
         }
       } else {
-        localize = {
-          en: `Your Powers gain +${num} Range this turn`,
-          fr: `Vos Pouvoirs gagnent +${num} de Portée ce tour`,
-          de: `Deine Fähigkeiten erhalten +${num} Reichweite in diesem Zug`,
-          pl: `W tej turze twoje Moce zyskują +${num} zasięgu`,
-          ar: `تكتسب قواك +${num} مدى هذا الدور`,
-          zh: `你的法術本回合獲得+${num}距離`,
-          hu: `+${num} távolság minden Erődre ebben a fordulóban`,
-          ko: `이번 차례에 당신의 능력은 사정 거리 +${num}`,
-          ja: `今ターン、あなたのパワーは+${num}距離を得る`,
-        };
+        localText = translate("growthGainRange.yourPowersGainRangeThisTurn", { num });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "lose-range":
-      localize = {
-        en: `-${num} Range`,
-        fr: `-${num} Portée`,
-        de: `-${num} Reichweite`,
-        pl: `-${num} Zasięgu`,
-        ar: `-${num} مدى`,
-        zh: `-${num} 距離`,
-        hu: `-${num} távolság`,
-        ko: `사정거리 -${num}`,
-        ja: `-${num} 距離`,
-      };
-      subText = localized(localize);
+      localText = translate("loseRange.range", { num });
+      subText = localText;
       if (txt) {
-        localize = {
-          en: ` on ${txt}`,
-          fr: ` sur ${txt}`,
-          de: ` auf ${txt}`,
-          pl: ` na ${txt}`,
-          ar: ` على ${txt}`,
-          zh: ` 在${txt}上`,
-          hu: ` ${txt} területre`,
-          ko: `${txt}에`,
-          ja: ` ${txt}で`,
-        };
-        subText += localized(localize);
+        localText = translate("loseRange.on", { txt });
+        subText += localText;
       }
       break;
     case "growth-lose-range":
@@ -5078,103 +3422,33 @@ function IconName(str, iconNum = 1) {
         switch (txt) {
           case "powers":
           case "power":
-            localize = {
-              en: `Your Powers lose ${num} Range this turn`,
-              fr: `Vos Pouvoirs perdent ${num} de Portée ce tour`,
-              de: `Deine Fähigkeiten verlieren ${num} Reichweite in diesem Zug`,
-              pl: `W tej turze twoje Moce tracą ${num} zasięgu`,
-              ar: `تفقد قواك ${num} مدى هذا الدور`,
-              zh: `你的法術本回合失去${num}距離`,
-              hu: `${num} távolságot veszít minden Erőd ebben a fordulóban`,
-              ko: `이번 차례에 당신의 능력은 사정 거리 -${num}`,
-              ja: `今ターン、あなたのパワーは${num}距離を失う`,
-            };
+            localText = translate("growthLoseRange.yourPowersLoseRangeThisTurn", { num });
             break;
           case "power cards":
-            localize = {
-              en: `Your Power Cards lose ${num} Range this turn`,
-              fr: `Vos Cartes Pouvoirs perdent ${num} de Portée ce tour-ci`,
-              de: `Deine Fähigkeitskarten verlieren ${num} Reichweite in diesem Zug`,
-              pl: `W tej turze twoje Karty Mocy tracą ${num} zasięgu`,
-              ar: `تفقد بطاقات القوة لديك ${num} مدى هذا الدور`,
-              zh: `你的法術牌本回合失去${num}距離`,
-              hu: `${num} távolságot veszít minden Erőkártyád ebben a fordulóban`,
-              ko: `이번 차례에 당신의 능력 카드들은 사정 거리 -${num}`,
-              ja: `今ターン、あなたのパワーカードは${num}距離を失う`,
-            };
+            localText = translate("growthLoseRange.yourPowerCardsLoseRangeThis", { num });
             break;
           case "everything":
-            localize = {
-              en: `-${num} Range on everything this turn`,
-              fr: `-${num} de Portée sur tout ce tour-ci`,
-              de: `-${num} Reichweite in diesem Zug`,
-              pl: `-${num} zasięgu dla wszystkich twoich akcji w tej turze`,
-              ar: `-${num} مدى على كل شيء هذا الدور`,
-              zh: `本回合所有東西失去${num}距離`,
-              hu: `-${num} távolság mindenre ebben a fordulóban`,
-              ko: `이번 차례에 사정 거리 -${num}(모든 경우에 대해)`,
-              ja: `今ターン、すべてに${num}距離を失う`,
-            };
+            localText = translate("growthLoseRange.rangeOnEverythingThisTurn", { num });
             break;
           case "innate":
           case "innate power":
           case "innate powers":
-            localize = {
-              en: `Your Innate Powers lose ${num} Range this turn`,
-              fr: `Vos Pouvoirs Innés perdent ${num} de Portée ce tour`,
-              de: `Deine Basisfähigkeiten verlieren ${num} Reichweite während diesem Zug`,
-              pl: `W tej turze twoje Wrodzone Moce tracą ${num} zasięgu`,
-              ar: `تفقد قواك الفطرية ${num} مدى هذا الدور`,
-              zh: `你的固有法術本回合失去${num}距離`,
-              hu: `${num} távolságot veszítenek az Ősi Erőid ebben a fordulóban`,
-              ko: `이번 차례에 당신의 타고난 능력은 사정 거리 -${num}`,
-              ja: `今ターン、あなたの固有パワーは${num}距離を失う`,
-            };
+            localText = translate("growthLoseRange.yourInnatePowersLoseRangeThis", { num });
             break;
           default:
-            localize = {
-              en: `-${num} Range on ${txt} this turn`,
-              fr: `-${num} de Portée sur ${txt} ce tour`,
-              de: `-${num} Reichweite auf ${txt} in diesem Zug`,
-              pl: `W tej turze ${txt} traci ${num} zasięgu`,
-              ar: `-${num} مدى على ${txt} هذا الدور`,
-              zh: `${txt}本回合失去${num}距離`,
-              hu: `-${num} távolság ${txt} ebben a fordulóban`,
-              ko: `이번 차례에 ${txt} 사정 거리 -${num}`,
-              ja: `今ターン、${txt}に${num}距離を失う`,
-            };
+            localText = translate("growthLoseRange.rangeOnThisTurn", { num, txt });
         }
       } else {
-        localize = {
-          en: `Your Powers lose ${num} Range this turn`,
-          fr: `Vos Pouvoirs perdent ${num} de Portée ce tour`,
-          de: `Deine Fähigkeiten verlieren ${num} Reichweite in diesem Zug`,
-          pl: `W tej turze twoje Moce tracą ${num} zasięgu`,
-          ar: `تفقد قواك ${num} مدى هذا الدور`,
-          zh: `你的法術本回合失去${num}距離`,
-          hu: `${num} távolságot veszít minden Erőd ebben a fordulóban`,
-          ko: `이번 차례에 당신의 능력은 사정 거리 -${num}`,
-          ja: `今ターン、あなたのパワーは${num}距離を失う`,
-        };
+        localText = translate("growthLoseRange.yourPowersLoseRangeThisTurn", { num });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "add-token":
       //add-token(range#/token,and/or/conditional,token,num/[othertokens])
       if (isNaN(num) && num !== "any") {
         // its a presence track token
         const iconNum = IconName(num);
-        localize = {
-          en: `Add 1 ${iconNum} to 1 of your Lands`,
-          fr: `Ajoutez 1 ${iconNum} sur 1 de vos Régions`,
-          de: `Füge 1 ${iconNum} auf eines deiner Gebiete mit einer Präsenz hinzu`,
-          pl: `Dodaj 1 ${iconNum} do jednej z twoich Krain`,
-          ar: `أضف 1 ${iconNum} إلى إحدى أراضيك`,
-          zh: `添加1個${iconNum}到你的1個區域`,
-          hu: `Rakj le 1 ${iconNum} jelzőt az egyik területedre`,
-          ko: `당신의 지역에 ${iconNum} 1개 추가`,
-          ja: `あなたの土地1つに${iconNum}1個を追加`,
-        };
+        localText = translate("addToken.add1To1OfYour", { iconNum });
       } else {
         // its a growth token
         if (opt4 && isNaN(opt4)) {
@@ -5183,120 +3457,39 @@ function IconName(str, iconNum = 1) {
             let token = IconName(opt3);
             let landtype = IconName(opt4);
             let particle = num === "any" ? "any" : "a";
-            localize = {
-              en: localized(landtypeNames)[opt4]
-                ? `Add a ${token} to ${particle} ${landtype}`
-                : `Add a ${token} to ${particle} Land with ${landtype}`,
-              fr: localized(landtypeNames)[opt4]
-                ? `Ajoutez un ${token} à un ${landtype}`
-                : `Ajoutez un ${token} à une Région avec ${landtype}`,
-              de: localized(landtypeNames)[opt4]
-                ? `Füge ein ${token} zu einem ${landtype} hinzu`
-                : `Füge ein ${token} zu einem Gebiet mit ${landtype} hinzu`,
-              pl: localized(landtypeNames)[opt4]
-                ? `Dodaj ${token} do ${landtype}`
-                : `Dodaj ${token} do Krainy z ${landtype}`,
-              ar: localized(landtypeNames)[opt4]
-                ? `أضف ${token} إلى ${landtype}`
-                : `أضف ${token} إلى أرض مع ${landtype}`,
-              zh: localized(landtypeNames)[opt4]
-                ? `添加${token}到${landtype}`
-                : `添加${token}到有${landtype}的區域`,
-              hu: localized(landtypeNames)[opt4]
-                ? `Rakj le egy ${token} jelzőt ${landtype} területre`
-                : `Rakj le egy ${token} jelzőt egy területre, ahol van ${landtype}`,
-              ko: localized(landtypeNames)[opt4]
-                ? `${landtype}에 ${token} 추가`
-                : `${landtype}가 있는 지역에 ${token} 추가`,
-              ja: localized(landtypeNames)[opt4]
-                ? `${landtype}に${token}を追加`
-                : `${landtype}がある土地に${token}を追加`,
-            };
+            localText = translateTerm("land", opt4)
+              ? translate("addToken.addATo", { token, particle, landtype })
+              : translate("addToken.addAToLandWith", { token, particle, landtype });
           } else {
             //multiple tokens of different types
-            localize = {
-              en: `Add a ${ListLocalize(options.slice(2), txt)} ${txt === "and" ? "together" : ""}`,
-              fr: `Ajoutez un ${ListLocalize(options.slice(2), txt)} ${
-                txt === "and" ? "ensemble" : ""
-              }`,
-              de: `Lege ein ${ListLocalize(options.slice(2), txt)} ${
-                txt === "and" ? "zusammen" : ""
-              }`,
-              pl: `Dodaj ${ListLocalize(options.slice(2), txt)} ${
-                txt === "and" ? "jednocześnie" : ""
-              }`,
-              ar: `أضف ${ListLocalize(options.slice(2), txt)} ${txt === "and" ? "معاً" : ""}`,
-              zh: `添加${ListLocalize(options.slice(2), txt)} ${txt === "and" ? "一起" : ""}`,
-              hu: `Rakj le egy ${ListLocalize(options.slice(2), txt)} ${
-                txt === "and" ? "együtt" : ""
-              }`,
-              ko: `${ListLocalize(options.slice(2), txt)} ${txt === "and" ? "함께" : ""} 추가`,
-              ja: `${ListLocalize(options.slice(2), txt)}を追加 ${txt === "and" ? "一緒に" : ""}`,
-            };
+            localText =
+              txt === "and"
+                ? translate("addToken.addATogether", { list: ListLocalize(options.slice(2), txt) })
+                : translate("addToken.addA", { list: ListLocalize(options.slice(2), txt) });
           }
         } else if (opt4) {
           //multiple tokens of the same type
           const iconOpt3Opt4 = IconName(opt3, opt4);
-          localize = {
-            en: `Add ${iconOpt3Opt4} together`,
-            fr: `Ajoutez ${iconOpt3Opt4} ensemble`,
-            de: `Füge ${iconOpt3Opt4} zusammen`,
-            pl: `Dodaj ${iconOpt3Opt4} jednocześnie`,
-            ar: `أضف ${iconOpt3Opt4} معاً`,
-            zh: `一起添加${iconOpt3Opt4}`,
-            hu: `Rakj le ${iconOpt3Opt4} jelzőket együtt`,
-            ko: `${iconOpt3Opt4} 함께 추가`,
-            ja: `${iconOpt3Opt4}を一緒に追加`,
-          };
+          localText = translate("addToken.addTogether", { iconOpt3Opt4 });
         } else {
           // one token
           const iconOpt3 = IconName(opt3);
-          localize = {
-            en: `Add a ${iconOpt3}`,
-            fr: `Ajoutez un ${iconOpt3}`,
-            de: `Füge ein ${iconOpt3} hinzu`,
-            pl: `Dodaj ${iconOpt3}`,
-            ar: `أضف ${iconOpt3}`,
-            zh: `添加${iconOpt3}`,
-            hu: `Rakj le egy ${iconOpt3} jelzőt`,
-            ko: `${iconOpt3} 1개 추가`,
-            ja: `${iconOpt3}を追加`,
-          };
+          localText = translate("addToken.addA2", { iconOpt3 });
         }
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "replace":
       if (num > 0) {
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `You may Replace ${iconTxt} with ${iconOpt3}`,
-          fr: `Vous pouvez Remplacer ${iconTxt} par ${iconOpt3}`,
-          de: `Du darfst ${iconTxt} durch ${iconOpt3} ersetzen`,
-          pl: `Możesz Zamienić ${iconTxt} na ${iconOpt3}`,
-          ar: `يمكنك استبدال ${iconTxt} بـ ${iconOpt3}`,
-          zh: `你可以用${iconOpt3}替換${iconTxt}`,
-          hu: `Lecserélhetsz egy ${iconTxt}-t egy ${iconOpt3} jelzőre`,
-          ko: `${iconTxt}를 ${iconOpt3}로 교체할 수 있다`,
-          ja: `${iconTxt}を${iconOpt3}と交換できます`,
-        };
+        localText = translate("replace.youMayReplaceWith", { iconTxt, iconOpt3 });
       } else {
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `You may Replace 1 ${iconTxt} in your Lands with ${iconOpt3}`,
-          fr: `Vous pouvez Remplacer 1 ${iconTxt} dans votre Région par ${iconOpt3}`,
-          de: `Du darfst 1 ${iconTxt} in einem deiner Gebiete mit ${iconOpt3} ersetzen`,
-          pl: `Możesz Zamienić 1 ${iconTxt} w jednej z Twoich krain z ${iconOpt3}`,
-          ar: `يمكنك استبدال 1 ${iconTxt} في أراضيك بـ ${iconOpt3}`,
-          zh: `你可以用${iconOpt3}替換你區域中的1個${iconTxt}`,
-          hu: `Lecserélhetsz 1 ${iconTxt}-t az egyik területeden egy ${iconOpt3} jelzőre`,
-          ko: `당신의 지역에 ${iconOpt3}를 ${iconTxt}로 교체할 수 있다`,
-          ja: `あなたの土地にある${iconTxt}1個を${iconOpt3}と交換できます`,
-        };
+        localText = translate("replace.youMayReplace1InYour", { iconTxt, iconOpt3 });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "push":
       num = num === "undefined" ? "" : num * 1;
@@ -5309,17 +3502,7 @@ function IconName(str, iconNum = 1) {
         // ie. Gather up to 1 Beasts into a Land
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Push up to ${iconOpt4} ${iconTxt} from a Land`,
-          fr: `Repoussez ${iconOpt4} ${iconTxt} d'une Région`,
-          de: `Verschiebe bis zu ${iconOpt4} ${iconTxt} aus einem Gebiet`,
-          pl: `Wypchnij do ${iconOpt4} ${iconTxt} z krainy`,
-          ar: `ادفع حتى ${iconOpt4} ${iconTxt} من أرض`,
-          zh: `從一個區域推出最多${iconOpt4}個${iconTxt}`,
-          hu: `Tolj el legfeljebb ${iconOpt4} ${iconTxt} jelzőt egy területről`,
-          ko: `목표 지역에서 ${iconTxt}를 최대 ${iconOpt4}개까지 밀어낸다`,
-          ja: `土地から最大${iconOpt4}個の${iconTxt}を押し出す`,
-        };
+        localText = translate("push.pushUpToFromALand", { iconOpt4, iconTxt });
       } else if (num > 0 && opt3) {
         // Range, with conditions
         // ie. Push 1 Beasts from Jungle
@@ -5327,168 +3510,56 @@ function IconName(str, iconNum = 1) {
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: localized(landtypeNames)[opt3]
-            ? `Push ${iconOpt4} ${iconTxt} from a ${iconOpt3}`
-            : `Push ${iconOpt4} ${iconTxt} from a Land with ${iconOpt3}`,
-          fr: localized(landtypeNames)[opt3]
-            ? `Repoussez ${iconOpt4} ${iconTxt} depuis ${iconOpt3}`
-            : `Repoussez ${iconOpt4} ${iconTxt} d'une Région avec ${iconOpt3}`,
-          de: localized(landtypeNames)[opt3]
-            ? `Verschiebe ${iconOpt4} ${iconTxt} aus einem ${iconOpt3}`
-            : `Verschiebe ${iconOpt4} ${iconTxt} aus einem Land mit ${iconOpt3}`,
-          pl: localized(landtypeNames)[opt3]
-            ? `Wypchnij ${iconOpt4} ${iconTxt} z ${iconOpt3}`
-            : `Wypchnij ${iconOpt4} ${iconTxt} z twojej krainy z ${iconOpt3}`,
-          ar: localized(landtypeNames)[opt3]
-            ? `ادفع ${iconOpt4} ${iconTxt} من ${iconOpt3}`
-            : `ادفع ${iconOpt4} ${iconTxt} من أرض مع ${iconOpt3}`,
-          zh: localized(landtypeNames)[opt3]
-            ? `從${iconOpt3}推出${iconOpt4}個${iconTxt}`
-            : `從有${iconOpt3}的區域推出${iconOpt4}個${iconTxt}`,
-          hu: localized(landtypeNames)[opt3]
-            ? `Tolj el egy ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területről`
-            : `Tolj el egy ${iconOpt4} ${iconTxt} jelzőt egy területről, ahol van ${iconOpt3}`,
-          ko: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}에서 ${iconOpt4} ${iconTxt} 밀어내기`
-            : `${iconOpt3}가 있는 지역에서 ${iconOpt4} ${iconTxt} 밀어내기`,
-          ja: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}から${iconOpt4}個の${iconTxt}を押し出す`
-            : `${iconOpt3}がある土地から${iconOpt4}個の${iconTxt}を押し出す`,
-        };
+        localText = translateTerm("land", opt3)
+          ? translate("push.pushFromA", { iconOpt4, iconTxt, iconOpt3 })
+          : translate("push.pushFromALandWith", { iconOpt4, iconTxt, iconOpt3 });
       } else if (num === 0 && !opt3) {
         // ie. Push 1 Beasts from 1 of your Lands
         // gather(0,presence,sacred-site,each)
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Push ${iconOpt4} ${iconTxt} from 1 of your Lands`,
-          fr: `Repoussez ${iconOpt4} ${iconTxt} depuis 1 de vos Région`,
-          de: `Verschiebe ${iconOpt4} ${iconTxt} aus 1 deiner Gebiete`,
-          pl: `Wypchnij ${iconOpt4} ${iconTxt} z twojej krainy`,
-          ar: `ادفع ${iconOpt4} ${iconTxt} من إحدى أراضيك`,
-          zh: `從你的1個區域推出${iconOpt4}個${iconTxt}`,
-          hu: `Tolj el egy ${iconOpt4} ${iconTxt} jelzőt az egyik területedről`,
-          ko: `당신의 지역 한 곳에서 ${iconTxt}를 ${iconOpt4}개 밀어낸다`,
-          ja: `あなたの土地1つから${iconOpt4}個の${iconTxt}を押し出す`,
-        };
+        localText = translate("push.pushFrom1OfYourLands", { iconOpt4, iconTxt });
       } else if (num === 0 && !isNaN(opt4)) {
         // ie. Push 3 Beasts from Mountain or Wetland
         // push(0,presence,sacred-site,each)
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `Push ${iconOpt4} ${iconTxt} from ${iconOpt3}`,
-          fr: `Repoussez ${iconOpt4} ${iconTxt} depuis ${iconOpt3}`,
-          de: `Verschiebe ${iconOpt4} ${iconTxt} aus ${iconOpt3}`,
-          pl: `Wypchnij ${iconOpt4} ${iconTxt} z ${iconOpt3}`,
-          ar: `ادفع ${iconOpt4} ${iconTxt} من ${iconOpt3}`,
-          zh: `從${iconOpt3}推出${iconOpt4}個${iconTxt}`,
-          hu: `Tolj el ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területről`,
-          ko: `${iconOpt3}에서 ${iconTxt}를 ${iconOpt4}개 밀어낸다`,
-          ja: `${iconOpt3}から${iconOpt4}個の${iconTxt}を押し出す`,
-        };
+        localText = translate("push.pushFrom", { iconOpt4, iconTxt, iconOpt3 });
       } else if (num === 0 && isNaN(opt4)) {
         // third option is text - Conditional P/G at TEXT
         // ie. Push 1 Beasts from Each Wetland
         const iconTxt = IconName(txt);
         const iconOpt4 = IconName(opt4);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `Push 1 ${iconTxt} from ${iconOpt4} ${iconOpt3}`,
-          fr: `Repoussez 1 ${iconTxt} depuis ${iconOpt4} ${iconOpt3}`,
-          de: `Verschiebe 1 ${iconTxt} aus ${iconOpt4} ${iconOpt3}`,
-          pl: `Wypchnij ${iconOpt4} ${iconTxt} z ${iconOpt3}`,
-          ar: `ادفع 1 ${iconTxt} من ${iconOpt4} ${iconOpt3}`,
-          zh: `從${iconOpt4}${iconOpt3}推出1個${iconTxt}`,
-          hu: `Tolj el 1 ${iconTxt} jelzőt ${iconOpt4} ${iconOpt3}`,
-          ko: `${iconOpt4} ${iconOpt3}에서 ${iconTxt} 1개를 밀어낸다`,
-          ja: `${iconOpt4} ${iconOpt3}から${iconTxt}1個を押し出す`,
-        };
+        localText = translate("push.push1From", { iconTxt, iconOpt4, iconOpt3 });
       } else if (num === 0 && opt3) {
         // only two options, the second is text - P/G
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: localized(landtypeNames)[opt3]
-            ? `Push ${iconOpt4} ${iconTxt} from ${iconOpt3}`
-            : `Push ${iconOpt4} ${iconTxt} from 1 of your Lands with ${iconOpt3}`,
-          fr: localized(landtypeNames)[opt3]
-            ? `Repoussez ${iconOpt4} ${iconTxt} depuis ${iconOpt3}`
-            : `Repoussez ${iconOpt4} ${iconTxt} depuis 1 de vos Régions avec ${iconOpt3}`,
-          de: localized(landtypeNames)[opt3]
-            ? `Verschiebe ${iconOpt4} ${iconTxt} aus ${iconOpt3}`
-            : `Verschiebe ${iconOpt4} ${iconTxt} aus 1 deiner Gebiete mit ${iconOpt3}`,
-          pl: localized(landtypeNames)[opt3]
-            ? `Wypchnij ${iconOpt4} ${iconTxt} z ${iconOpt3}`
-            : `Wypchnij ${iconOpt4} ${iconTxt} z twojej krainy z ${iconOpt3}`,
-          ar: localized(landtypeNames)[opt3]
-            ? `ادفع ${iconOpt4} ${iconTxt} من ${iconOpt3}`
-            : `ادفع ${iconOpt4} ${iconTxt} من إحدى أراضيك مع ${iconOpt3}`,
-          zh: localized(landtypeNames)[opt3]
-            ? `從${iconOpt3}推出${iconOpt4}個${iconTxt}`
-            : `從你有${iconOpt3}的1個區域推出${iconOpt4}個${iconTxt}`,
-          hu: localized(landtypeNames)[opt3]
-            ? `Tolj el egy ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területről`
-            : `Tolj el egy ${iconOpt4} ${iconTxt} jelzőt az egyik területedről, ahol van ${iconOpt3}`,
-          ko: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}에서 ${iconOpt4} ${iconTxt} 밀어내기`
-            : `${iconOpt3}가 있는 당신의 지역에서 ${iconOpt4} ${iconTxt} 밀어내기`,
-          ja: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}から${iconOpt4}個の${iconTxt}を押し出す`
-            : `${iconOpt3}があるあなたの土地1つから${iconOpt4}個の${iconTxt}を押し出す`,
-        };
+        localText = translateTerm("land", opt3)
+          ? translate("push.pushFrom2", { iconOpt4, iconTxt, iconOpt3 })
+          : translate("push.pushFrom1OfYourLands2", { iconOpt4, iconTxt, iconOpt3 });
       } else {
         // only one option
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Push 1 ${iconTxt} from 1 of your Lands`,
-          fr: `Repoussez 1 ${iconTxt} depuis 1 de vos Régions`,
-          de: `Verschiebe 1 ${iconTxt} aus 1 deiner Gebiete`,
-          pl: `Wypchnij 1 ${iconTxt} z twojej krainy`,
-          ar: `ادفع 1 ${iconTxt} من إحدى أراضيك`,
-          zh: `從你的1個區域推出1個${iconTxt}`,
-          hu: `Tolj el 1 ${iconTxt} jelzőt az egyik területedről`,
-          ko: `당신의 지역 1곳에서 ${iconTxt} 1개를 밀어낸다`,
-          ja: `あなたの土地1つから${iconTxt}1個を押し出す`,
-        };
+        localText = translate("push.push1From1OfYour", { iconTxt });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "track-push":
       if (num === "incarna") {
         const iconNum = IconName(num);
-        localize = {
-          en: `Push ${iconNum}`,
-          fr: `Repoussez ${iconNum}`,
-          de: `Verschiebe ${iconNum}`,
-          pl: `Wypchnij ${iconNum}`,
-          ar: `ادفع ${iconNum}`,
-          zh: `推出${iconNum}`,
-          hu: `Told el a ${iconNum}-t`,
-          ko: `${iconNum}을 밀어낸다`,
-          ja: `${iconNum}を押し出す`,
-        };
+        localText = translate("trackPush.push", { iconNum });
       } else {
         subText = IconName(num);
         for (let i = 1; i < options.length; i++) {
           subText += "/" + IconName(options[i]);
         }
-        localize = {
-          en: `Push 1 ${subText} from 1 of your Lands`,
-          fr: `Repoussez 1 ${subText} depuis 1 de vos Régions`,
-          de: `Verschiebe 1 ${subText} aus 1 deiner Gebiete`,
-          pl: `Wypchnij ${IconName(num)} z twojej krainy`,
-          ar: `ادفع 1 ${subText} من إحدى أراضيك`,
-          zh: `從你的1個區域推出1個${subText}`,
-          hu: `Tolj el 1 ${subText}-t az egyik területedről`,
-          ko: `당신의 지역 1곳에서 ${subText} 1개를 민다`,
-          ja: `あなたの土地1つから${subText}1個を押し出す`,
-        };
+        localText = translate("trackPush.push1From1OfYour", { subText, numName: IconName(num) });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "gather":
       //IconName(`${growthActionType}(${moveRange},${moveTarget},${moveCondition})`);
@@ -5505,17 +3576,7 @@ function IconName(str, iconNum = 1) {
         // ie. Gather up to 1 Beasts into a Land
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Gather up to ${iconOpt4} ${iconTxt} into a Land`,
-          fr: `Rassemblez jusqu'à ${iconOpt4} ${iconTxt} dans une Région`,
-          de: `Versammele bis zu ${iconOpt4} ${iconTxt} in einem Gebiet`,
-          pl: `Zgromadź do ${iconOpt4} ${iconTxt} w krainie`,
-          ar: `اجمع حتى ${iconOpt4} ${iconTxt} في أرض`,
-          zh: `聚集最多${iconOpt4}個${iconTxt}到一個區域`,
-          hu: `Gyűjts össze legfeljebb ${iconOpt4} ${iconTxt} jelzőt egy területre`,
-          ko: `${iconTxt}를 최대 ${iconOpt4}개까지 대상 지역으로 끌어온다`,
-          ja: `土地1つに最大${iconOpt4}個の${iconTxt}を集める`,
-        };
+        localText = translate("gather.gatherUpToIntoALand", { iconOpt4, iconTxt });
       } else if (num > 0 && opt3) {
         // Range, with conditions
         // ie. Gather 1 Beasts into Jungle
@@ -5523,168 +3584,56 @@ function IconName(str, iconNum = 1) {
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: localized(landtypeNames)[opt3]
-            ? `Gather ${iconOpt4} ${iconTxt} into a ${iconOpt3}`
-            : `Gather ${iconOpt4} ${iconTxt} into a Land with ${iconOpt3}`,
-          fr: localized(landtypeNames)[opt3]
-            ? `Rassemblez ${iconOpt4} ${iconTxt} dans un ${iconOpt3}`
-            : `Rassemblez ${iconOpt4} ${iconTxt} dans une Région ${iconOpt3}`,
-          de: localized(landtypeNames)[opt3]
-            ? `Versammele ${iconOpt4} ${iconTxt} im ${iconOpt3}`
-            : `Versammele ${iconOpt4} ${iconTxt} in ein Gebiet mit ${iconOpt3}`,
-          pl: localized(landtypeNames)[opt3]
-            ? `Zgromadź ${iconOpt4} ${iconTxt} w ${iconOpt3}`
-            : `Zgromadź ${iconOpt4} ${iconTxt} w krainie z ${iconOpt3}`,
-          ar: localized(landtypeNames)[opt3]
-            ? `اجمع ${iconOpt4} ${iconTxt} في ${iconOpt3}`
-            : `اجمع ${iconOpt4} ${iconTxt} في أرض مع ${iconOpt3}`,
-          zh: localized(landtypeNames)[opt3]
-            ? `聚集${iconOpt4}個${iconTxt}到${iconOpt3}`
-            : `聚集${iconOpt4}個${iconTxt}到有${iconOpt3}的區域`,
-          hu: localized(landtypeNames)[opt3]
-            ? `Gyűjts össze egy ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területre`
-            : `Gyűjts össze egy ${iconOpt4} ${iconTxt} jelzőt egy területre, ahol van ${iconOpt3}`,
-          ko: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}에 ${iconOpt4} ${iconTxt} 모으기`
-            : `${iconOpt3}가 있는 지역에 ${iconOpt4} ${iconTxt} 모으기`,
-          ja: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}に${iconOpt4}個の${iconTxt}を集める`
-            : `${iconOpt3}がある土地に${iconOpt4}個の${iconTxt}を集める`,
-        };
+        localText = translateTerm("land", opt3)
+          ? translate("gather.gatherIntoA", { iconOpt4, iconTxt, iconOpt3 })
+          : translate("gather.gatherIntoALandWith", { iconOpt4, iconTxt, iconOpt3 });
       } else if (num === 0 && !opt3) {
         // ie. Gather 1 Beasts into 1 of your Lands
         // gather(0,presence,sacred-site,each)
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Gather ${iconOpt4} ${iconTxt} into 1 of your Lands`,
-          fr: `Rassemblez ${iconOpt4} ${iconTxt} dans 1 de vos Régions`,
-          de: `Versammele ${iconOpt4} ${iconTxt} in einem deiner Gebiete`,
-          pl: `Zgromaź ${iconOpt4} ${iconTxt} w twojej krainie`,
-          ar: `اجمع ${iconOpt4} ${iconTxt} في إحدى أراضيك`,
-          zh: `聚集${iconOpt4}個${iconTxt}到你的1個區域`,
-          hu: `Gyűjts össze egy ${iconOpt4} ${iconTxt} jelzőt az egyik területedre`,
-          ko: `당신의 지역 한 곳으로 ${iconOpt4}을 ${iconTxt}개 끌어온다`,
-          ja: `あなたの土地1つに${iconOpt4}個の${iconTxt}を集める`,
-        };
+        localText = translate("gather.gatherInto1OfYourLands", { iconOpt4, iconTxt });
       } else if (num === 0 && !isNaN(opt4)) {
         // ie. Gather 3 Beasts into Mountain or Wetland
         // gather(0,presence,sacred-site,each)
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `Gather ${iconOpt4} ${iconTxt} into ${iconOpt3}`,
-          fr: `Rassemblez ${iconOpt4} ${iconTxt} dans ${iconOpt3}`,
-          de: `Versammele ${iconOpt4} ${iconTxt} im ${iconOpt3}`,
-          pl: `Zgromadź ${iconOpt4} ${iconTxt} w ${iconOpt3}`,
-          ar: `اجمع ${iconOpt4} ${iconTxt} في ${iconOpt3}`,
-          zh: `聚集${iconOpt4}個${iconTxt}到${iconOpt3}`,
-          hu: `Gyűjts össze ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területre`,
-          ko: `${iconOpt3}에서 ${iconOpt4}을 ${iconTxt}개 끌어온다`,
-          ja: `${iconOpt3}に${iconOpt4}個の${iconTxt}を集める`,
-        };
+        localText = translate("gather.gatherInto", { iconOpt4, iconTxt, iconOpt3 });
       } else if (num === 0 && isNaN(opt4)) {
         // third option is text - Conditional P/G at TEXT
         // ie. Gather 1 Beasts into Each Wetland
         const iconTxt = IconName(txt);
         const iconOpt4 = IconName(opt4);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: `Gather 1 ${iconTxt} into ${iconOpt4} ${iconOpt3}`,
-          fr: `Rassemblez 1 ${iconTxt} dans ${iconOpt4} ${iconOpt3}`,
-          de: `Versammele 1 ${iconTxt} in ${iconOpt4} ${iconOpt3}`,
-          pl: `Zgromadź 1 ${iconTxt} w ${iconOpt4} ${iconOpt3}`,
-          ar: `اجمع 1 ${iconTxt} في ${iconOpt4} ${iconOpt3}`,
-          zh: `聚集1個${iconTxt}到${iconOpt4}${iconOpt3}`,
-          hu: `Gyűjts össze 1 ${iconTxt} jelzőt ${iconOpt4} ${iconOpt3}`,
-          ko: `${iconOpt4} ${iconOpt3}에서 ${iconOpt4}을 1개 끌어온다`,
-          ja: `${iconOpt4} ${iconOpt3}に${iconTxt}1個を集める`,
-        };
+        localText = translate("gather.gather1Into", { iconTxt, iconOpt4, iconOpt3 });
       } else if (num === 0 && opt3) {
         // only two options, the second is text - P/G
         const iconOpt4 = IconName(opt4);
         const iconTxt = IconName(txt);
         const iconOpt3 = IconName(opt3);
-        localize = {
-          en: localized(landtypeNames)[opt3]
-            ? `Gather ${iconOpt4} ${iconTxt} into ${iconOpt3}`
-            : `Gather ${iconOpt4} ${iconTxt} into 1 of your Lands with ${iconOpt3}`,
-          fr: localized(landtypeNames)[opt3]
-            ? `Rassemblez ${iconOpt4} ${iconTxt} dans ${iconOpt3}`
-            : `Rassemblez ${iconOpt4} ${iconTxt} dans 1 de vos Régions avec ${iconOpt3}`,
-          de: localized(landtypeNames)[opt3]
-            ? `Versammele ${iconOpt4} ${iconTxt} in ${iconOpt3}`
-            : `Vresammele ${iconOpt4} ${iconTxt} in 1 deiner Gebiete mit ${iconOpt3}`,
-          pl: localized(landtypeNames)[opt3]
-            ? `Zgromadź ${iconOpt4} ${iconTxt} w ${iconOpt3}`
-            : `Zgromadź ${iconOpt4} ${iconTxt} w twojej krainie z ${iconOpt3}`,
-          ar: localized(landtypeNames)[opt3]
-            ? `اجمع ${iconOpt4} ${iconTxt} في ${iconOpt3}`
-            : `اجمع ${iconOpt4} ${iconTxt} في إحدى أراضيك مع ${iconOpt3}`,
-          zh: localized(landtypeNames)[opt3]
-            ? `聚集${iconOpt4}個${iconTxt}到${iconOpt3}`
-            : `聚集${iconOpt4}個${iconTxt}到你有${iconOpt3}的1個區域`,
-          hu: localized(landtypeNames)[opt3]
-            ? `Gyűjts össze egy ${iconOpt4} ${iconTxt} jelzőt ${iconOpt3} területre`
-            : `Gyűjts össze egy ${iconOpt4} ${iconTxt} jelzőt az egyik területedre, ahol van ${iconOpt3}`,
-          ko: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}에 ${iconOpt4} ${iconTxt} 모으기`
-            : `${iconOpt3}가 있는 당신의 지역에 ${iconOpt4} ${iconTxt} 모으기`,
-          ja: localized(landtypeNames)[opt3]
-            ? `${iconOpt3}に${iconOpt4}個の${iconTxt}を集める`
-            : `${iconOpt3}があるあなたの土地1つに${iconOpt4}個の${iconTxt}を集める`,
-        };
+        localText = translateTerm("land", opt3)
+          ? translate("gather.gatherInto2", { iconOpt4, iconTxt, iconOpt3 })
+          : translate("gather.gatherInto1OfYourLands2", { iconOpt4, iconTxt, iconOpt3 });
       } else {
         // only one option
         const iconTxt = IconName(txt);
-        localize = {
-          en: `Gather 1 ${iconTxt} into 1 of your Lands`,
-          fr: `Rassemblez 1 ${iconTxt} dans 1 de vos Régions`,
-          de: `Versammele 1 ${iconTxt} in 1 deiner Gebiete`,
-          pl: `Zgromaź 1 ${iconTxt} w twojej krainie`,
-          ar: `اجمع 1 ${iconTxt} في إحدى أراضيك`,
-          zh: `聚集1個${iconTxt}到你的1個區域`,
-          hu: `Gyűjts össze 1 ${iconTxt} jelzőt az egyik területedre`,
-          ko: `당신의 지역 한 곳으로 ${iconTxt}을 1개 끌어온다`,
-          ja: `あなたの土地1つに${iconTxt}1個を集める`,
-        };
+        localText = translate("gather.gather1Into1OfYour", { iconTxt });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "track-gather":
       if (num === "incarna") {
         const iconNum = IconName(num);
-        localize = {
-          en: `Gather ${iconNum}`,
-          fr: `Rassemblez ${iconNum}`,
-          de: `Versammele ${iconNum}`,
-          pl: `Zgromadź ${iconNum}`,
-          ar: `اجمع ${iconNum}`,
-          zh: `聚集${iconNum}`,
-          hu: `Gyűjtsd össze a ${iconNum}-t`,
-          ko: `${iconNum}을 끌어온다`,
-          ja: `${iconNum}を集める`,
-        };
+        localText = translate("trackGather.gather", { iconNum });
       } else {
         subText = IconName(num);
         for (let i = 1; i < options.length; i++) {
           subText += "/" + IconName(options[i]);
         }
-        localize = {
-          en: `Gather 1 ${subText} into 1 of your Lands`,
-          fr: `Rassemblez 1 ${subText} dans 1 de vos Régions`,
-          de: `Versammele 1 ${subText} in 1 deiner Gebiete`,
-          pl: `Zgromaź 1 ${subText} w twojej krainie`,
-          ar: `اجمع 1 ${subText} في إحدى أراضيك`,
-          zh: `聚集1個${subText}到你的1個區域`,
-          hu: `Gyűjts össze 1 ${subText}-t az egyik területedre`,
-          ko: `당신의 지역에서 ${subText}을 1개 끌어온다`,
-          ja: `あなたの土地1つに${subText}1個を集める`,
-        };
+        localText = translate("trackGather.gather1Into1OfYour", { subText });
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "growth-fear":
       // fear(2,  1  ,days-never-were,custom text & chosen icon)
@@ -5693,211 +3642,59 @@ function IconName(str, iconNum = 1) {
         // custom text
         if (num === 0 || num === "0") {
           // custom text, no flat energy
-          localize = {
-            en: `Generate ${txt} Fear per ${opt4}`,
-            fr: `Générez ${txt} Peur par ${opt4}`,
-            de: `Erzeuge ${txt} Furcht pro ${opt4}`,
-            pl: `${num} Strachu za każde ${opt4}`,
-            ar: `اولّد ${txt} خوف لكل ${opt4}`,
-            zh: `每個${opt4}產生${txt}恐懼`,
-            hu: `Generálj ${txt} Félelmet minden ${opt4} után`,
-            ko: `${opt4} 1개당 공포 ${txt}`,
-            ja: `${opt4}ごとに${txt}恐怖を生成`,
-          };
+          localText = translate("growthFear.generateFearPer", { txt, opt4, num });
         } else {
           // custom text, with flat energy
-          localize = {
-            en: `Generate ${num} Fear and +${txt} more per ${opt4}`,
-            fr: `Générez ${num} Peur et +${txt} de plus par ${opt4}`,
-            de: `Erzeuge ${num} Furcht und +${txt} mehr pro ${opt4}`,
-            pl: `${num} Strachu i +${txt} Strachu za każde ${opt4} `,
-            ar: `اولّد ${num} خوف و+${txt} إضافي لكل ${opt4}`,
-            zh: `產生${num}恐懼，每個${opt4}額外+${txt}`,
-            hu: `Generálj ${num} Félelmet +${txt} minden ${opt4} után`,
-            ko: `공포 ${num}, 그리고 ${opt4} 1개당 +${txt}`,
-            ja: `${num}恐怖を生成し、${opt4}ごとに+${txt}追加`,
-          };
+          localText = translate("growthFear.generateFearAndMorePer", { num, txt, opt4 });
         }
       } else if (opt3) {
         const perIcon = IconName(opt3);
         if (num === 0 || num === "0") {
           // scaling, no flat fear
-          localize = {
-            en: elementNames.has(opt3)
-              ? `Generate ${txt} Fear per ${perIcon} Showing`
-              : `Generate ${txt} Fear per ${perIcon}`,
-            fr: elementNames.has(opt3)
-              ? `Générez ${txt} Peur par ${perIcon} Présent`
-              : `Générez ${txt} Peur par ${perIcon}`,
-            de: elementNames.has(opt3)
-              ? `Erzeuge ${txt} Furcht pro ausliegendes ${perIcon}`
-              : `Erzeuge ${txt} Furcht pro ${perIcon}`,
-            pl: elementNames.has(opt3)
-              ? `${txt} Strachu za każdy widoczny ${perIcon}`
-              : `${txt} Strachu za każdy ${perIcon}`,
-            ar: elementNames.has(opt3)
-              ? `اولّد ${txt} خوف لكل ${perIcon} ظاهر`
-              : `اولّد ${txt} خوف لكل ${perIcon}`,
-            zh: elementNames.has(opt3)
-              ? `每個顯示的${perIcon}產生${txt}恐懼`
-              : `每個${perIcon}產生${txt}恐懼`,
-            hu: elementNames.has(opt3)
-              ? `Generálj ${txt} Félelmet minden látható ${perIcon} után`
-              : `Generálj ${txt} Félelmet minden ${perIcon} után`,
-            ko: elementNames.has(opt3)
-              ? `표시된 ${perIcon}당 ${txt} 공포 생성`
-              : `${perIcon}당 ${txt} 공포 생성`,
-            ja: elementNames.has(opt3)
-              ? `表示されている${perIcon}ごとに${txt}恐怖を生成`
-              : `${perIcon}ごとに${txt}恐怖を生成`,
-          };
+          localText = elementNames.has(opt3)
+            ? translate("growthFear.generateFearPerShowing", { txt, perIcon })
+            : translate("growthFear.generateFearPer2", { txt, perIcon });
         } else {
           // scaling w/ flat energy
-          localize = {
-            en: elementNames.has(opt3)
-              ? `Generate ${num} Fear and +${txt} more per ${perIcon} Showing`
-              : `Generate ${num} Fear and +${txt} more per ${perIcon}`,
-            fr: elementNames.has(opt3)
-              ? `Générez ${num} Peur et +${txt} de plus par ${perIcon} Présent`
-              : `Générez ${num} Peur et +${txt} de plus par ${perIcon}`,
-            de: elementNames.has(opt3)
-              ? `Erzeuge ${num} Furcht und +${txt} mehr pro ausliegenden ${perIcon}`
-              : `Erzeuge ${num} Furcht und +${txt} mehr pro ${perIcon}`,
-            pl: elementNames.has(opt3)
-              ? `${num} Strachu i +${txt} za każdy widoczny ${perIcon}`
-              : `${num} Strachu i +${txt} za każdy ${perIcon}`,
-            ar: elementNames.has(opt3)
-              ? `اولّد ${num} خوف و+${txt} إضافي لكل ${perIcon} ظاهر`
-              : `اولّد ${num} خوف و+${txt} إضافي لكل ${perIcon}`,
-            zh: elementNames.has(opt3)
-              ? `產生${num}恐懼，每個顯示的${perIcon}額外+${txt}`
-              : `產生${num}恐懼，每個${perIcon}額外+${txt}`,
-            hu: elementNames.has(opt3)
-              ? `Generálj ${num} Félelmet +${txt} minden látható ${perIcon} után`
-              : `Generálj ${num} Félelmet +${txt} minden ${perIcon} után`,
-            ko: elementNames.has(opt3)
-              ? `${num} 공포 생성 및 표시된 ${perIcon}당 +${txt} 추가`
-              : `${num} 공포 생성 및 ${perIcon}당 +${txt} 추가`,
-            ja: elementNames.has(opt3)
-              ? `${num}恐怖を生成し、表示されている${perIcon}ごとに+${txt}追加`
-              : `${num}恐怖を生成し、${perIcon}ごとに+${txt}追加`,
-          };
+          localText = elementNames.has(opt3)
+            ? translate("growthFear.generateFearAndMorePerShowing", { num, txt, perIcon })
+            : translate("growthFear.generateFearAndMorePer2", { num, txt, perIcon });
         }
       } else {
         // flat energy
-        localize = {
-          en: `Generate Fear`,
-          fr: `Générer de la peur`,
-          de: `Erzeuge Furcht`,
-          pl: `Generujesz Strach`,
-          ar: `اولّد خوفاً`,
-          zh: `產生恐懼`,
-          hu: `Generálj Félelmet`,
-          ko: `공포 1`,
-          ja: `恐怖を生成`,
-        };
+        localText = translate("growthFear.generateFear");
       }
-      subText = localized(localize);
+      subText = localText;
       break;
     case "damage-1":
-      localize = {
-        en: "1 Damage in one of your Lands",
-        fr: "1 Dégat dans une de vos Régions",
-        de: "1 Schaden in 1 deiner Gebiete",
-        pl: "1 Obrażenie w jednej z twoich Krain",
-        ar: "1 ضرر في إحدى أراضيك",
-        zh: "在你的1個區域造成1點傷害",
-        hu: "1 Sebzés az egyik területeden",
-        ko: "당신의 지역 한 곳에 피해 1",
-        ja: `あなたの土地1つで1ダメージ`,
-      };
-      subText = localized(localize);
+      localText = translate("damage1.1DamageInOneOfYour");
+      subText = localText;
       break;
     case "damage-2":
-      localize = {
-        en: "2 Damage in one of your Lands",
-        fr: "2 Dégats dans une de vos Régions",
-        de: "2 Schaden in 1 deiner Gebiete",
-        pl: "2 Obrażenia w jednej z twoich Krain",
-        ar: "2 ضرر في إحدى أراضيك",
-        zh: "在你的1個區域造成2點傷害",
-        hu: "2 Sebzés az egyik területeden",
-        ko: "당신의 지역 한 곳에 피해 2",
-        ja: `あなたの土地1つで2ダメージ`,
-      };
-      subText = localized(localize);
+      localText = translate("damage2.2DamageInOneOfYour");
+      subText = localText;
       break;
     case "gain-1-time":
-      localize = {
-        en: "Gain 1 Time",
-        fr: "Gagnez 1 Fois",
-        de: "Erhalte 1 Zeit",
-        pl: "Zyskaj 1 Jednostkę Czasu",
-        ar: "احصل على 1 وقت",
-        zh: "獲得1時間",
-        hu: "Szerzel 1 Időt",
-        ko: `시간 1개 획득`,
-        ja: `1時間を獲得`,
-      };
-      subText = localized(localize);
+      localText = translate("gain1Time.gain1Time");
+      subText = localText;
       break;
     case "discard-cards":
     case "discard-2-cards":
-      localize = {
-        en: "Discard 2 Power Cards",
-        fr: "Défaussez 2 Cartes Pouvoir",
-        de: "2 Fähigkeiten-karten abwerfen",
-        pl: "Odrzuć 2 Karty Mocy",
-        ar: "تخلص من 2 بطاقات قوة",
-        zh: "棄置2張法術牌",
-        hu: "2 Erőkártya eldobása",
-        ko: "능력 카드 2장 버리기",
-        ja: `パワーカード2枚を捨てる`,
-      };
-      subText = localized(localize);
+      localText = translate("discardCards.discard2PowerCards");
+      subText = localText;
       break;
     case "discard-card":
     case "discard-1-card":
-      localize = {
-        en: "Discard 1 Power Card",
-        fr: "Défaussez 1 Carte Pouvoir",
-        de: "1 Fähigkeiten-karte abwerfen",
-        pl: "Odrzuć 1 Kartę Mocy",
-        ar: "تخلص من بطاقة قوة واحدة",
-        zh: "棄置1張法術牌",
-        hu: "Erőkártya eldobása",
-        ko: "능력 카드 1장 버리기",
-        ja: `パワーカード1枚を捨てる`,
-      };
-      subText = localized(localize);
+      localText = translate("discardCard.discard1PowerCard");
+      subText = localText;
       break;
     case "gain-2-time":
-      localize = {
-        en: "Gain 2 Time",
-        fr: "Gagnez 2 Fois",
-        de: "Erhalte 2 Zeit",
-        pl: "Zyskaj 2 Jednostki Czasu",
-        ar: "احصل على 2 وقت",
-        zh: "獲得2時間",
-        hu: "Szerzel 2 Időt",
-        ko: "시간 2개 획득",
-        ja: `2時間を獲得`,
-      };
-      subText = localized(localize);
+      localText = translate("gain2Time.gain2Time");
+      subText = localText;
       break;
     case "days-never-were":
-      localize = {
-        en: "Gain Power Card from Days That Never Were",
-        fr: `Gagnez Carte Pouvoir des Jours Qui Ne Sont Jamais Arrivés`,
-        de: "Fähigkeiten-karte von Tage die nie waren erlangen",
-        pl: "Pozyskaj Kartę Mocy z Dni, Które Nigdy Nie Nadeszły",
-        ar: "احصل على بطاقة قوة من الأيام التي لم تكن أبداً",
-        zh: "從未現時日牌堆中獲得法術牌",
-        hu: "Erőkártya szerzése a Sosem Volt Napok pakliból",
-        ko: "'존재하지 않았던 나날들'에서 능력 카드 획득",
-        ja: `決して訪れなかった日々からパワーカードを獲得`,
-      };
-      subText = localized(localize);
+      localText = translate("daysNeverWere.gainPowerCardFromDaysThat");
+      subText = localText;
       break;
     case "blank":
       subText = "<br>";
@@ -5932,34 +3729,24 @@ function IconName(str, iconNum = 1) {
     case "wetland-sands":
     case "ocean":
     case "oceans":
-      subText = localized(landtypeNames)[str];
+      subText = translateTerm("land", str);
       break;
     case "inland-land":
     case "coastal-land":
       {
         const landTrim = str.split("-")[0];
-        subText = `${Capitalise(localized(landtypeNames)[landTrim])} ${Capitalise(
-          localized(landtypeNames)["land"]
+        subText = `${Capitalise(translateTerm("land", landTrim))} ${Capitalise(
+          translateTerm("land", "land")
         )}`;
       }
       break;
     case "inland":
     case "coastal":
-      subText = `${Capitalise(localized(landtypeNames)[str])}`;
+      subText = `${Capitalise(translateTerm("land", str))}`;
       break;
     case "empower-incarna":
-      localize = {
-        en: "Empower Incarna",
-        fr: "Renforcer Incarna",
-        de: "Incarna verstärken",
-        pl: "Wzmocnij Inkarna",
-        ar: `تمكين التجسد`,
-        zh: `強化化身`,
-        hu: "Megtestesülés Megerősítése",
-        ko: `화신의 권능 활성화`,
-        ja: `インカルナ強化`,
-      };
-      subText = localized(localize);
+      localText = translate("empowerIncarna.empowerIncarna");
+      subText = localText;
       break;
     // Elements
     case "sun":
@@ -5973,14 +3760,14 @@ function IconName(str, iconNum = 1) {
     case "star":
     case "any":
     case "copy":
-      str = Capitalise(localized(_localizeElements)[str]);
+      str = Capitalise(translateTerm("element", str));
       subText = _defaultProcessIcon(str, iconNum);
       break;
     // Major/Minor/Unique
     case "major":
     case "minor":
     case "unique":
-      str = Capitalise(localized(_localizeCardTypes)[str]);
+      str = Capitalise(translateTerm("cardType", str));
       subText = _defaultProcessIcon(str, iconNum);
       break;
     // Tokens
@@ -5996,7 +3783,7 @@ function IconName(str, iconNum = 1) {
     case "badland":
     case "badlands":
     case "vitality":
-      str = Capitalise(localized(_localizeTokens)[str]) || str;
+      str = Capitalise(translateTerm("token", str)) || str;
       subText = _defaultProcessIcon(str, iconNum);
       break;
     // and/or
@@ -6004,7 +3791,7 @@ function IconName(str, iconNum = 1) {
     case "or":
     case "at":
     case "from":
-      subText = localized(_localizeConjunctions)[str];
+      subText = translateTerm("conjunction", str);
       break;
     case "":
       subText = "";
@@ -6023,9 +3810,9 @@ function IconName(str, iconNum = 1) {
 function _defaultProcessIcon(str, iconNum) {
   let result =
     iconNum && iconNum > 1
-      ? (localized(numLocalize)[iconNum] || iconNum) + " " + Capitalise(str)
+      ? (_asDigit(iconNum) || iconNum) + " " + Capitalise(str)
       : Capitalise(str);
-  return localized(numLocalize)[result] || result;
+  return _asDigit(result) || result;
 }
 
 function Capitalise(str, plural = 0) {
@@ -6082,7 +3869,7 @@ function ListLocalize(list, conjunction = "and") {
   const style = _listStyles[lang] || {};
   const separator = style.separator ?? ", ";
   const space = style.space ?? " ";
-  const word = localized(_localizeConjunctions)[conjunction];
+  const word = translateTerm("conjunction", conjunction);
   const finalJoiner = lang === "ar" && conjunction === "and" ? ` ${word}` : space + word + space;
 
   let listText = IconName(list[0]);
@@ -7383,13 +5170,13 @@ function writeInnateThreshold(
     } else if (currentElement.toUpperCase().startsWith("COST")) {
       if (currentElement.split("(")[1]) {
         const customCost = regExp.exec(currentElement)[1];
-        currentThresholdPieces[k] = `<cost-threshold><cost-text>${localized(
-          Cost
+        currentThresholdPieces[k] = `<cost-threshold><cost-text>${translate(
+          "vocab.cost"
         )}</cost-text><icon class='${customCost} cost-custom'>
           <value>-${currentNumeral}</value></icon></cost-threshold>`;
       } else {
-        currentThresholdPieces[k] = `<cost-threshold><cost-text>${localized(
-          Cost
+        currentThresholdPieces[k] = `<cost-threshold><cost-text>${translate(
+          "vocab.cost"
         )}</cost-text><cost-energy><value>- ${currentNumeral}
         </value></cost-energy></cost-threshold>`;
       }
@@ -7411,76 +5198,17 @@ function writeInnatePowerInfoBlock(
 ) {
   targetTitle = targetTitle.toUpperCase() === "TARGET LAND" ? "land" : "spirit";
 
-  // localize
-  let infoTitles = {
-    en: {
-      speed: "SPEED",
-      range: "RANGE",
-      land: "TARGET LAND",
-      spirit: "TARGET",
-    },
-    fr: {
-      speed: "VITESSE",
-      range: "PORTEE",
-      land: "REGION CIBLE",
-      spirit: "CIBLE",
-    },
-    de: {
-      speed: "WANN",
-      range: "WIE WEIT",
-      land: "WO",
-      spirit: "WEN",
-    },
-    pl: {
-      speed: "SZYBKOŚĆ",
-      range: "ZASIĘG",
-      land: "CEL (KRAINA)",
-      spirit: "CEL",
-    },
-    ar: {
-      speed: "سرعة",
-      range: "مدى",
-      land: "الأرض المستهدفة",
-      spirit: "هدف",
-    },
-    zh: {
-      speed: "速度",
-      range: "距離",
-      land: "目標區域",
-      spirit: "目標精靈",
-    },
-    hu: {
-      speed: "SEBESSÉG",
-      range: "TÁVOLSÁG",
-      land: "CÉLTERÜLET",
-      spirit: "CÉLPONT",
-    },
-    ko: {
-      speed: "속도",
-      range: "사정 거리",
-      land: "대상 지역",
-      spirit: "대상",
-      threshold: "조건 발동",
-    },
-    ja: {
-      speed: "速度",
-      range: "距離",
-      land: "対象の土地",
-      spirit: "対象",
-      threshold: "必要条件",
-    },
-  };
-
   let newPowerHTML = "";
 
   //Innate Power Speed and Range Header
-  newPowerHTML += `<info-container><info-title><info-title-speed>${
-    localized(infoTitles).speed
-  }</info-title-speed><info-title-range>${localized(infoTitles).range}</info-title-range>`;
+  newPowerHTML += `<info-container><info-title><info-title-speed>${translateTerm(
+    "infoTitle",
+    "speed"
+  )}</info-title-speed><info-title-range>${translateTerm("infoTitle", "range")}</info-title-range>`;
 
   //Innate Power Target Header
   newPowerHTML += `<info-title-target id='${innatePowerID}targettitle'>
-    ${localized(infoTitles)[targetTitle]}
+    ${translateTerm("infoTitle", targetTitle)}
     </info-title-target></info-title><innate-info>`;
 
   //Innater Power Speed value
@@ -7570,64 +5298,6 @@ function parseSpecialRules(board) {
 }
 
 function tagSectionHeadings() {
-  let sectionTitles = {
-    //localize
-    en: {
-      growth: "GROWTH",
-      presence: "PRESENCE",
-      innate: "INNATE POWERS",
-      special: "SPECIAL RULES",
-    },
-    fr: {
-      growth: "croissance",
-      presence: "pistes de présence",
-      innate: "pouvoirs innés",
-      special: "règles spéciales",
-    },
-    de: {
-      growth: "WACHSTUM",
-      presence: "PRÄSENZ",
-      innate: "PERMANENTE FÄHIGKEITEN",
-      special: "SPEZIALREGELN",
-    },
-    pl: {
-      growth: "ROZWÓJ",
-      presence: "OBECNOŚĆ",
-      innate: "WRODZONE MOCE",
-      special: "SPECJALNE ZASADY",
-    },
-    ar: {
-      growth: "نمو",
-      presence: "وجود",
-      innate: "القوة الفطري",
-      special: "قواعد خاصة",
-    },
-    zh: {
-      growth: "成長",
-      presence: "靈跡",
-      innate: "天賦法術",
-      special: "特殊規則",
-    },
-    hu: {
-      growth: "NÖVEKEDÉS",
-      presence: "JELENLÉT",
-      innate: "ŐSI ERŐK",
-      special: "KÜLÖNLEGES SZABÁLYOK",
-    },
-    ko: {
-      growth: "성장",
-      presence: "현신",
-      innate: "타고난 능력",
-      special: "특별 규칙",
-    },
-    ja: {
-      growth: "成長",
-      presence: "プレゼンス",
-      innate: "固有パワー",
-      special: "特別ルール",
-    },
-  };
-
   const board = document.querySelectorAll("board")[0];
   let sectionHeadings = board.getElementsByTagName("section-title");
   for (let j = 0; j < sectionHeadings.length; j++) {
@@ -7642,10 +5312,10 @@ function tagSectionHeadings() {
       if (headingName === "growth") {
         sectionHeadings[j].textContent = sectionHeadings[j].textContent.replace(
           "Growth",
-          localized(sectionTitles)[headingName]
+          translateTerm("sectionTitle", headingName)
         );
       } else {
-        sectionHeadings[j].textContent = localized(sectionTitles)[headingName];
+        sectionHeadings[j].textContent = translateTerm("sectionTitle", headingName);
       }
     }
   }

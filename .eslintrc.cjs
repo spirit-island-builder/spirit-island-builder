@@ -5,7 +5,7 @@ module.exports = {
   overrides: [
     { files: ["*.svelte"], processor: "svelte3/svelte3" },
     {
-      files: ["static/template/_global/js/*.js"],
+      files: ["static/template/_global/js/*.js", "static/template/_global/js/i18n/*.js"],
       env: { node: false },
       parserOptions: { sourceType: "script" },
     },
@@ -22,7 +22,7 @@ module.exports = {
   rules: {
     "no-var": "error",
     "eqeqeq": "error",
-    "no-useless-escape": "off"
+    "no-useless-escape": "off",
   },
   reportUnusedDisableDirectives: true,
 };

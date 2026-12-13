@@ -25,12 +25,20 @@ const commonSrc = fs.readFileSync(
   path.join(repoRoot, "static", "template", "_global", "js", "common.js"),
   "utf8"
 );
+// The per-language catalogs, in the order the tabs load them: after common.js
+// (which owns the SIB_I18N registry) and before the renderer.
+const i18nDir = path.join(repoRoot, "static", "template", "_global", "js", "i18n");
+const catalogSrcs = fs
+  .readdirSync(i18nDir)
+  .filter((f) => f.endsWith(".js"))
+  .sort()
+  .map((f) => fs.readFileSync(path.join(i18nDir, f), "utf8"));
 export const boardFrontSrc = fs.readFileSync(
   path.join(repoRoot, "static", "template", "_global", "js", "board_front.js"),
   "utf8"
 );
 
-// Loads common.js + board_front.js as classic scripts into a fresh window whose
+// Loads common.js, the i18n catalogs and board_front.js as classic scripts into a fresh window whose
 // body contains boardHTML. Real <script> elements (not window.eval) because
 // board_front.js is strict-mode: eval would keep its functions scoped to the
 // eval call instead of attaching them to window.
@@ -44,7 +52,7 @@ export function createRenderContext(boardHTML, requiredGlobal, transformBoardFro
     runScripts: "dangerously",
     virtualConsole: new VirtualConsole(),
   });
-  for (const src of [commonSrc, transformBoardFront(boardFrontSrc)]) {
+  for (const src of [commonSrc, ...catalogSrcs, transformBoardFront(boardFrontSrc)]) {
     const script = dom.window.document.createElement("script");
     script.textContent = src;
     dom.window.document.head.appendChild(script);

@@ -1,5 +1,4 @@
 // const { base } = require("$app/paths");
-let lang = "en";
 let localize = {
   en: {
     baseDifficulty: "BASE DIFFICULTY",
@@ -144,7 +143,7 @@ async function startMain() {
 }
 
 function buildAdversary(quickAdversary) {
-  lang = quickAdversary.getAttribute("lang");
+  setLanguageFrom(quickAdversary);
   let adversaryName = quickAdversary.getAttribute("name");
   let flagImage = quickAdversary.getAttribute("flag-image");
   let baseDifficulty = quickAdversary.getAttribute("base-difficulty");
