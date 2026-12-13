@@ -23,7 +23,7 @@ export const corpusSourceDir = path.join(
 
 // Git may check files out with CRLF (core.autocrlf): read everything as LF so
 // markers in the sources and the snapshot comparison do not depend on it.
-function readText(filePath) {
+export function readText(filePath) {
   return fs.readFileSync(filePath, "utf8").split("\r\n").join("\n");
 }
 

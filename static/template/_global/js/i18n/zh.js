@@ -262,6 +262,29 @@ SIB_I18N.zh = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "從未現時日牌堆中獲得法術牌",
+    // adversary panel headings
+    "adversary.baseDifficulty": "基礎難度",
+    "adversary.additionalLossCondition": "額外失敗條件",
+    "adversary.specialRule": "特殊規則",
+    "adversary.none": "無",
+    "adversary.difficulty": "難度",
+    "adversary.fearCards": "恐懼卡",
+    "adversary.cumulative": "累積",
+    "adversary.escalation": "升級",
+    "adversary.level": "等級",
+    "adversary.gameEffects": "遊戲效果",
+
+    // spirit board back headings
+    "lore.setup": "設置",
+    "lore.playstyle": "遊戲風格",
+    "lore.complexity": "複雜度",
+    "lore.summary": "能力總覽",
+    "lore.offense": "攻擊",
+    "lore.control": "控制",
+    "lore.fear": "恐懼",
+    "lore.defense": "防禦",
+    "lore.utility": "輔助",
+    "lore.uses": "使用",
   },
   terms: {
     land: {
@@ -338,6 +361,7 @@ SIB_I18N.zh = {
       range: "距離",
       land: "目標區域",
       spirit: "目標精靈",
+      threshold: "",
     },
     sectionTitle: {
       growth: "成長",

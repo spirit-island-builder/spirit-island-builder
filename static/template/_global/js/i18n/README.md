@@ -1,6 +1,6 @@
 # Translations
 
-Each file in this folder holds the text Spirit Island Builder prints on a board in one language: `en.js` is English,
+Each file in this folder holds the text Spirit Island Builder prints on a spirit board, power card, aspect or adversary in one language: `en.js` is English,
 `de.js` German, `pl.js` Polish, `fr.js` French, `zh.js` Chinese, `hu.js` Hungarian, `ar.js` Arabic, `ko.js` Korean,
 `ja.js` Japanese.
 

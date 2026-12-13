@@ -1,0 +1,646 @@
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [en]
+The Kingdom of England
+BASE DIFFICULTY
+1
+Additional Loss Condition
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+Escalation
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+Level
+(Difficulty)
+Fear Cards
+Game Effects
+(cumulative)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [de]
+The Kingdom of England
+GRUNDSCHWIERIGKEIT
+1
+Zusätzliche Niederlage-Bedingungen
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+Eskalation Stufe II
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+Level
+Furchtkarten
+Effekte
+(kumulativ)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [pl]
+The Kingdom of England
+PODSTAWOWY POZIOM TRUDNOŚCI
+1
+Dodatkowy Warunek Porażki
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+Eskalacja
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+Poziom
+(Poziom Trudności)
+Karty Strachu
+Efekty Gry
+(kumulatywne)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [fr]
+The Kingdom of England
+DIFFICULTÉ DE BASE
+1
+Conditions supplémentaires de défaite
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+Escalade
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+Niveau
+(Difficulté)
+Cartes Peur
+Effets
+(cumulatifs)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [zh]
+The Kingdom of England
+基礎難度
+1
+額外失敗條件
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+升級
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+等級
+(難度)
+恐懼卡
+遊戲效果
+(累積)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [hu]
+The Kingdom of England
+ALAPNEHÉZSÉG
+1
+További Vereségfeltétel
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+Eszkaláció
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+Szint
+(Nehézség)
+Félelem Kártyák
+Játékhatások
+(halmozott)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [ar]
+The Kingdom of England
+الصعوبة الأساسية
+1
+شرط خسارة إضافي
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+تصعيد
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+المستوى
+(الصعوبة)
+بطاقات الخوف
+تأثيرات اللعبة
+(تراكمي)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [ko]
+The Kingdom of England
+기본 난이도
+1
+추가 패배 조건
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+II단계 침략 확대
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+레벨
+(난이도)
+공포 카드 구성
+게임 효과
+(누적)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com
+
+=== MyAdversary/The_Kingdom_of_England_Adversary.html [ja]
+The Kingdom of England
+基本難易度
+1
+追加の敗北条件
+Proud & Mighty Capital:
+If 7 or more
+/
+are ever in a single land, the Invaders win.
+激化
+Building Boom:
+On each board with
+/
+, Build in the land with the most
+/
+.
+レベル
+(難易度)
+恐怖カード
+ゲーム効果
+(累積)
+1
+(
+3
+)
+10 (3/4/3)
+Indentured Servants Earn Land:
+Invader Build Cards affect matching lands without Invaders if they are adjacent to at least 2
+/
+.
+2
+(
+4
+)
+11 (4/4/3)
+Criminals and Malcontents:
+During Setup, on each board add 1
+to land #1 and 1
+to land #2.
+3
+(
+6
+)
+13 (4/5/4)
+High Immigration (I):
+Put the "High Immigration" tile on the Invader board, to the left of "Ravage". The Invaders take this Build action each Invader phase before Ravaging. Cards slide left from Ravage to it, and from it to the discard pile. Remove the tile when a Stage II card slides onto it, putting that card in the discard.
+4
+(
+7
+)
+14 (4/5/5)
+High Immigration (full):
+The extra Build tile remains out the entire game.
+5
+(
+9
+)
+14 (4/5/5)
+Local Autonomy:
+/
+have +1 Health.
+6
+(
+11
+)
+13 (4/5/4)
+Independent Resolve:
+During Setup, add an additional
+to the Fear Pool per player in the game. During any Invader Phase where you resolve no Fear Cards, perform the Build from High Immigration twice.
+(This has no effect if no card is on the extra Build slot.)
+spiritislandbuilder.com

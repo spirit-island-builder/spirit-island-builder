@@ -276,6 +276,29 @@ SIB_I18N.fr = {
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat":
       "Gagnez Carte Pouvoir des Jours Qui Ne Sont Jamais Arrivés",
+    // adversary panel headings
+    "adversary.baseDifficulty": "DIFFICULTÉ DE BASE",
+    "adversary.additionalLossCondition": "Conditions supplémentaires de défaite",
+    "adversary.specialRule": "Règles spéciales",
+    "adversary.none": "Aucune",
+    "adversary.difficulty": "Difficulté",
+    "adversary.fearCards": "Cartes Peur",
+    "adversary.cumulative": "cumulatifs",
+    "adversary.escalation": "Escalade",
+    "adversary.level": "Niveau",
+    "adversary.gameEffects": "Effets",
+
+    // spirit board back headings
+    "lore.setup": "MISE EN PLACE",
+    "lore.playstyle": "STYLE DE JEU",
+    "lore.complexity": "COMPLEXITÉ",
+    "lore.summary": "RÉSUMÉ DES FORCES",
+    "lore.offense": "ATTAQUE",
+    "lore.control": "CONTRÔLE",
+    "lore.fear": "PEUR",
+    "lore.defense": "DÉFENSE",
+    "lore.utility": "SOUTIEN",
+    "lore.uses": "UTILISE",
   },
   terms: {
     land: {
@@ -352,6 +375,7 @@ SIB_I18N.fr = {
       range: "PORTEE",
       land: "REGION CIBLE",
       spirit: "CIBLE",
+      threshold: "SI VOUS AVEZ",
     },
     sectionTitle: {
       growth: "croissance",

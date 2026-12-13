@@ -271,6 +271,29 @@ SIB_I18N.pl = {
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat":
       "Pozyskaj Kartę Mocy z Dni, Które Nigdy Nie Nadeszły",
+    // adversary panel headings
+    "adversary.baseDifficulty": "PODSTAWOWY POZIOM TRUDNOŚCI",
+    "adversary.additionalLossCondition": "Dodatkowy Warunek Porażki",
+    "adversary.specialRule": "Specjalna Zasada",
+    "adversary.none": "Brak",
+    "adversary.difficulty": "Poziom Trudności",
+    "adversary.fearCards": "Karty Strachu",
+    "adversary.cumulative": "kumulatywne",
+    "adversary.escalation": "Eskalacja",
+    "adversary.level": "Poziom",
+    "adversary.gameEffects": "Efekty Gry",
+
+    // spirit board back headings
+    "lore.setup": "PRZYGOTOWANIE GRY",
+    "lore.playstyle": "STYL GRY",
+    "lore.complexity": "ZŁOŻONOŚĆ",
+    "lore.summary": "PODSUMOWANIE MOCY",
+    "lore.offense": "ATAK",
+    "lore.control": "KONTROLA",
+    "lore.fear": "STRACH",
+    "lore.defense": "OBRONA",
+    "lore.utility": "WSZECHSTRONNOŚĆ",
+    "lore.uses": "UŻYWA",
   },
   terms: {
     land: {
@@ -347,6 +370,7 @@ SIB_I18N.pl = {
       range: "ZASIĘG",
       land: "CEL (KRAINA)",
       spirit: "CEL",
+      threshold: "JEŚLI MASZ",
     },
     sectionTitle: {
       growth: "ROZWÓJ",

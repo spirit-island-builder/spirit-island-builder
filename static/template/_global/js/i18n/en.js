@@ -270,6 +270,29 @@ SIB_I18N.en = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Gain Power Card from Days That Never Were",
+    // adversary panel headings
+    "adversary.baseDifficulty": "BASE DIFFICULTY",
+    "adversary.additionalLossCondition": "Additional Loss Condition",
+    "adversary.specialRule": "Special Rule",
+    "adversary.none": "None",
+    "adversary.difficulty": "Difficulty",
+    "adversary.fearCards": "Fear Cards",
+    "adversary.cumulative": "cumulative",
+    "adversary.escalation": "Escalation",
+    "adversary.level": "Level",
+    "adversary.gameEffects": "Game Effects",
+
+    // spirit board back headings
+    "lore.setup": "SETUP",
+    "lore.playstyle": "PLAY STYLE",
+    "lore.complexity": "COMPLEXITY",
+    "lore.summary": "Summary of Powers",
+    "lore.offense": "OFFENSE",
+    "lore.control": "CONTROL",
+    "lore.fear": "FEAR",
+    "lore.defense": "DEFENSE",
+    "lore.utility": "UTILITY",
+    "lore.uses": "USES",
   },
   terms: {
     land: {
@@ -347,6 +370,7 @@ SIB_I18N.en = {
       range: "RANGE",
       land: "TARGET LAND",
       spirit: "TARGET",
+      threshold: "IF YOU HAVE",
     },
     sectionTitle: {
       growth: "GROWTH",

@@ -1,115 +1,3 @@
-// const { base } = require("$app/paths");
-let localize = {
-  en: {
-    baseDifficulty: "BASE DIFFICULTY",
-    additionalLossCondition: "Additional Loss Condition",
-    specialRule: "Special Rule",
-    none: "None",
-    difficulty: "Difficulty",
-    fearCards: "Fear Cards",
-    cumulative: "cumulative",
-    escalation: "Escalation",
-    level: "Level",
-    gameEffects: "Game Effects",
-  },
-  fr: {
-    baseDifficulty: "DIFFICULTÉ DE BASE",
-    additionalLossCondition: "Conditions supplémentaires de défaite",
-    specialRule: "Règles spéciales",
-    none: "Aucune",
-    difficulty: "Difficulté",
-    fearCards: "Cartes Peur",
-    cumulative: "cumulatifs",
-    escalation: "Escalade",
-    level: "Niveau",
-    gameEffects: "Effets",
-  },
-  ja: {
-    baseDifficulty: "基本難易度",
-    additionalLossCondition: "追加の敗北条件",
-    specialRule: "特別ルール",
-    none: "なし",
-    difficulty: "難易度",
-    fearCards: "恐怖カード",
-    cumulative: "累積",
-    escalation: "激化",
-    level: "レベル",
-    gameEffects: "ゲーム効果",
-  },
-  ko: {
-    baseDifficulty: "기본 난이도",
-    additionalLossCondition: "추가 패배 조건",
-    specialRule: "특수 규칙",
-    none: "없음",
-    difficulty: "난이도",
-    fearCards: "공포 카드 구성",
-    cumulative: "누적",
-    escalation: "II단계 침략 확대",
-    level: "레벨",
-    gameEffects: "게임 효과",
-  },
-  de: {
-    baseDifficulty: "GRUNDSCHWIERIGKEIT",
-    additionalLossCondition: "Zusätzliche Niederlage-Bedingungen",
-    specialRule: "Sonderregel",
-    none: "Keine",
-    difficulty: "",
-    fearCards: "Furchtkarten",
-    cumulative: "kumulativ",
-    escalation: "Eskalation Stufe II",
-    level: "Level",
-    gameEffects: "Effekte",
-  },
-  pl: {
-    baseDifficulty: "PODSTAWOWY POZIOM TRUDNOŚCI",
-    additionalLossCondition: "Dodatkowy Warunek Porażki",
-    specialRule: "Specjalna Zasada",
-    none: "Brak",
-    difficulty: "Poziom Trudności",
-    fearCards: "Karty Strachu",
-    cumulative: "kumulatywne",
-    escalation: "Eskalacja",
-    level: "Poziom",
-    gameEffects: "Efekty Gry",
-  },
-  ar: {
-    baseDifficulty: "الصعوبة الأساسية",
-    additionalLossCondition: "شرط خسارة إضافي",
-    specialRule: "قاعدة خاصة",
-    none: "لا شيء",
-    difficulty: "الصعوبة",
-    fearCards: "بطاقات الخوف",
-    cumulative: "تراكمي",
-    escalation: "تصعيد",
-    level: "المستوى",
-    gameEffects: "تأثيرات اللعبة",
-  },
-  zh: {
-    baseDifficulty: "基礎難度",
-    additionalLossCondition: "額外失敗條件",
-    specialRule: "特殊規則",
-    none: "無",
-    difficulty: "難度",
-    fearCards: "恐懼卡",
-    cumulative: "累積",
-    escalation: "升級",
-    level: "等級",
-    gameEffects: "遊戲效果",
-  },
-  hu: {
-    baseDifficulty: "ALAPNEHÉZSÉG",
-    additionalLossCondition: "További Vereségfeltétel",
-    specialRule: "Különleges Szabály",
-    none: "Nincs",
-    difficulty: "Nehézség",
-    fearCards: "Félelem Kártyák",
-    cumulative: "halmozott",
-    escalation: "Eszkaláció",
-    level: "Szint",
-    gameEffects: "Játékhatások",
-  },
-};
-
 async function startMain() {
   let quickAdversary = document.querySelectorAll("quick-adversary")[0];
 
@@ -149,16 +37,18 @@ function buildAdversary(quickAdversary) {
   let baseDifficulty = quickAdversary.getAttribute("base-difficulty");
   let baseDifficultyText = "";
   if (baseDifficulty) {
-    baseDifficultyText = `<adversary-base-dif>${localize[lang]["baseDifficulty"]}  <num>${baseDifficulty}</num></adversary-base-dif>`;
+    baseDifficultyText = `<adversary-base-dif>${translate(
+      "adversary.baseDifficulty"
+    )}  <num>${baseDifficulty}</num></adversary-base-dif>`;
   }
 
   let lossCondition = quickAdversary.querySelectorAll("loss-condition")[0];
   let lossConditionTitle = lossCondition.getAttribute("name");
   let lossConditionAlt = lossCondition.getAttribute("alternate") ? true : false;
-  let lossConditionHeading = localize[lang]["additionalLossCondition"];
+  let lossConditionHeading = translate("adversary.additionalLossCondition");
   if (lossConditionAlt) {
     console.log(lossConditionAlt);
-    lossConditionHeading = localize[lang]["specialRule"];
+    lossConditionHeading = translate("adversary.specialRule");
   }
   if (lossConditionTitle) {
     lossConditionTitle = lossConditionTitle + ": ";
@@ -168,7 +58,7 @@ function buildAdversary(quickAdversary) {
   if (!lossConditionRules || lossConditionRules === "None") {
     // If none, create more space for escalation
     topInfoClass = "class='no-loss-condition'";
-    lossConditionRules = localize[lang]["none"];
+    lossConditionRules = translate("adversary.none");
   }
   let escalation = quickAdversary.querySelectorAll("escalation-effect")[0];
   let escalationTitle = escalation.getAttribute("name");
@@ -178,7 +68,7 @@ function buildAdversary(quickAdversary) {
   }
   if (!escalationEffect || escalationEffect === "None") {
     // If none, create more space for escalation
-    escalationEffect = localize[lang]["none"];
+    escalationEffect = translate("adversary.none");
     topInfoClass = "class='no-escalation'";
   }
   let levels = quickAdversary.querySelectorAll("level");
@@ -195,9 +85,9 @@ function buildAdversary(quickAdversary) {
         </div>
       </loss-condition>
       <escalation>
-        <section-title>${
-          localize[lang]["escalation"]
-        } <icon class="escalation"></icon></section-title>
+        <section-title>${translate(
+          "adversary.escalation"
+        )} <icon class="escalation"></icon></section-title>
         <div>
           <strong>${escalationTitle}</strong>${escalationEffect}
         </div>
@@ -205,13 +95,13 @@ function buildAdversary(quickAdversary) {
     </top-info>
     <adversary-levels>
       <header>
-        <header-level>${localize[lang]["level"]}<br>${
-    localize[lang]["difficulty"] ? `(${localize[lang]["difficulty"]})` : ""
+        <header-level>${translate("adversary.level")}<br>${
+    translate("adversary.difficulty") ? `(${translate("adversary.difficulty")})` : ""
   }</header-level>
-        <div>${localize[lang]["fearCards"]}</div>
-        <div>${localize[lang]["gameEffects"]} <span class="cumulative">(${
-    localize[lang]["cumulative"]
-  })</span></div>
+        <div>${translate("adversary.fearCards")}</div>
+        <div>${translate("adversary.gameEffects")} <span class="cumulative">(${translate(
+    "adversary.cumulative"
+  )})</span></div>
       </header>`;
 
   html += buildLevel(quickAdversary.querySelectorAll("level-1")[0]);

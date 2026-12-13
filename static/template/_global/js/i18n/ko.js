@@ -266,6 +266,29 @@ SIB_I18N.ko = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "'존재하지 않았던 나날들'에서 능력 카드 획득",
+    // adversary panel headings
+    "adversary.baseDifficulty": "기본 난이도",
+    "adversary.additionalLossCondition": "추가 패배 조건",
+    "adversary.specialRule": "특수 규칙",
+    "adversary.none": "없음",
+    "adversary.difficulty": "난이도",
+    "adversary.fearCards": "공포 카드 구성",
+    "adversary.cumulative": "누적",
+    "adversary.escalation": "II단계 침략 확대",
+    "adversary.level": "레벨",
+    "adversary.gameEffects": "게임 효과",
+
+    // spirit board back headings
+    "lore.setup": "준비",
+    "lore.playstyle": "플레이 스타일",
+    "lore.complexity": "복잡도",
+    "lore.summary": "파워 요약",
+    "lore.offense": "공격",
+    "lore.control": "통제",
+    "lore.fear": "공포",
+    "lore.defense": "방어",
+    "lore.utility": "지원",
+    "lore.uses": "사용",
   },
   terms: {
     land: {

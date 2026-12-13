@@ -270,6 +270,29 @@ SIB_I18N.ja = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "決して訪れなかった日々からパワーカードを獲得",
+    // adversary panel headings
+    "adversary.baseDifficulty": "基本難易度",
+    "adversary.additionalLossCondition": "追加の敗北条件",
+    "adversary.specialRule": "特別ルール",
+    "adversary.none": "なし",
+    "adversary.difficulty": "難易度",
+    "adversary.fearCards": "恐怖カード",
+    "adversary.cumulative": "累積",
+    "adversary.escalation": "激化",
+    "adversary.level": "レベル",
+    "adversary.gameEffects": "ゲーム効果",
+
+    // spirit board back headings
+    "lore.setup": "セットアップ",
+    "lore.playstyle": "プレイスタイル",
+    "lore.complexity": "複雑さ",
+    "lore.summary": "パワーの概要",
+    "lore.offense": "攻撃",
+    "lore.control": "コントロール",
+    "lore.fear": "恐怖",
+    "lore.defense": "防御",
+    "lore.utility": "支援",
+    "lore.uses": "使用",
   },
   terms: {
     land: {

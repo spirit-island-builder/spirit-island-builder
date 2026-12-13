@@ -1,0 +1,719 @@
+=== MyAspect/Lair_Aspect.html [en]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [de]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [pl]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [fr]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [zh]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [hu]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [ar]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [ko]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Lair_Aspect.html [ja]
+Lair
+Setup:
+Put your Incarna (
+) in an Inland land on your starting board. Remove 3
+.
+Replaces Innate Power:
+FORSAKE... and
+Special Rule:
+ENTHRALL...
+A Single Alluring Lair
+Invaders/
+/
+/
+(of any Spirit) at
+can't move.
+(You can reposition
+with your second Growth option instead of adding
+.)
+6
+and 3
+at
+don't participate in Ravage.
+(They don't deal Damage or take Damage.)
+Society Dissolves at the Beckoning Heart
+SPEED
+RANGE
+TARGET LAND
+1
+For every 3
+/
+, Downgrade a different
+/
+.
+3
+1
+Gather 1
+/
+and 1
+.
+4
+1
+Once for every 6
+/
+present (at
+): Gather 1 Invader within
+one land towards
+.
+ASPECT
+Lure
+
+=== MyAspect/Mentor_Aspect.html [en]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [de]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [pl]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [fr]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [zh]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [hu]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [ar]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [ko]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages
+
+=== MyAspect/Mentor_Aspect.html [ja]
+Mentor
+Replaces Special Rule:
+LONG AGES OF KNOWLEDGE...
+Replaces Innate Power:
+OBSERVE THE EVER-CHANGING WORLD
+PAST TEACHINGS SPRING FORTH UNBIDDEN
+When you gain Power Cards, draw 2 fewer cards (min. 2) and gain 1 more of them
+(normally draw 2 cards and gain both)
+. (Forget only one Power Card when gaining Major Powers.)
+SHARE MENTORSHIP AND EXPERTISE
+SPEED
+RANGE
+TARGET
+ANOTHER
+1
+Put a Power Card from your hand or discard into target Spirit's hand.
+3
+2
+Target Spirit may play that Power Card now by paying its cost.
+1
+4
+3
+Target Spirit may Repeat that Power Card once this turn by paying its cost.
+1
+Prepare 1 Element Market matching an Element on that Power Card. Prepare 1 Element Marker of your choice.
+ASPECT
+Shifting Memory of Ages

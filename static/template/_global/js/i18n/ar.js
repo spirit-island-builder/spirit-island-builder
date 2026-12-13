@@ -263,6 +263,29 @@ SIB_I18N.ar = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "احصل على بطاقة قوة من الأيام التي لم تكن أبداً",
+    // adversary panel headings
+    "adversary.baseDifficulty": "الصعوبة الأساسية",
+    "adversary.additionalLossCondition": "شرط خسارة إضافي",
+    "adversary.specialRule": "قاعدة خاصة",
+    "adversary.none": "لا شيء",
+    "adversary.difficulty": "الصعوبة",
+    "adversary.fearCards": "بطاقات الخوف",
+    "adversary.cumulative": "تراكمي",
+    "adversary.escalation": "تصعيد",
+    "adversary.level": "المستوى",
+    "adversary.gameEffects": "تأثيرات اللعبة",
+
+    // spirit board back headings
+    "lore.setup": "الإعداد",
+    "lore.playstyle": "أسلوب اللعب",
+    "lore.complexity": "التعقيد",
+    "lore.summary": "ملخص القوى",
+    "lore.offense": "الهجوم",
+    "lore.control": "السيطرة",
+    "lore.fear": "الخوف",
+    "lore.defense": "الدفاع",
+    "lore.utility": "المنفعة",
+    "lore.uses": "يستخدم",
   },
   terms: {
     land: {
@@ -339,6 +362,7 @@ SIB_I18N.ar = {
       range: "مدى",
       land: "الأرض المستهدفة",
       spirit: "هدف",
+      threshold: "",
     },
     sectionTitle: {
       growth: "نمو",

@@ -34,9 +34,22 @@ const i18nDir = path.join(jsDir, "i18n");
 const quiet = process.argv.includes("--quiet");
 
 // Renderer scripts whose text comes from the catalogs.
-const rendererFiles = ["common.js", "board_front.js"];
+const rendererFiles = [
+  "common.js",
+  "board_front.js",
+  "adversary.js",
+  "board_lore.js",
+  "card.js",
+  "aspect.js",
+];
 // Tabs whose preview loads the catalogs.
-const tabsLoadingCatalogs = ["spirit-board", "aspect", "power-cards"];
+const tabsLoadingCatalogs = [
+  "spirit-board",
+  "spirit-board-back",
+  "aspect",
+  "power-cards",
+  "adversary",
+];
 
 const errors = [];
 const slotPattern = /\{([A-Za-z_]\w*)\}/g;

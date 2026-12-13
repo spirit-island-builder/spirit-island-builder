@@ -277,6 +277,29 @@ SIB_I18N.de = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Fähigkeiten-karte von Tage die nie waren erlangen",
+    // adversary panel headings
+    "adversary.baseDifficulty": "GRUNDSCHWIERIGKEIT",
+    "adversary.additionalLossCondition": "Zusätzliche Niederlage-Bedingungen",
+    "adversary.specialRule": "Sonderregel",
+    "adversary.none": "Keine",
+    "adversary.difficulty": "",
+    "adversary.fearCards": "Furchtkarten",
+    "adversary.cumulative": "kumulativ",
+    "adversary.escalation": "Eskalation Stufe II",
+    "adversary.level": "Level",
+    "adversary.gameEffects": "Effekte",
+
+    // spirit board back headings
+    "lore.setup": "SPIELVORBEREITUNG",
+    "lore.playstyle": "SPIELSTIL",
+    "lore.complexity": "KOMPLEXITÄT",
+    "lore.summary": "ZUSAMMEN-FASSUNG FÄHIGKEITEN",
+    "lore.offense": "ANGRIFF",
+    "lore.control": "BEWEGUNG",
+    "lore.fear": "FURCHT",
+    "lore.defense": "VERTEIDIGUNG",
+    "lore.utility": "SONSTIGES",
+    "lore.uses": "BENUTZT",
   },
   terms: {
     land: {
@@ -353,6 +376,7 @@ SIB_I18N.de = {
       range: "WIE WEIT",
       land: "WO",
       spirit: "WEN",
+      threshold: "HAST DU ...",
     },
     sectionTitle: {
       growth: "WACHSTUM",

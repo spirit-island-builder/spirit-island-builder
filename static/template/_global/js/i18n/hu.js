@@ -281,6 +281,29 @@ SIB_I18N.hu = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Erőkártya szerzése a Sosem Volt Napok pakliból",
+    // adversary panel headings
+    "adversary.baseDifficulty": "ALAPNEHÉZSÉG",
+    "adversary.additionalLossCondition": "További Vereségfeltétel",
+    "adversary.specialRule": "Különleges Szabály",
+    "adversary.none": "Nincs",
+    "adversary.difficulty": "Nehézség",
+    "adversary.fearCards": "Félelem Kártyák",
+    "adversary.cumulative": "halmozott",
+    "adversary.escalation": "Eszkaláció",
+    "adversary.level": "Szint",
+    "adversary.gameEffects": "Játékhatások",
+
+    // spirit board back headings
+    "lore.setup": "ELŐKÉSZÜLETEK",
+    "lore.playstyle": "JÁTÉKSTÍLUS",
+    "lore.complexity": "ÖSSZETETTSÉG",
+    "lore.summary": "ERŐINEK ÖSSZEGZÉSE",
+    "lore.offense": "TÁMADÁS",
+    "lore.control": "IRÁNYÍTÁS",
+    "lore.fear": "FÉLELEM",
+    "lore.defense": "VÉDELEM",
+    "lore.utility": "EGYÉB",
+    "lore.uses": "HASZNÁL",
   },
   terms: {
     land: {
@@ -357,6 +380,7 @@ SIB_I18N.hu = {
       range: "TÁVOLSÁG",
       land: "CÉLTERÜLET",
       spirit: "CÉLPONT",
+      threshold: "Ha kijátszottál",
     },
     sectionTitle: {
       growth: "NÖVEKEDÉS",
