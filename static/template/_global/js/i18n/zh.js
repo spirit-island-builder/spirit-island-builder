@@ -262,9 +262,6 @@ SIB_I18N.zh = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "從未現時日牌堆中獲得法術牌",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "強化化身",
   },
   terms: {
     land: {

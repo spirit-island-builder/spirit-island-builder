@@ -281,9 +281,6 @@ SIB_I18N.hu = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Erőkártya szerzése a Sosem Volt Napok pakliból",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "Megtestesülés Megerősítése",
   },
   terms: {
     land: {

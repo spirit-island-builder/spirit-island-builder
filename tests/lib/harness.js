@@ -21,10 +21,13 @@ export const corpusSourceDir = path.join(
   "MySpirit"
 );
 
-const commonSrc = fs.readFileSync(
-  path.join(repoRoot, "static", "template", "_global", "js", "common.js"),
-  "utf8"
-);
+// Git may check files out with CRLF (core.autocrlf): read everything as LF so
+// markers in the sources and the snapshot comparison do not depend on it.
+function readText(filePath) {
+  return fs.readFileSync(filePath, "utf8").split("\r\n").join("\n");
+}
+
+const commonSrc = readText(path.join(repoRoot, "static", "template", "_global", "js", "common.js"));
 // The per-language catalogs, in the order the tabs load them: after common.js
 // (which owns the SIB_I18N registry) and before the renderer.
 const i18nDir = path.join(repoRoot, "static", "template", "_global", "js", "i18n");
@@ -32,10 +35,9 @@ const catalogSrcs = fs
   .readdirSync(i18nDir)
   .filter((f) => f.endsWith(".js"))
   .sort()
-  .map((f) => fs.readFileSync(path.join(i18nDir, f), "utf8"));
-export const boardFrontSrc = fs.readFileSync(
-  path.join(repoRoot, "static", "template", "_global", "js", "board_front.js"),
-  "utf8"
+  .map((f) => readText(path.join(i18nDir, f)));
+export const boardFrontSrc = readText(
+  path.join(repoRoot, "static", "template", "_global", "js", "board_front.js")
 );
 
 // Loads common.js, the i18n catalogs and board_front.js as classic scripts into a fresh window whose
@@ -119,7 +121,7 @@ export function makeCompareOrUpdate(update, updateCommand) {
       failures.push(`${name}: no baseline snapshot — run \`npm run ${updateCommand}\``);
       return;
     }
-    const expected = fs.readFileSync(snapshotPath, "utf8");
+    const expected = readText(snapshotPath);
     if (expected !== produced) {
       const diff = firstDifference(expected, produced);
       failures.push(

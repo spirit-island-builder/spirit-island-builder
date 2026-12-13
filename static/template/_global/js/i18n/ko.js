@@ -266,9 +266,6 @@ SIB_I18N.ko = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "'존재하지 않았던 나날들'에서 능력 카드 획득",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "화신의 권능 활성화",
   },
   terms: {
     land: {

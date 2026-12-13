@@ -277,9 +277,6 @@ SIB_I18N.de = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Fähigkeiten-karte von Tage die nie waren erlangen",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "Incarna verstärken",
   },
   terms: {
     land: {

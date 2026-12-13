@@ -519,6 +519,10 @@ function writeGrowthAction(growthAction, setIndex = 0, groupIndex = 0, actionInd
   let growthIcons = "";
   let growthText = "";
 
+  // The word between the choices, in the board's language ("or" / "then").
+  const orWord = translateTerm("conjunction", orText);
+  const orSpace = (_listStyles[lang] || {}).space ?? " ";
+
   // Get the Text and Icons for the Growth Action
   let actionIconsAndText = getGrowthActionTextAndIcons(growthAction, growthActionID);
   growthIcons = actionIconsAndText[0];
@@ -526,8 +530,8 @@ function writeGrowthAction(growthAction, setIndex = 0, groupIndex = 0, actionInd
   for (let a = 1; a < numActions; a++) {
     // For an 'or' growth, loop through the additional actions
     actionIconsAndText = getGrowthActionTextAndIcons(orGrowthActions[a], `${growthActionID}-${a}`);
-    growthText += ` ${orText} ${actionIconsAndText[1]}`;
-    growthIcons += `${orText}${actionIconsAndText[0]}`;
+    growthText += orSpace + orWord + orSpace + actionIconsAndText[1];
+    growthIcons += orWord + actionIconsAndText[0];
   }
 
   //Handle Ors
@@ -610,27 +614,26 @@ function getGrowthActionTextAndIcons(growthAction, nodeID = "s0g0a0") {
 
   //Find if a growth effect is repeated (Fractured Days)
   let repeatOpen = "";
-  let repeatText = "";
+  let repeatMessage = "";
+  let repeatSlots = {};
   if (modifiers.split("^")[1]) {
     const repeat = modifiers.split("^")[1];
     if (!isNaN(repeat)) {
       // Normal repeat
       repeatOpen = `<badge class="repeat"><value>${repeat}</value></badge>`;
-      repeatText = `x${repeat}: `;
+      repeatMessage = "growth.repeat";
+      repeatSlots = { repeat };
     } else if (repeat.startsWith("cost(")) {
       // Energy Cost (syntax ^cost(-2) )
       const matches = _innerParenRegex.exec(repeat);
       if (matches) {
         let energy_cost = matches[1];
         repeatOpen = `<badge class="repeat cost"><value>-${energy_cost}</value></badge>`;
-        repeatText = `You may pay ${energy_cost} Energy to `;
-      } else {
-        repeatText = "";
+        repeatMessage = "growth.payEnergyToRepeat";
+        repeatSlots = { cost: energy_cost };
       }
-    } else {
-      // Reject other options
-      repeatText = "";
     }
+    // Anything else after ^ is ignored.
   }
 
   const growthActionBody =
@@ -673,9 +676,9 @@ function getGrowthActionTextAndIcons(growthAction, nodeID = "s0g0a0") {
   // Handle Repeats — the badge rides inside the cell-icons root, absolutely
   // positioned, so it adds no width (see the repeat contract in
   // renderer-css-improvement-plan.md).
-  if (repeatText) {
+  if (repeatMessage) {
     growthIcons = growthIcons.replace(">", ">" + repeatOpen);
-    growthText = repeatText + growthText;
+    growthText = translate(repeatMessage, { ...repeatSlots, action: growthText });
   }
 
   if (overrideText) {
@@ -2821,7 +2824,7 @@ function IconName(str, iconNum = 1) {
   let subText;
 
   // handle icon name pre-fixes
-  if (str.includes("incarna")) {
+  if (str.includes("incarna") && str !== "empower-incarna") {
     str = str.replace("incarna", "");
     if (str.length === 0) {
       // if it was an incarna growth, we have to rebuild incarna.
@@ -3745,7 +3748,7 @@ function IconName(str, iconNum = 1) {
       subText = `${Capitalise(translateTerm("land", str))}`;
       break;
     case "empower-incarna":
-      localText = translate("empowerIncarna.empowerIncarna");
+      localText = translate("incarna.empowerIncarna");
       subText = localText;
       break;
     // Elements

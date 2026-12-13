@@ -270,9 +270,6 @@ SIB_I18N.ja = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "決して訪れなかった日々からパワーカードを獲得",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "インカルナ強化",
   },
   terms: {
     land: {

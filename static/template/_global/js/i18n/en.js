@@ -7,6 +7,9 @@
 
 SIB_I18N.en = {
   messages: {
+    // growth action modifiers: {action} is the text of the action being repeated
+    "growth.repeat": "x{repeat}: {action}",
+    "growth.payEnergyToRepeat": "You may pay {cost} Energy to {action}",
     // vocabulary
     "vocab.energy": "Energy",
     "vocab.turn": "Turn",
@@ -267,9 +270,6 @@ SIB_I18N.en = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "Gain Power Card from Days That Never Were",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "Empower Incarna",
   },
   terms: {
     land: {
@@ -340,6 +340,7 @@ SIB_I18N.en = {
       or: "or",
       at: "at",
       from: "from",
+      then: "then",
     },
     infoTitle: {
       speed: "SPEED",

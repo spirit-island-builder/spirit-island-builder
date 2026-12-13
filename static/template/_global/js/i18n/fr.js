@@ -276,9 +276,6 @@ SIB_I18N.fr = {
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat":
       "Gagnez Carte Pouvoir des Jours Qui Ne Sont Jamais Arrivés",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "Renforcer Incarna",
   },
   terms: {
     land: {

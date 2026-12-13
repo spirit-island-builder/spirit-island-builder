@@ -263,9 +263,6 @@ SIB_I18N.ar = {
 
     // days-never-were
     "daysNeverWere.gainPowerCardFromDaysThat": "احصل على بطاقة قوة من الأيام التي لم تكن أبداً",
-
-    // empower-incarna
-    "empowerIncarna.empowerIncarna": "تمكين التجسد",
   },
   terms: {
     land: {

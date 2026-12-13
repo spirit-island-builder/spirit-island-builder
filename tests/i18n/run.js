@@ -81,7 +81,13 @@ function renderLanguage(win, language) {
   for (const fixture of growthFixtures) {
     const actions = (fixture.attrs.values || "").split(semicolonOutsideParens);
     for (const action of actions) {
-      const text = attempt(() => win.getGrowthActionTextAndIcons(action)[1]);
+      // or(...) / then(...) are joined one level up, in writeGrowthAction: take
+      // the whole cell, so the joining word shows in the icon band and the text.
+      const text = attempt(() =>
+        /^\s*(or|then)\(/.test(action)
+          ? textOf(win, win.writeGrowthAction(action))
+          : win.getGrowthActionTextAndIcons(action)[1]
+      );
       lines.push(`${fixture.name} | ${action} => ${text}`);
     }
   }
