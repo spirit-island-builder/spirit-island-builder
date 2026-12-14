@@ -1,7 +1,13 @@
 <script>
   export let spiritBoard;
   import * as Lib from "../lib";
-  import { insertedNode, removedNode } from "./track-banner-links";
+  import {
+    insertedNode,
+    removedNode,
+    removedAdditionalTrack,
+    removedAdditionalTrackNoEdge,
+    additionalTrack as additionalTrackName,
+  } from "./track-banner-links";
 
   // Banner links name nodes by position, so they follow every add and remove.
   function renameBannerLinks(change, track, number) {
@@ -52,10 +58,13 @@
   function insertAdditionalTrackNode(t, index) {
     let focusId = "additional" + t + "node" + (index + 1) + "builder";
     let additionalTrack = spiritBoard.presenceTrack.additionalTracks[t];
-    additionalTrack.additionalNodes.splice(index + 1, 0, {
+    // an empty track's first node goes in at the start, whatever index says
+    const position = Math.min(index + 1, additionalTrack.additionalNodes.length);
+    additionalTrack.additionalNodes.splice(position, 0, {
       id: additionalTrack.additionalNodes.length,
       effect: "",
     });
+    renameBannerLinks(insertedNode, additionalTrackName(t + 1), position + 1);
     //Set the focus to the new Node if it is visible.
     if (spiritBoard.presenceTrack.isVisible) {
       setTimeout(() => {
@@ -105,6 +114,7 @@
 
   function removeAdditionalTrackNode(t, index) {
     spiritBoard.presenceTrack.additionalTracks[t].additionalNodes.splice(index, 1);
+    renameBannerLinks(removedNode, additionalTrackName(t + 1), index + 1);
     spiritBoard.presenceTrack.additionalTracks[t].additionalNodes.forEach((node, i) => {
       node.id = i;
     });
@@ -114,6 +124,14 @@
 
   function removeAdditionalTrack(trackIndex) {
     spiritBoard.presenceTrack.additionalTracks.splice(trackIndex, 1);
+    const links = spiritBoard.presenceTrack.bannerLinks;
+    if (links?.length) {
+      spiritBoard.presenceTrack.bannerLinks = removedAdditionalTrack(links, trackIndex + 1);
+    }
+    spiritBoard.presenceTrack.bannerNoEdge = removedAdditionalTrackNoEdge(
+      spiritBoard.presenceTrack.bannerNoEdge,
+      trackIndex + 1
+    );
     spiritBoard.presenceTrack.additionalTracks.forEach((additionalTrack, i) => {
       additionalTrack.id = i;
     });

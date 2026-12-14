@@ -39,8 +39,8 @@ export function trackBannerModeOf(spiritBoard) {
 /**
  * What the saved file should say about track banners, for the mode in use:
  * `combined`, `energy` and `plays` are {path, scale} (path "" for none), and
- * `links` is the list for banner-links, and `curved` whether they are drawn as
- * one smooth curve.
+ * `links` is the list for banner-links, `curved` whether they are drawn as
+ * one smooth curve, and `noEdge` the list for banner-no-edge.
  */
 export function trackBannersToSave(spiritBoard) {
   const art = spiritBoard.nameAndArt;
@@ -57,6 +57,7 @@ export function trackBannersToSave(spiritBoard) {
       plays: none,
       links: [],
       curved: false,
+      noEdge: [],
     };
   }
   if (mode === "perTrack") {
@@ -66,6 +67,7 @@ export function trackBannersToSave(spiritBoard) {
       plays: { path: art.playsBannerPath, scale: art.playsBannerScale },
       links: [],
       curved: false,
+      noEdge: [],
     };
   }
   const shared = { path: art.bannerPath, scale: art.unifiedBannerScale };
@@ -76,5 +78,6 @@ export function trackBannersToSave(spiritBoard) {
     plays: shared,
     links,
     curved: links.length > 0 && Boolean(spiritBoard.presenceTrack.bannerCurved),
+    noEdge: links.length ? spiritBoard.presenceTrack.bannerNoEdge || [] : [],
   };
 }

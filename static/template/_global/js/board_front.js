@@ -297,13 +297,17 @@ function addGrowthTrackBanners(board) {
 //   <presence-tracks banner-links="e1-e2 e2-e3 e3-p3 ...">
 //
 // Each link joins two presence nodes: e<n> / p<n> is the nth value of the
-// energy / card-play track, counting from 1 and counting middle() values. A
+// energy / card-play track, counting from 1 and counting middle() values, and
+// a<t>.<n> the nth value of the t-th <additional-track>. A
 // track's first node, once linked, also gets a run in from the left edge of
 // the panel, which is where a straight banner starts. With links present the
 // track banner is not stretched over a row: it is painted along the links, on
 // a canvas, once the nodes have been laid out. The image comes from the first
 // banner set of presence-tracks, energy-track and card-play-track, and that
 // element's banner-v-scale sets the band's width.
+//
+// banner-no-edge="p1 a1.1" names the first nodes that do not get that run in
+// from the left edge.
 //
 // banner-curved="true" bends the banner through the nodes in one smooth curve
 // instead of running straight from each node to the next.
@@ -325,12 +329,15 @@ const LINKED_BANNER_CURVE_STEP = 8;
 // How far, in board px, a stroke runs past a node that nothing else links to.
 const LINKED_BANNER_DEAD_END = 30;
 
-// What buildPresenceTracks found for this render: {src, scale, links, curved},
-// or null.
+// What buildPresenceTracks found for this render: {src, scale, links, curved,
+// noEdge}, or null.
 let _linkedBanner = null;
 // The last picture drawn. A form edit re-renders the whole board, and most
 // edits leave the nodes, the links and the image where they were.
 const _linkedBannerCache = { key: "", url: "" };
+
+// The names banner-links gives nodes: e3, p1, a2.4.
+const LINKED_BANNER_END = /^(?:[ep]|a[1-9]\d*\.)[1-9]\d*$/;
 
 // "e1-e2 e2-p3" -> [["e1","e2"],["e2","p3"]]. Anything malformed is dropped.
 function parseBannerLinks(text) {
@@ -338,7 +345,7 @@ function parseBannerLinks(text) {
   const links = [];
   (text || "").split(/\s+/).forEach((link) => {
     const ends = link.split("-");
-    if (ends.length !== 2 || !ends.every((end) => /^[ep][1-9]\d*$/.test(end))) {
+    if (ends.length !== 2 || !ends.every((end) => LINKED_BANNER_END.test(end))) {
       return;
     }
     const [a, b] = ends;
@@ -370,6 +377,7 @@ function _linkedBannerSource(presenceTable) {
         scale: template.getAttribute("banner-v-scale") || "",
         links,
         curved: presenceTable.getAttribute("banner-curved") === "true",
+        noEdge: (presenceTable.getAttribute("banner-no-edge") || "").split(/\s+/),
       };
     }
   }
@@ -396,11 +404,14 @@ function getTrackBannerLayout() {
   }
   const origin = presenceTracks.getBoundingClientRect();
   const nodes = {};
-  [
-    ["energy-track", "e"],
-    ["plays-track", "p"],
-  ].forEach(([rowId, prefix]) => {
-    const row = document.getElementById(rowId);
+  const rows = [
+    [document.getElementById("energy-track"), "e"],
+    [document.getElementById("plays-track"), "p"],
+  ];
+  Array.from(presenceTracks.getElementsByClassName("additional-track")).forEach((row, t) => {
+    rows.push([row, `a${t + 1}.`]);
+  });
+  rows.forEach(([row, prefix]) => {
     if (!row) {
       return;
     }
@@ -449,9 +460,9 @@ async function drawLinkedTrackBanner(board) {
   });
   // A straight banner starts flush with the panel's left edge, so a linked one
   // does too: each track's first node is joined to a point level with it and
-  // off the left side.
-  ["e1", "p1"].forEach((first) => {
-    if (pointOf.has(first)) {
+  // off the left side, unless banner-no-edge says not to.
+  Array.from(pointOf.keys()).forEach((first) => {
+    if (/^(?:[ep]|a\d+\.)1$/.test(first) && !_linkedBanner.noEdge.includes(first)) {
       points.push([-LINKED_BANNER_BAND, layout.nodes[first].y]);
       edges.push([points.length - 1, pointOf.get(first)]);
     }
@@ -2423,7 +2434,12 @@ function buildPresenceTracks() {
     // so the straight art the track writers parked on <board> gives way to an
     // empty picture for it to fill.
     Array.from(board.children)
-      .filter((el) => el.matches("track-banner-art.energy-track, track-banner-art.plays-track"))
+      .filter((el) =>
+        el.matches(
+          "track-banner-art.energy-track, track-banner-art.plays-track, " +
+            'track-banner-art[class^="additional-track"]'
+        )
+      )
       .forEach((el) => el.remove());
     const linkedArt = document.createElement("track-banner-art");
     linkedArt.classList.add("linked-track");

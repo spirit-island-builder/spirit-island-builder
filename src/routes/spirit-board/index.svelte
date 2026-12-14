@@ -13,7 +13,7 @@
   import SpecialRules from "./special-rules.svelte";
   import Growth from "./growth.svelte";
   import PresenceTracks from "./presence-tracks.svelte";
-  import { parseBannerLinks, formatBannerLinks } from "./track-banner-links";
+  import { parseBannerLinks, formatBannerLinks, parseBannerNoEdge } from "./track-banner-links";
   import { deriveTrackBannerMode, trackBannersToSave } from "./track-banner-mode";
   import InnatePowers from "./innate-powers.svelte";
   import ArtOverlays from "./art-overlays.svelte";
@@ -272,6 +272,9 @@
     }
     if (trackBanners.curved) {
       presenceTrackContainer.setAttribute("banner-curved", "true");
+    }
+    if (trackBanners.noEdge.length) {
+      presenceTrackContainer.setAttribute("banner-no-edge", trackBanners.noEdge.join(" "));
     }
 
     // Banner attributes are written only when set: setAttribute would turn a
@@ -541,6 +544,9 @@
     );
     spiritBoard.presenceTrack.bannerCurved =
       presenceTracks.getAttribute("banner-curved") === "true";
+    spiritBoard.presenceTrack.bannerNoEdge = parseBannerNoEdge(
+      presenceTracks.getAttribute("banner-no-edge")
+    );
 
     let presenceNote = presenceTracks.getAttribute("note");
     if (presenceNote) {

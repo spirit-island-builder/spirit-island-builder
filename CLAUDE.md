@@ -142,9 +142,11 @@ They're both the examples served to users and the reference for what `generateHT
   template's — but those files are broken if opened standalone in a browser.
 - `<presence-tracks banner-links="e1-e2 e2-e3 e2-p3">` draws the track banner along chosen node-to-node links
   (Finder, Serpent) instead of along each row. `board_front.js` ("Linked track banner") paints it on a canvas after
-  layout; only the links are saved (plus `banner-curved="true"` for a smooth curve through the nodes). Nodes are named by position (`e3` = third energy value), so anything that adds
-  or removes a track node must rename the links: `insertedNode`/`removedNode` in
-  `src/routes/spirit-board/track-banner-links.js`.
+  layout; only the links are saved (plus `banner-curved="true"` for a smooth curve through the nodes, and
+  `banner-no-edge="p1"` for first nodes whose automatic run in from the left edge the user has cut). Nodes are
+  named by position (`e3` = third energy value, `p3` card plays, `a2.3` = third value of the second
+  `<additional-track>`), so anything that adds or removes a track node, or an additional track, must rename the
+  links: `insertedNode`/`removedNode`/`removedAdditionalTrack` in `src/routes/spirit-board/track-banner-links.js`.
 - Track banners have four mutually exclusive modes in the editor (one banner for name and tracks, custom path,
   per-track, combined image). The mode is editor state only: `generateHTML` writes just the active mode's
   attributes and `readHTML` works the mode back out from them (`src/routes/spirit-board/track-banner-mode.js`).

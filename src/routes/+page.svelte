@@ -223,6 +223,7 @@
       customHeading: "",
       bannerLinks: [],
       bannerCurved: false,
+      bannerNoEdge: [],
       energyNodes: [
         {
           id: 0,

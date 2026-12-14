@@ -6,7 +6,12 @@
   // link a line, and nodes are clicked one after another, each joined
   // to the one before. Only the links are saved; the renderer paints the banner.
   import { tick, onDestroy } from "svelte";
-  import { addBannerLink, removeBannerLink, defaultBannerLinks } from "./track-banner-links";
+  import {
+    addBannerLink,
+    removeBannerLink,
+    defaultBannerLinks,
+    isFirstNode,
+  } from "./track-banner-links";
 
   export let spiritBoard;
   /** Dims the page around the preview: PreviewFrame.focusOn. */
@@ -89,9 +94,16 @@
 
   // The renderer runs each track's first node in from the left edge once it is
   // linked. Drawn so the picture matches the banner; it is not a link.
-  $: leadIns = ["e1", "p1"]
-    .filter((first) => lines.some((line) => line.a === first || line.b === first))
-    .map((first) => layout.nodes[first]);
+  // It can be broken, and put back, at the mark where it meets the edge.
+  $: noEdge = spiritBoard.presenceTrack.bannerNoEdge || [];
+  $: leadIns = [...new Set(lines.flatMap((line) => [line.a, line.b]))]
+    .filter(isFirstNode)
+    .map((name) => ({
+      name,
+      at: layout.nodes[name],
+      broken: noEdge.includes(name),
+      mark: { x: REMOVE_RADIUS + 2, y: layout.nodes[name].y },
+    }));
 
   $: banner = spiritBoard.nameAndArt.bannerPath;
 
@@ -121,6 +133,15 @@
     }
   }
 
+  function toggleEdge(name) {
+    selected = null;
+    spiritBoard.presenceTrack.bannerNoEdge = noEdge.includes(name)
+      ? noEdge.filter((other) => other !== name)
+      : [...noEdge, name];
+    spiritBoard = spiritBoard;
+    document.getElementById("updateButton").click();
+  }
+
   function removeLink(a, b) {
     selected = null;
     setLinks(removeBannerLink(links, a, b));
@@ -128,11 +149,21 @@
 
   function linkInOrder() {
     selected = null;
-    setLinks(defaultBannerLinks(energyNodes.length, playsNodes.length));
+    spiritBoard.presenceTrack.bannerNoEdge = [];
+    setLinks(
+      defaultBannerLinks(
+        energyNodes.length,
+        playsNodes.length,
+        (spiritBoard.presenceTrack.additionalTracks || []).map(
+          (track) => track.additionalNodes.length
+        )
+      )
+    );
   }
 
   function clearLinks() {
     selected = null;
+    spiritBoard.presenceTrack.bannerNoEdge = [];
     setLinks([]);
   }
 
@@ -148,7 +179,8 @@
       hint:
         "Click a node, then the next, and the next: each is joined to the one before. " +
         "Click the same node twice to end a path, then start another anywhere. " +
-        "Click the X on a link to remove it.",
+        "Click the X on a link to remove it. The X at the left edge cuts a track's run in " +
+        "from the edge, and the + there puts it back.",
       buttons: [
         { label: "Link each track in order", action: linkInOrder },
         { label: "Clear links", action: clearLinks },
@@ -187,6 +219,11 @@
     );
     if (removed) {
       removeLink(removed.a, removed.b);
+      return;
+    }
+    const edge = leadIns.find(({ mark }) => Math.hypot(mark.x - x, mark.y - y) <= REMOVE_REACH);
+    if (edge) {
+      toggleEdge(edge.name);
       return;
     }
     const node = Object.entries(now.nodes).find(
@@ -245,16 +282,18 @@
     // Links are a thin line down the middle of where the banner runs, so the
     // banner itself stays in view (and a link shows even with no banner set).
     const line = { "stroke": "#fff", "stroke-width": 8, "stroke-linecap": "round" };
-    leadIns.forEach((first) =>
-      add("line", {
-        ...line,
-        "stroke-dasharray": "4 16",
-        "x1": 0,
-        "y1": first.y,
-        "x2": first.x,
-        "y2": first.y,
-      })
-    );
+    leadIns
+      .filter(({ broken }) => !broken)
+      .forEach(({ at }) =>
+        add("line", {
+          ...line,
+          "stroke-dasharray": "4 16",
+          "x1": 0,
+          "y1": at.y,
+          "x2": at.x,
+          "y2": at.y,
+        })
+      );
     lines.forEach(({ from, to }) =>
       add("line", { ...line, x1: from.x, y1: from.y, x2: to.x, y2: to.y })
     );
@@ -271,28 +310,41 @@
       });
     });
     // Last, so each link's X is on top of the rings it sits between.
-    lines.forEach(({ remove }) => {
-      const arm = REMOVE_RADIUS * 0.42;
+    // A red X takes something away; a green + (the X turned upright) puts a
+    // broken run in from the edge back.
+    const mark = ({ x, y }, restores) => {
+      const arm = REMOVE_RADIUS * (restores ? 0.55 : 0.42);
       add("circle", {
-        "cx": remove.x,
-        "cy": remove.y,
+        "cx": x,
+        "cy": y,
         "r": REMOVE_RADIUS,
-        "fill": "#cc0f35",
+        "fill": restores ? "#257953" : "#cc0f35",
         "stroke": "#fff",
         "stroke-width": 2,
       });
-      [1, -1].forEach((slant) =>
+      (restores
+        ? [
+            [arm, 0],
+            [0, arm],
+          ]
+        : [
+            [arm, arm],
+            [arm, -arm],
+          ]
+      ).forEach(([dx, dy]) =>
         add("line", {
-          "x1": remove.x - arm,
-          "y1": remove.y - arm * slant,
-          "x2": remove.x + arm,
-          "y2": remove.y + arm * slant,
+          "x1": x - dx,
+          "y1": y - dy,
+          "x2": x + dx,
+          "y2": y + dy,
           "stroke": "#fff",
           "stroke-width": 3,
           "stroke-linecap": "round",
         })
       );
-    });
+    };
+    lines.forEach(({ remove }) => mark(remove, false));
+    leadIns.forEach((leadIn) => mark(leadIn.mark, leadIn.broken));
     overlay.appendChild(svg);
     board.documentElement.appendChild(overlay);
   }
