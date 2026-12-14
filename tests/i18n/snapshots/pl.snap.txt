@@ -305,6 +305,7 @@ split-numbers | split(1;2) => 121/2
 "coastal" => Nadbrzeżna
 "inland-land" => w Wewnętrznej krainie
 "coastal-land" => w Nadbrzeżnej krainie
+"invaders" => Najeźdźcy
 "sun" => Słońce
 "moon" => Księżyc
 "fire" => Ogień

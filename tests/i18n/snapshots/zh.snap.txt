@@ -305,6 +305,7 @@ split-numbers | split(1;2) => 121/2
 "coastal" => 海岸
 "inland-land" => 內陸 區域
 "coastal-land" => 海岸 區域
+"invaders" => 侵略者
 "sun" => 日
 "moon" => 月
 "fire" => 火

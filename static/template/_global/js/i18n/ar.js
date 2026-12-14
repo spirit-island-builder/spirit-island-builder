@@ -93,6 +93,8 @@ SIB_I18N.ar = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": " +{num} استخدامات البطاقة هذا الدور",
     "growthGainCardPlay.cardPlayThisTurn": " +{num} استخدام البطاقة هذا الدور",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "استعد جميع البطاقات مع {iconTxt}",
@@ -177,6 +179,7 @@ SIB_I18N.ar = {
     // gain-range
     "gainRange.range": "+{num} مدى",
     "gainRange.on": " على {txt}",
+    "gainRange.rangeOnEverything": "+{num} مدى على everything",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn": "تكتسب قواك +{num} مدى هذا الدور",

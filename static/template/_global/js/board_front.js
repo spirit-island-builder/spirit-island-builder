@@ -2300,8 +2300,12 @@ function _addPresenceReqsIcons(presenceOptions) {
       case "invaders":
         reqsIcons +=
           presenceOptions.reqSlots < 2
-            ? "<span class='non-icon'>" + presenceReq.toUpperCase() + "</span>" // This do-nothing Icon just creates 50px of height to make everything line up. Other ideas?
-            : "<span class='non-icon small'>" + presenceReq.toUpperCase() + "</span>";
+            ? "<span class='non-icon'>" +
+              translateTerm("land", presenceReq).toUpperCase() +
+              "</span>" // This do-nothing Icon just creates 50px of height to make everything line up. Other ideas?
+            : "<span class='non-icon small'>" +
+              translateTerm("land", presenceReq).toUpperCase() +
+              "</span>";
         break;
       case "no-own-presence":
         reqsIcons += "{no-presence}";
@@ -3855,12 +3859,17 @@ function IconName(str, iconNum = 1) {
       }
       subText = localText;
       break;
-    case "gain-card-play":
-      subText =
-        num && num > 1
-          ? `+${num} ${translate("vocab.cardPlays")}/${translate("vocab.turn")}`
-          : `+1 ${translate("vocab.cardPlay")}/${translate("vocab.turn")}`;
+    case "gain-card-play": {
+      const turn = translate("vocab.turn");
+      if (num && num > 1) {
+        const cardPlays = translate("vocab.cardPlays");
+        subText = translate("gainCardPlay.cardPlaysPerTurn", { num, cardPlays, turn });
+      } else {
+        const cardPlay = translate("vocab.cardPlay");
+        subText = translate("gainCardPlay.cardPlayPerTurn", { num: 1, cardPlay, turn });
+      }
       break;
+    }
     case "growth-gain-card-play":
       num = num || 1;
       localText =
@@ -4049,6 +4058,10 @@ function IconName(str, iconNum = 1) {
       subText = num;
       break;
     case "gain-range":
+      if (txt === "everything") {
+        subText = translate("gainRange.rangeOnEverything", { num });
+        break;
+      }
       localText = translate("gainRange.range", { num });
       subText = localText;
       if (txt) {
@@ -4404,6 +4417,7 @@ function IconName(str, iconNum = 1) {
     case "oceans":
     case "inland-land":
     case "coastal-land":
+    case "invaders":
       subText = translateTerm("land", str);
       break;
     case "inland":
@@ -4457,6 +4471,7 @@ function IconName(str, iconNum = 1) {
     case "or":
     case "at":
     case "from":
+    case "each":
       subText = translateTerm("conjunction", str);
       break;
     case "":

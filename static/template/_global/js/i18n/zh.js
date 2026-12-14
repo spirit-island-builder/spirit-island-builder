@@ -92,6 +92,8 @@ SIB_I18N.zh = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": " +{num}張卡牌使用次數本回合",
     "growthGainCardPlay.cardPlayThisTurn": " +{num}張卡牌使用次數本回合",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "回收所有有{iconTxt}的法術牌",
@@ -176,6 +178,7 @@ SIB_I18N.zh = {
     // gain-range
     "gainRange.range": "+{num} 距離",
     "gainRange.on": " 在{txt}上",
+    "gainRange.rangeOnEverything": "+{num} 距離 在everything上",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn": "你的法術本回合獲得+{num}距離",

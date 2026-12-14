@@ -305,6 +305,7 @@ split-numbers | split(1;2) => 121/2
 "coastal" => Tengerparti
 "inland-land" => Belső Terület
 "coastal-land" => Tengerparti Terület
+"invaders" => Telepesek
 "sun" => Nap
 "moon" => Hold
 "fire" => Tűz

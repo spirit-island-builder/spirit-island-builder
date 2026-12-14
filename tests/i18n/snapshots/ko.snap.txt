@@ -305,6 +305,7 @@ split-numbers | split(1;2) => 121/2
 "coastal" => 해안
 "inland-land" => 내륙 지역
 "coastal-land" => 해안 지역
+"invaders" => 침략자
 "sun" => 태양
 "moon" => 달
 "fire" => 불

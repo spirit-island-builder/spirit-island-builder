@@ -1,7 +1,8 @@
 # Translation system rollout plan
 
-As of 2026-12-12. Steps 0 to 4 and step 6 are done and committed on `dev`, not pushed. Step 5 has started for German
-and Polish (2026-12-13, uncommitted), from official references; the other languages wait on open decision 1.
+As of 2026-12-14. Steps 0 to 4 and step 6 are done and committed on `dev`. Step 5 has started for German
+and Polish, from official references; the other languages wait on open
+decision 1.
 
 ## Overview
 
@@ -35,7 +36,7 @@ Owner. Status is one of: Not started, In progress, In review, Done.
 | 2    | Resolver with English fallback                              | 0          | No                            | Done        | Claude, 2026-12-12 | Commit `8db65da7`. `localized(table)` was replaced by `translate()` in step 3                          |
 | 3    | Strings extracted to per-language catalogs                  | 2          | Three fixes, listed in step 3 | In review   | Claude, 2026-12-12 | Commits `ac5bd6bf`, `4159bdd5`, `42837169`, `5e93e713`. Done by a codemod in one commit, not per group |
 | 4    | Completeness check and one language list                    | 3          | Korean button label           | In review   | Claude, 2026-12-12 | Commit `df5565f3`. The check lives in `tests/i18n/`, not `tools/i18n/`                                 |
-| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time   | In progress | Claude, 2026-12-13 | German and Polish growth wording started, uncommitted. Form mechanism partly built. See step 5         |
+| 5    | Term table with grammatical forms                           | 3          | Yes, one language at a time   | In progress | Claude, 2026-12-13 | German from 13 boards, Polish one. Form mechanism partly built. See step 5                             |
 | 6    | Adversary, aspect, lore and card strings on the same system | 3          | Aspect innate power headings  | In review   | Claude, 2026-12-12 | Commits `05239b3b`, `58d5340d`. Adds `npm run testComponents`                                          |
 
 Step 5 is the only step left. In review means committed and verified by the suites, and waiting for the repo owner to
@@ -477,6 +478,92 @@ Only messages whose verb is on the photo were rewritten: the add-presence, gain-
 and incarna add/move families, and `reclaimNum`. Within those, everything not on the four boards is extrapolated
 from the pattern and has not been checked against a board. Push, gather, fear, damage, isolate, destroy, add-token,
 replace, range and the modified reclaim forms are still imperatives and still unchecked. So are the token names.
+
+**German, second pass (2026-12-14)**
+
+The repo owner supplied photos of four more official German boards, whole this time: Many Minds Move as One, Stone's
+Unyielding Defiance, Relentless Gaze of the Sun and Finder of Paths Unseen. Every growth and presence-track caption
+on them that the builder generates now renders as printed, with the two differences listed below.
+
+What the boards show, and what was changed to match:
+
+- Town is "Dorf" (was "Siedlung"). Blight is "Ödnis" (was "Seuche"). One Beasts is "Bestie" (was "Bestien").
+- Presence is "vernichtet", Invaders are "zerstört": "Bis zu 3 vernichtete Präsenzen in 1 Gebiet platzieren".
+- A turn is "Runde" everywhere; the range messages said "Zug".
+- Gather in growth is an infinitive, "Bis zu 1 Bestie versammeln". On a track, push is an imperative, "Verschiebe 1
+  Dorf/Stadt aus 1 eigenen Gebiet". The imperative is spelled "Versammle", not "Versammele".
+- "Ignoriere alle Reichweiten", "+1 Karte ausspielen" (growth and track, no "/Runde"), "Bis zu 3 Präsenzen zusammen
+  bewegen", "Präsenz bewegen" on a track, "alle Reichweiten +1", "Verteidigen 2", "2 Energie zahlen:
+  Fähigkeitenkarte erhalten".
+- Adding a Presence at any range is plain "Präsenz platzieren" on Finder.
+- "Fähigkeitenkarte" is one word, hyphenated only where it wraps. The catalog now writes it with a soft hyphen
+  (`­`) in place of the hard one, which showed even on one line.
+
+Renderer changes, each leaving every other language byte-identical:
+
+- `gain-card-play` on a track reads `gainCardPlay.cardPlayPerTurn` and `gainCardPlay.cardPlaysPerTurn`; it used to
+  glue "+n", the card-play word, "/" and the turn word together in code.
+- `gain-range(n;everything)` on a track reads `gainRange.rangeOnEverything`; it used to append the raw word
+  "everything" to the translated range text, which it still does for any other target.
+- `presenceNode.payEnergyTo` has a German entry, so a `^pay(2)` node has a caption in German.
+
+Extrapolated from these patterns and not on any photo: the whole growth push family as infinitives ("1 Entdecker aus
+1 eigenen Gebiet verschieben"), the gather messages other than "Bis zu … versammeln", the add-token family as
+"… platzieren" (which also removes the wrong "ein" before feminine tokens), "1 eigene Präsenz vernichten", "1 Gebiet
+isolieren", and the growth range sentences. `damage.damageInOneOfYourLands` prints its number again.
+
+Known differences from the photos, left as they are:
+
+- Finder's node reads "Präsenz bewegen, 1 Luft"; the builder says "Präsenz bewegen, Luft".
+- Stone's node reads "Erde, beliebig"; the builder says "Erde, Beliebig", as Sun's "4, Beliebig" and Finder's "+1
+  Energie, Beliebig" do.
+
+Still unchecked: fear ("Erzeuge Furcht"), replace, the modified reclaim forms, the incarna sentences, and the tokens
+not on a photo. "Ödlande" (badlands) is suspect: the official name is probably "Ödland", but it is on no board seen so
+far. Tokens have one form, so a count above one reads "2 Bestie", "2 Dorf"; that needs the plural mechanism below.
+
+**German, third batch of photos (2026-12-14)**
+
+Bringer of Dreams and Nightmares, Grinning Trickster Stirs Up Trouble, Shifting Memory of Ages and Vengeance as a
+Burning Plague. Nothing in the second pass was contradicted except the track push, below.
+
+- Disease is "Seuche" (was "Krankheit"). An element marker is an "Element-Plättchen" (was "Element-Marker"), and
+  giving one up is "abgeben" (was "ablegen").
+- Trickster's track reads "1 Dahan aus 1 eigenen Gebiet verschieben", an infinitive, where Finder's reads "Verschiebe
+  1 Dorf/Stadt aus 1 eigenen Gebiet". The boards disagree. The catalog now uses the infinitive for track push and
+  gather, the form every other caption has, so Finder's node no longer matches word for word.
+- The "Invaders" land requirement was English in every language: `IconName` had no case for it, though all nine
+  catalogs carry the term. It now reads `terms.land.invaders` ("Invasoren"), and the word printed in the icon band
+  for `invaders`, `inland` and `coastal` is the translated term in capitals. English is unchanged; the other seven
+  languages gain their own word. `tests/i18n/fixtures.js` has a new `invaders` input for this.
+
+Differences left as they are: Bringer's caption starts "1 Präsenz in Gebiet mit Dahan oder Invasoren platzieren", the
+builder leaves out the "1"; Shifting Memory joins the parts of a node with "und" and ":" ("3 und 1 Element-Plättchen
+vorbereiten", "2 Element-Plättchen abgeben: +1 Karte ausspielen") where the builder always uses a comma; Trickster's
+"Energie erhalten (X = „Karten ausspielen“)" is `energy-per-play`, which has no generated text in any language.
+
+**German, fourth batch of photos (2026-12-14)**
+
+Wandering Voice Keens Delirium (whole board), Heart of the Wildfire, Volcano Looming High, Sharp Fangs Behind the
+Leaves and Ocean's Hungry Grasp. Thirteen boards have now been compared.
+
+- "Showing" is "sichtbar": "Energie erhalten und +1 pro sichtbares Feuer", "1 Schaden pro sichtbares Feuer". The
+  catalog said "ausliegend". The flat-plus-scaling energy messages no longer print the flat number, as on the board,
+  where the coin shows it. "sichtbares" is neuter and is wrong before "Luft", "Sonne", "Erde", "Pflanze" and "Mond";
+  fixing that needs a form per element.
+- German has its first `forms` entry: after "Gebiet mit" and "Gebiet ohne" a Beasts requirement is plural ("Präsenz in
+  Dschungel oder Gebiet mit Bestien platzieren"), while the token placed or gathered stays "Bestie".
+- Ocean's "1 Präsenz in JEDEM Ozean versammeln" and "1 Präsenz von JEDEM Ozean verschieben". The word "each" was
+  English in every language; `IconName` now reads it from `terms.conjunction.each`, which only English and German
+  have, so the other seven still show "Each" and `checkI18n` counts one more missing term for them.
+- A track node that pushes the Incarna reads "Incarna verschieben" (was "Dein Incarna verschieben").
+- Confirmed as already rendered: the Incarna add/move caption, "Sonne ODER Mond", "+1 Karte ausspielen" in growth,
+  "Präsenz in beliebigem Ozean platzieren", "Präsenz in Küstengebiet platzieren" and "KÜSTE" in the icon band.
+
+Difference left as it is: the older boards join the parts of a track node with "und" ("Feuer und Pflanze", "5 und 1
+Karte wiedererlangen", "3 und 1 Element-Plättchen vorbereiten"), the newer ones with a comma ("2, Sonne", "Erde, 1
+Karte wiedererlangen"). The builder joins with a comma in code, in every language. The repo owner decided on
+2026-12-14 to keep the comma, since the boards themselves are not consistent.
 
 **Polish, first pass, and the form mechanism (2026-12-13)**
 

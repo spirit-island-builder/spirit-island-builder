@@ -92,6 +92,8 @@ SIB_I18N.ko = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": " 이번 차례에 카드 사용 횟수 +{num}",
     "growthGainCardPlay.cardPlayThisTurn": " 이번 차례에 카드 사용 횟수 +{num}",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "{iconTxt}능력 카드 모두 회수 ",
@@ -176,6 +178,7 @@ SIB_I18N.ko = {
     // gain-range
     "gainRange.range": "사정거리 +{num}",
     "gainRange.on": "{txt}에",
+    "gainRange.rangeOnEverything": "사정거리 +{num}everything에",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn": "이번 차례에 당신의 능력은 사정 거리 +{num}",

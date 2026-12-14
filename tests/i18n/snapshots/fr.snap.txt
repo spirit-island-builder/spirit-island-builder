@@ -305,6 +305,7 @@ split-numbers | split(1;2) => 121/2
 "coastal" => Côtières
 "inland-land" => Intérieures Région
 "coastal-land" => Côtières Région
+"invaders" => Envahisseurs
 "sun" => Soleil
 "moon" => Lune
 "fire" => Feu

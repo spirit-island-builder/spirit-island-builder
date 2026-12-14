@@ -93,6 +93,8 @@ SIB_I18N.pl = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": "Zagraj +{num} Karty w tej Rundzie",
     "growthGainCardPlay.cardPlayThisTurn": "Zagraj +{num} Kartę w tej Rundzie",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "Odzyskaj wszystkie Karty z {iconTxt}",
@@ -177,6 +179,7 @@ SIB_I18N.pl = {
     // gain-range
     "gainRange.range": "+{num} Zasięgu",
     "gainRange.on": " na {txt}",
+    "gainRange.rangeOnEverything": "+{num} Zasięgu na everything",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn":

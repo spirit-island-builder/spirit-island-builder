@@ -15,7 +15,7 @@ SIB_I18N.de = {
     "vocab.cost": "Kosten",
 
     // presenceNode
-    "presenceNode.payEnergyTo": "",
+    "presenceNode.payEnergyTo": "{valueNum} Energie zahlen: {subText}",
 
     // presence
     "presence.presence": "Präsenz",
@@ -31,19 +31,19 @@ SIB_I18N.de = {
     "incarna.addMoveIncarnaTo": "Incarna in {iconTxt} platzieren/bewegen",
     "incarna.youMayReplaceWithYourIncarna": "Du darfst {iconTxt} durch dein Incarna ersetzen",
     "incarna.moveIncarna": "Incarna bewegen",
-    "incarna.addAAtYourIncarna": "Füge ein {iconTxt} zu deinem Incarna hinzu",
+    "incarna.addAAtYourIncarna": "{iconTxt} bei deinem Incarna platzieren",
     "incarna.yourIncarna": "Dein Incarna",
 
     // add-presence
-    "addPresence.landWithout": "Gebiet ohne {iconReqSub} ",
+    "addPresence.landWithout": "Gebiet ohne {iconReqSub:plural} ",
     "addPresence.no": "keine {iconReqSub} ",
     "addPresence.alsoWithout": "{iconReqSub}",
-    "addPresence.landWith": "Gebiet mit {iconReq}",
+    "addPresence.landWith": "Gebiet mit {iconReq:plural}",
     "addPresence.landWithYourPresence": "eigenes Gebiet",
     "addPresence.terrain": "{terrain}",
     "addPresence.anyTerrain": "{terrain}",
     "addPresence.text": "{iconReq}",
-    "addPresence.addAPresenceToAnyLand": "Präsenz in beliebigem Gebiet platzieren",
+    "addPresence.addAPresenceToAnyLand": "Präsenz platzieren",
     "addPresence.addAPresence": "Präsenz platzieren {opt3}",
     "addPresence.addAPresenceTo": "Präsenz in {land} {iconPreposition} {iconOpt3} platzieren",
     "addPresence.addAPresence2": "Präsenz {iconPreposition} {iconOpt3} platzieren",
@@ -63,7 +63,7 @@ SIB_I18N.de = {
     "addPresence.addAPresenceToAny": "Präsenz in beliebigem {land} platzieren",
     "addPresence.addAPresenceTo2": "Präsenz in {land} platzieren",
     "addPresence.addAPresence3": "Präsenz platzieren",
-    "addPresence.atRangeEqualToShowing": " mit Reichweite gleich ausliegender {iconNum}",
+    "addPresence.atRangeEqualToShowing": " mit Reichweite gleich sichtbarer {iconNum}",
     "addPresence.atRange": " mit Reichweite {iconNum}",
 
     // gain-element
@@ -74,28 +74,30 @@ SIB_I18N.de = {
     "elements.or": "ODER",
 
     // gain-power-card
-    "gainPowerCard.gainPowerCard": "{numName} Fähigkeiten-karte erhalten {txt}",
-    "gainPowerCard.gainPowerCard2": "{numName} Fähigkeiten-karte erhalten",
-    "gainPowerCard.gainPowerCard3": "Fähigkeiten-karte erhalten",
+    "gainPowerCard.gainPowerCard": "{numName} Fähigkeiten\u00ADkarte erhalten {txt}",
+    "gainPowerCard.gainPowerCard2": "{numName} Fähigkeiten\u00ADkarte erhalten",
+    "gainPowerCard.gainPowerCard3": "Fähigkeiten\u00ADkarte erhalten",
 
     // take-power-card
-    "takePowerCard.takePowerCard": "{numName} Fähigkeiten-karte nehmen {txt}",
-    "takePowerCard.takePowerCard2": "{numName} Fähigkeiten-karte nehmen",
-    "takePowerCard.takePowerCard3": "Fähigkeiten-karte nehmen",
+    "takePowerCard.takePowerCard": "{numName} Fähigkeiten\u00ADkarte nehmen {txt}",
+    "takePowerCard.takePowerCard2": "{numName} Fähigkeiten\u00ADkarte nehmen",
+    "takePowerCard.takePowerCard3": "Fähigkeiten\u00ADkarte nehmen",
 
     // gain-energy
     "gainEnergy.gainEnergyPer": "{txt} Energie pro {opt4} erhalten",
-    "gainEnergy.gainEnergyAndMorePer": "{num} Energie und +{txt} mehr pro {opt4} erhalten",
-    "gainEnergy.gainEnergyPerShowing": "{txt} Energie pro ausliegendem {perIcon} erhalten",
+    "gainEnergy.gainEnergyAndMorePer": "Energie erhalten und +{txt} pro {opt4}",
+    "gainEnergy.gainEnergyPerShowing": "{txt} Energie pro sichtbares {perIcon} erhalten",
     "gainEnergy.gainEnergyPer2": "{txt} Energie pro {perIcon} erhalten",
     "gainEnergy.gainEnergyAndMorePerShowing":
-      "{num} Energie und +{txt} mehr pro ausliegendem {perIcon} erhalten",
-    "gainEnergy.gainEnergyAndMorePer2": "{num} Energie und +{txt} mehr pro {perIcon} erhalten",
+      "Energie erhalten und +{txt} pro sichtbares {perIcon}",
+    "gainEnergy.gainEnergyAndMorePer2": "Energie erhalten und +{txt} pro {perIcon}",
     "gainEnergy.gainEnergy": "Energie erhalten",
 
     // growth-gain-card-play
-    "growthGainCardPlay.cardPlaysThisTurn": "Karte ausspielen",
-    "growthGainCardPlay.cardPlayThisTurn": "Karte ausspielen",
+    "growthGainCardPlay.cardPlaysThisTurn": "+{num} Karten ausspielen",
+    "growthGainCardPlay.cardPlayThisTurn": "+{num} Karte ausspielen",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "Nimm alle Karten wieder auf {iconTxt}",
@@ -118,38 +120,38 @@ SIB_I18N.de = {
     "reclaimCustom.reclaim": "Karten wiedererlangen {txt}",
 
     // forget-power-card
-    "forgetPowerCard.forgetPowerCard": "Fähigkeiten-karte vergessen",
+    "forgetPowerCard.forgetPowerCard": "Fähigkeiten\u00ADkarte vergessen",
 
     // discard
-    "discard.discardAPowerCardWith": "Wirf eine Fähigkeiten-karte ab mit {num}",
-    "discard.discardACard": "1 Fähigkeiten-karte abwerfen",
+    "discard.discardAPowerCardWith": "Wirf eine Fähigkeiten\u00ADkarte ab mit {num}",
+    "discard.discardACard": "1 Fähigkeiten\u00ADkarte abwerfen",
 
     // destroy-presence
-    "destroyPresence.destroyOfYourPresence": "Zerstöre 1 deiner Präsenzen",
+    "destroyPresence.destroyOfYourPresence": "{num} eigene Präsenz vernichten",
 
     // destroyed-presence
-    "destroyedPresence.destroyedPresence": "Zerstörte Präsenz",
-    "destroyedPresence.upToDestroyedPresence": "bis zu {iconNum} zerstörte Präsenz",
+    "destroyedPresence.destroyedPresence": "Vernichtete Präsenz",
+    "destroyedPresence.upToDestroyedPresence": "Bis zu {iconNum} vernichtete Präsenzen",
 
     // make-fast
     "makeFast.oneOfYourPowersMayBe": "Eine deiner Fähigkeiten darf schnell sein",
 
     // gain-card-pay-2
-    "gainCardPay2.pay2EnergyToGainA": "Zahle 2 Energie, um 1 Fähigkeiten-karte zu erlangen",
+    "gainCardPay2.pay2EnergyToGainA": "2 Energie zahlen: Fähigkeiten\u00ADkarte erhalten",
 
     // ignore-range
-    "ignoreRange.youMayIgnoreRangeThisTurn": "Ignoriere diese Runde Reichweite",
+    "ignoreRange.youMayIgnoreRangeThisTurn": "Ignoriere alle Reichweiten",
 
     // markerplus
-    "markerplus.prepareElementMarker": "{iconNum} Element-Marker vorbereiten",
-    "markerplus.prepareElementMarker2": "{iconNum} Element-Marker vorbereiten",
+    "markerplus.prepareElementMarker": "{iconNum} Element-Plättchen vorbereiten",
+    "markerplus.prepareElementMarker2": "{iconNum} Element-Plättchen vorbereiten",
 
     // markerminus
-    "markerminus.discardElementMarker": "{iconNum} Element-Marker ablegen",
-    "markerminus.discardElementMarker2": "{iconNum} Element-Marker ablegen",
+    "markerminus.discardElementMarker": "{iconNum} Element-Plättchen abgeben",
+    "markerminus.discardElementMarker2": "{iconNum} Element-Plättchen abgeben",
 
     // isolate
-    "isolate.isolateALand": "Isoliere ein Land",
+    "isolate.isolateALand": "1 Gebiet isolieren",
     "isolate.isolateOfYourLands": "{iconNum} deiner Gebiete isolieren",
     "isolate.isolateOfYourLands2": "{iconNum} deiner Gebiete isolieren",
 
@@ -160,36 +162,37 @@ SIB_I18N.de = {
     "increaseEnergy.energy": "+{num} Energie",
 
     // move-presence
-    "movePresence.moveAPresenceAndTogether": "1 Präsenz und 1 {iconTxt} gemeinsam bewegen",
-    "movePresence.moveUpToPresenceTogether": "Bis zu {txt} Präsenzen gemeinsam bewegen",
+    "movePresence.moveAPresenceAndTogether": "1 Präsenz und 1 {iconTxt} zusammen bewegen",
+    "movePresence.moveUpToPresenceTogether": "Bis zu {txt} Präsenzen zusammen bewegen",
     "movePresence.moveAPresenceToLand": "Präsenz in {iconNum} bewegen",
     "movePresence.moveAPresence": "Präsenz bewegen",
-    "movePresence.moveAPresence2": "Präsenz {num} bewegen",
-    "movePresence.atRangeEqualToShowing": " mit Reichweite gleich ausliegender {iconNum}",
+    "movePresence.moveAPresence2": "Präsenz bewegen",
+    "movePresence.atRangeEqualToShowing": " mit Reichweite gleich sichtbarer {iconNum}",
 
     // damage
-    "damage.1DamagePerShowing": "1 Schaden pro ausliegendem {elementName}",
-    "damage.1DamagePerInALand": "1 Schaden pro {tokenName} in einem Land",
-    "damage.damageAtRange": "{txt} Schaden mit {num} Reichweite",
-    "damage.damageInOneOfYourLands": "1 Schaden in 1 deiner Gebiete",
+    "damage.1DamagePerShowing": "1 Schaden pro sichtbares {elementName}",
+    "damage.1DamagePerInALand": "1 Schaden pro {tokenName} in einem Gebiet",
+    "damage.damageAtRange": "{txt} Schaden mit Reichweite {num}",
+    "damage.damageInOneOfYourLands": "{num} Schaden in 1 deiner Gebiete",
 
     // defend
-    "defend.defendAtRange": "Verteidigung {defendNum} mit {txt} Reichweite",
-    "defend.defendInOneOfYourLands": "Verteidigung {defendNum} in 1 deiner Gebiete",
+    "defend.defendAtRange": "Verteidigen {defendNum} mit Reichweite {txt}",
+    "defend.defendInOneOfYourLands": "Verteidigen {defendNum} in 1 deiner Gebiete",
 
     // gain-range
     "gainRange.range": "+{num} Reichweite",
     "gainRange.on": " auf {txt}",
+    "gainRange.rangeOnEverything": "alle Reichweiten +{num}",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn":
-      "Deine Fähigkeiten erhalten +{num} Reichweite in diesem Zug",
+      "Deine Fähigkeiten erhalten +{num} Reichweite in dieser Runde",
     "growthGainRange.yourPowerCardsGainRangeThis":
-      "Deine Fähigkeiten erhalten +{num} Reichweite in diesem Zug",
-    "growthGainRange.rangeOnEverythingThisTurn": "+{num} Reichweite in diesem Zug",
+      "Deine Fähigkeiten\u00ADkarten erhalten +{num} Reichweite in dieser Runde",
+    "growthGainRange.rangeOnEverythingThisTurn": "Alle Reichweiten +{num} in dieser Runde",
     "growthGainRange.yourInnatePowersGainRangeThis":
-      "Deine Basisfähigkeiten erhalten +{num} Reichweite während diesem Zug",
-    "growthGainRange.rangeOnThisTurn": "+{num} Reichweite auf {txt} in diesem Zug",
+      "Deine Permanenten Fähigkeiten erhalten +{num} Reichweite in dieser Runde",
+    "growthGainRange.rangeOnThisTurn": "+{num} Reichweite auf {txt} in dieser Runde",
 
     // lose-range
     "loseRange.range": "-{num} Reichweite",
@@ -197,22 +200,22 @@ SIB_I18N.de = {
 
     // growth-lose-range
     "growthLoseRange.yourPowersLoseRangeThisTurn":
-      "Deine Fähigkeiten verlieren {num} Reichweite in diesem Zug",
+      "Deine Fähigkeiten verlieren {num} Reichweite in dieser Runde",
     "growthLoseRange.yourPowerCardsLoseRangeThis":
-      "Deine Fähigkeitskarten verlieren {num} Reichweite in diesem Zug",
-    "growthLoseRange.rangeOnEverythingThisTurn": "-{num} Reichweite in diesem Zug",
+      "Deine Fähigkeiten\u00ADkarten verlieren {num} Reichweite in dieser Runde",
+    "growthLoseRange.rangeOnEverythingThisTurn": "Alle Reichweiten -{num} in dieser Runde",
     "growthLoseRange.yourInnatePowersLoseRangeThis":
-      "Deine Basisfähigkeiten verlieren {num} Reichweite während diesem Zug",
-    "growthLoseRange.rangeOnThisTurn": "-{num} Reichweite auf {txt} in diesem Zug",
+      "Deine Permanenten Fähigkeiten verlieren {num} Reichweite in dieser Runde",
+    "growthLoseRange.rangeOnThisTurn": "-{num} Reichweite auf {txt} in dieser Runde",
 
     // add-token
-    "addToken.add1To1OfYour": "Füge 1 {iconNum} auf eines deiner Gebiete mit einer Präsenz hinzu",
-    "addToken.addATo": "Füge ein {token} zu einem {landtype} hinzu",
-    "addToken.addAToLandWith": "Füge ein {token} zu einem Gebiet mit {landtype} hinzu",
-    "addToken.addATogether": "Lege ein {list} zusammen",
-    "addToken.addA": "Lege ein {list} ",
-    "addToken.addTogether": "Füge {iconOpt3Opt4} zusammen",
-    "addToken.addA2": "Füge ein {iconOpt3} hinzu",
+    "addToken.add1To1OfYour": "1 {iconNum} in 1 eigenen Gebiet platzieren",
+    "addToken.addATo": "{token} in {landtype} platzieren",
+    "addToken.addAToLandWith": "{token} in Gebiet mit {landtype} platzieren",
+    "addToken.addATogether": "{list} zusammen platzieren",
+    "addToken.addA": "{list} platzieren",
+    "addToken.addTogether": "{iconOpt3Opt4} in 1 Gebiet platzieren",
+    "addToken.addA2": "{iconOpt3} platzieren",
 
     // replace
     "replace.youMayReplaceWith": "Du darfst {iconTxt} durch {iconOpt3} ersetzen",
@@ -220,44 +223,44 @@ SIB_I18N.de = {
       "Du darfst 1 {iconTxt} in einem deiner Gebiete mit {iconOpt3} ersetzen",
 
     // push
-    "push.pushUpToFromALand": "Verschiebe bis zu {iconOpt4} {iconTxt} aus einem Gebiet",
-    "push.pushFromA": "Verschiebe {iconOpt4} {iconTxt} aus einem {iconOpt3}",
-    "push.pushFromALandWith": "Verschiebe {iconOpt4} {iconTxt} aus einem Land mit {iconOpt3}",
-    "push.pushFrom1OfYourLands": "Verschiebe {iconOpt4} {iconTxt} aus 1 deiner Gebiete",
-    "push.pushFrom": "Verschiebe {iconOpt4} {iconTxt} aus {iconOpt3}",
-    "push.push1From": "Verschiebe 1 {iconTxt} aus {iconOpt4} {iconOpt3}",
-    "push.pushFrom2": "Verschiebe {iconOpt4} {iconTxt} aus {iconOpt3}",
+    "push.pushUpToFromALand": "Bis zu {iconOpt4} {iconTxt} verschieben",
+    "push.pushFromA": "{iconOpt4} {iconTxt} aus {iconOpt3} verschieben",
+    "push.pushFromALandWith": "{iconOpt4} {iconTxt} aus Gebiet mit {iconOpt3} verschieben",
+    "push.pushFrom1OfYourLands": "{iconOpt4} {iconTxt} aus 1 eigenen Gebiet verschieben",
+    "push.pushFrom": "{iconOpt4} {iconTxt} aus {iconOpt3} verschieben",
+    "push.push1From": "1 {iconTxt} von {iconOpt4} {iconOpt3} verschieben",
+    "push.pushFrom2": "{iconOpt4} {iconTxt} aus {iconOpt3} verschieben",
     "push.pushFrom1OfYourLands2":
-      "Verschiebe {iconOpt4} {iconTxt} aus 1 deiner Gebiete mit {iconOpt3}",
-    "push.push1From1OfYour": "Verschiebe 1 {iconTxt} aus 1 deiner Gebiete",
+      "{iconOpt4} {iconTxt} aus 1 eigenen Gebiet mit {iconOpt3} verschieben",
+    "push.push1From1OfYour": "1 {iconTxt} aus 1 eigenen Gebiet verschieben",
 
     // track-push
-    "trackPush.push": "Verschiebe {iconNum}",
-    "trackPush.push1From1OfYour": "Verschiebe 1 {subText} aus 1 deiner Gebiete",
+    "trackPush.push": "Incarna verschieben",
+    "trackPush.push1From1OfYour": "1 {subText} aus 1 eigenen Gebiet verschieben",
 
     // gather
-    "gather.gatherUpToIntoALand": "Versammele bis zu {iconOpt4} {iconTxt} in einem Gebiet",
-    "gather.gatherIntoA": "Versammele {iconOpt4} {iconTxt} im {iconOpt3}",
-    "gather.gatherIntoALandWith": "Versammele {iconOpt4} {iconTxt} in ein Gebiet mit {iconOpt3}",
-    "gather.gatherInto1OfYourLands": "Versammele {iconOpt4} {iconTxt} in einem deiner Gebiete",
-    "gather.gatherInto": "Versammele {iconOpt4} {iconTxt} im {iconOpt3}",
-    "gather.gather1Into": "Versammele 1 {iconTxt} in {iconOpt4} {iconOpt3}",
-    "gather.gatherInto2": "Versammele {iconOpt4} {iconTxt} in {iconOpt3}",
+    "gather.gatherUpToIntoALand": "Bis zu {iconOpt4} {iconTxt} versammeln",
+    "gather.gatherIntoA": "{iconOpt4} {iconTxt} in {iconOpt3} versammeln",
+    "gather.gatherIntoALandWith": "{iconOpt4} {iconTxt} in Gebiet mit {iconOpt3} versammeln",
+    "gather.gatherInto1OfYourLands": "{iconOpt4} {iconTxt} in 1 eigenes Gebiet versammeln",
+    "gather.gatherInto": "{iconOpt4} {iconTxt} in {iconOpt3} versammeln",
+    "gather.gather1Into": "1 {iconTxt} in {iconOpt4} {iconOpt3} versammeln",
+    "gather.gatherInto2": "{iconOpt4} {iconTxt} in {iconOpt3} versammeln",
     "gather.gatherInto1OfYourLands2":
-      "Vresammele {iconOpt4} {iconTxt} in 1 deiner Gebiete mit {iconOpt3}",
-    "gather.gather1Into1OfYour": "Versammele 1 {iconTxt} in 1 deiner Gebiete",
+      "{iconOpt4} {iconTxt} in 1 eigenes Gebiet mit {iconOpt3} versammeln",
+    "gather.gather1Into1OfYour": "1 {iconTxt} in 1 eigenes Gebiet versammeln",
 
     // track-gather
-    "trackGather.gather": "Versammele {iconNum}",
-    "trackGather.gather1Into1OfYour": "Versammele 1 {subText} in 1 deiner Gebiete",
+    "trackGather.gather": "{iconNum} versammeln",
+    "trackGather.gather1Into1OfYour": "1 {subText} in 1 eigenes Gebiet versammeln",
 
     // growth-fear
     "growthFear.generateFearPer": "Erzeuge {txt} Furcht pro {opt4}",
     "growthFear.generateFearAndMorePer": "Erzeuge {num} Furcht und +{txt} mehr pro {opt4}",
-    "growthFear.generateFearPerShowing": "Erzeuge {txt} Furcht pro ausliegendes {perIcon}",
+    "growthFear.generateFearPerShowing": "Erzeuge {txt} Furcht pro sichtbares {perIcon}",
     "growthFear.generateFearPer2": "Erzeuge {txt} Furcht pro {perIcon}",
     "growthFear.generateFearAndMorePerShowing":
-      "Erzeuge {num} Furcht und +{txt} mehr pro ausliegenden {perIcon}",
+      "Erzeuge {num} Furcht und +{txt} mehr pro sichtbares {perIcon}",
     "growthFear.generateFearAndMorePer2": "Erzeuge {num} Furcht und +{txt} mehr pro {perIcon}",
     "growthFear.generateFear": "Erzeuge Furcht",
 
@@ -271,16 +274,17 @@ SIB_I18N.de = {
     "gain1Time.gain1Time": "Erhalte 1 Zeit",
 
     // discard-cards
-    "discardCards.discard2PowerCards": "2 Fähigkeiten-karten abwerfen",
+    "discardCards.discard2PowerCards": "2 Fähigkeiten\u00ADkarten abwerfen",
 
     // discard-card
-    "discardCard.discard1PowerCard": "1 Fähigkeiten-karte abwerfen",
+    "discardCard.discard1PowerCard": "1 Fähigkeiten\u00ADkarte abwerfen",
 
     // gain-2-time
     "gain2Time.gain2Time": "Erhalte 2 Zeit",
 
     // days-never-were
-    "daysNeverWere.gainPowerCardFromDaysThat": "Fähigkeiten-karte von Tage die nie waren erlangen",
+    "daysNeverWere.gainPowerCardFromDaysThat":
+      "Fähigkeiten\u00ADkarte von Tage die nie waren erlangen",
     // adversary panel headings
     "adversary.baseDifficulty": "GRUNDSCHWIERIGKEIT",
     "adversary.additionalLossCondition": "Zusätzliche Niederlage-Bedingungen",
@@ -359,12 +363,12 @@ SIB_I18N.de = {
     },
     token: {
       explorer: "Entdecker",
-      town: "Siedlung",
+      town: "Dorf",
       city: "Stadt",
-      blight: "Seuche",
-      beast: "Bestien",
-      beasts: "Bestien",
-      disease: "Krankheit",
+      blight: "Ödnis",
+      beast: "Bestie",
+      beasts: "Bestie",
+      disease: "Seuche",
       wilds: "Wildnis",
       badland: "Ödlande",
       badlands: "Ödlande",
@@ -376,6 +380,7 @@ SIB_I18N.de = {
       or: "oder",
       at: "bei",
       from: "von",
+      each: "JEDEM",
     },
     infoTitle: {
       speed: "WANN",
@@ -389,6 +394,15 @@ SIB_I18N.de = {
       presence: "PRÄSENZ",
       innate: "PERMANENTE FÄHIGKEITEN",
       special: "SPEZIALREGELN",
+    },
+  },
+  // Grammatical forms of terms. A message asks for one as {slot:form}; a term
+  // with no entry here prints in its base form.
+  forms: {
+    // after "Gebiet mit" / "Gebiet ohne": the boards count Beasts in the plural
+    plural: {
+      beast: "Bestien",
+      beasts: "Bestien",
     },
   },
 };

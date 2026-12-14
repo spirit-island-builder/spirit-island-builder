@@ -96,6 +96,8 @@ SIB_I18N.hu = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": " +{num} kijátszható kártya ebben a fordulóban",
     "growthGainCardPlay.cardPlayThisTurn": " +{num} kijátszható kártya ebben a fordulóban",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "Kártyák visszavétele, amin van {iconTxt}",
@@ -182,6 +184,7 @@ SIB_I18N.hu = {
     // gain-range
     "gainRange.range": "+{num} távolság",
     "gainRange.on": " {txt} területre",
+    "gainRange.rangeOnEverything": "+{num} távolság everything területre",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn":

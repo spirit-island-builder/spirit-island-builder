@@ -60,6 +60,7 @@ export const iconNameFixtures = [
   "coastal",
   "inland-land",
   "coastal-land",
+  "invaders",
 
   // vocabulary: every element, card type, token and conjunction, singly and counted
   "sun",

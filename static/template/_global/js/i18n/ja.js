@@ -93,6 +93,8 @@ SIB_I18N.ja = {
     // growth-gain-card-play
     "growthGainCardPlay.cardPlaysThisTurn": " +{num} 今ターンのカードプレイ",
     "growthGainCardPlay.cardPlayThisTurn": " +{num} 今ターンのカードプレイ",
+    "gainCardPlay.cardPlaysPerTurn": "+{num} {cardPlays}/{turn}",
+    "gainCardPlay.cardPlayPerTurn": "+{num} {cardPlay}/{turn}",
 
     // reclaim-all
     "reclaimAll.reclaimAllCardsWith": "{iconTxt}を持つすべてのカードを回収",
@@ -177,6 +179,7 @@ SIB_I18N.ja = {
     // gain-range
     "gainRange.range": "+{num} 距離",
     "gainRange.on": " {txt}で",
+    "gainRange.rangeOnEverything": "+{num} 距離 everythingで",
 
     // growth-gain-range
     "growthGainRange.yourPowersGainRangeThisTurn": "今ターン、あなたのパワーは+{num}距離を得る",
