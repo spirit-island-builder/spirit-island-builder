@@ -140,6 +140,14 @@ They're both the examples served to users and the reference for what `generateHT
 - 14 template HTML files under `static/template/` load `_global/js/general.js`, which **does not exist** (the file
   is now `common.js`). Harmless in-app, since the preview iframe supplies its own `<head>` and ignores the
   template's — but those files are broken if opened standalone in a browser.
+- `<presence-tracks banner-links="e1-e2 e2-e3 e2-p3">` draws the track banner along chosen node-to-node links
+  (Finder, Serpent) instead of along each row. `board_front.js` ("Linked track banner") paints it on a canvas after
+  layout; only the links are saved (plus `banner-curved="true"` for a smooth curve through the nodes). Nodes are named by position (`e3` = third energy value), so anything that adds
+  or removes a track node must rename the links: `insertedNode`/`removedNode` in
+  `src/routes/spirit-board/track-banner-links.js`.
+- Track banners have four mutually exclusive modes in the editor (one banner for name and tracks, custom path,
+  per-track, combined image). The mode is editor state only: `generateHTML` writes just the active mode's
+  attributes and `readHTML` works the mode back out from them (`src/routes/spirit-board/track-banner-mode.js`).
 - Two `<style>`-based extension points in templates: `icon.custom1/2/3` background images for user-supplied icons.
 - Generated text is translated. The words live in `static/template/_global/js/i18n/<lang>.js`, one classic script per
   language, which every tab's `slot="head"` must load after `common.js` and before the renderer. Renderers call

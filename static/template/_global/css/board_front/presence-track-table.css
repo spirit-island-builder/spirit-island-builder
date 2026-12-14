@@ -219,6 +219,14 @@ track-banner-art.combined-track {
   height: 100%;
 }
 
+/* Painted along banner-links by drawLinkedTrackBanner: one picture the size of
+   the whole panel, already in place, so none of the centering above applies. */
+track-banner-art.linked-track {
+  display: block;
+  height: 100%;
+  transform: none;
+}
+
 /* ===== 5. Node core & subtext =====
    <presence-node><ring-icon>…</ring-icon><subtext/></presence-node>.
    The 130px ring box is the PRESENCE_NODE_HEIGHT contract in board_front.js. */

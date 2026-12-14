@@ -21,6 +21,18 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Custom Paths</strong> for presence tracks that
+          are not two straight rows, like Finder or Serpent. Under Spirit Name &amp; Artwork, click the
+          nodes you want joined on the board and your banner is drawn along those paths. The Tracks Vertical
+          Scale sets how wide the band is, and Curved bends the banner through the nodes instead of running
+          straight between them
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Banner art options are tidier: one banner for the name
+          and tracks by default, with separate vertical scales for each, and Custom Paths, Different
+          Banners and Combined Banner behind their own buttons
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> Many more <strong>Pre-Made Banners</strong> for the name
           and presence tracks — sun, frost, ocean, night sky, sand, embers, aurora, stone, crystal and
           more. The banner list can be filtered by color, texture or vibe

@@ -484,6 +484,18 @@
       return null;
     }
     placing = session;
+    const restoreScroll = bringPreviewIntoView();
+    try {
+      return await session.done;
+    } finally {
+      placing = null;
+      restoreScroll();
+    }
+  };
+
+  /** Scrolls the preview into the window for a session that dims the rest of
+   *  the page. Returns a function to call when the session ends. */
+  function bringPreviewIntoView() {
     // The page hides about 12px of horizontal overflow, so anything that
     // scrolls it sideways (scrollIntoView, a drag running off the edge)
     // shifts every menu left with no scrollbar to undo it. Scroll vertically
@@ -496,12 +508,32 @@
     } else if (box.bottom > window.innerHeight) {
       window.scrollBy(0, Math.min(box.top - 10, box.bottom - window.innerHeight + 10));
     }
-    try {
-      return await session.done;
-    } finally {
-      placing = null;
+    return () => {
       root.scrollLeft = scrollLeft;
-    }
+    };
+  }
+
+  /** A session some form section runs on the preview, shown the way hand
+   *  placement is: the rest of the page dimmed, a bar of instructions at the
+   *  bottom. Unlike hand placement, what happens on the board is the caller's
+   *  business. */
+  let focused = null;
+
+  /** Dim the page around the preview and show `title`, `hint` and `buttons`
+   *  ({label, kind, action}) in the bar, with a Done button after them.
+   *  `onEnd` runs when the session ends, however it ends. Returns the function
+   *  that ends it, or null if a session is already running. */
+  export const focusOn = ({ title, hint, buttons = [], onEnd = () => {} }) => {
+    if (placing || focused) return null;
+    const restoreScroll = bringPreviewIntoView();
+    const end = () => {
+      if (!focused) return;
+      focused = null;
+      restoreScroll();
+      onEnd();
+    };
+    focused = { title, hint, buttons, end };
+    return end;
   };
 
   export const writeGrowthAction = (action) => {
@@ -574,11 +606,23 @@
     <button class="button is-small is-light" on:click={() => placing.finish(false)}>Cancel</button>
   </div>
 {/if}
+{#if focused}
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <div class="hand-place-backdrop" on:click={focused.end} />
+  <div class="hand-place-bar">
+    <span class="hand-place-hint"><strong>{focused.title}</strong> {focused.hint}</span>
+    <button class="button is-small is-success" on:click={focused.end}>Done</button>
+    {#each focused.buttons as button}
+      <button class={"button is-small " + (button.kind || "is-light")} on:click={button.action}
+        >{button.label}</button>
+    {/each}
+  </div>
+{/if}
 <div
   {id}
   class={"preview-wrap " + classList}
   class:large
-  class:hand-placing={placing}
+  class:hand-placing={placing || focused}
   bind:this={wrapper}>
   <template bind:this={previewTemplate}>
     <html lang="en">

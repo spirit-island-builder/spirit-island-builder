@@ -151,7 +151,6 @@
     isClickable: true,
     nameAndArt: {
       isVisible: false,
-      isOneBanner: false,
       name: "",
       starlight: "",
       flipboard: "",
@@ -161,6 +160,8 @@
       artX: "",
       artY: "",
       bannerPath: "",
+      bannerScale: "",
+      trackBannerMode: "",
       combinedBannerPath: "",
       combinedBannerScaleH: "",
       combinedBannerScaleV: "",
@@ -220,6 +221,8 @@
       useMiddleNodes: false,
       note: "",
       customHeading: "",
+      bannerLinks: [],
+      bannerCurved: false,
       energyNodes: [
         {
           id: 0,

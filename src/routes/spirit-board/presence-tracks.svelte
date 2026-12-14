@@ -1,6 +1,15 @@
 <script>
   export let spiritBoard;
   import * as Lib from "../lib";
+  import { insertedNode, removedNode } from "./track-banner-links";
+
+  // Banner links name nodes by position, so they follow every add and remove.
+  function renameBannerLinks(change, track, number) {
+    const links = spiritBoard.presenceTrack.bannerLinks;
+    if (links?.length) {
+      spiritBoard.presenceTrack.bannerLinks = change(links, track, number);
+    }
+  }
   import AutoComplete from "$lib/auto-complete/index.svelte";
   import { iconValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
@@ -12,6 +21,7 @@
       id: spiritBoard.presenceTrack.energyNodes.length,
       effect: "",
     });
+    renameBannerLinks(insertedNode, "e", index + 2);
     //Set the focus to the new Node if it is visible.
     if (spiritBoard.presenceTrack.isVisible) {
       setTimeout(() => {
@@ -28,6 +38,7 @@
       id: spiritBoard.presenceTrack.playsNodes.length,
       effect: "",
     });
+    renameBannerLinks(insertedNode, "p", index + 2);
     //Set the focus to the new Node if it is visible.
     if (spiritBoard.presenceTrack.isVisible) {
       setTimeout(() => {
@@ -74,6 +85,7 @@
 
   function removeEnergyTrackNode(index) {
     spiritBoard.presenceTrack.energyNodes.splice(index, 1);
+    renameBannerLinks(removedNode, "e", index + 1);
     spiritBoard.presenceTrack.energyNodes.forEach((node, i) => {
       node.id = i;
     });
@@ -83,6 +95,7 @@
 
   function removePlaysTrackNode(index) {
     spiritBoard.presenceTrack.playsNodes.splice(index, 1);
+    renameBannerLinks(removedNode, "p", index + 1);
     spiritBoard.presenceTrack.playsNodes.forEach((node, i) => {
       node.id = i;
     });

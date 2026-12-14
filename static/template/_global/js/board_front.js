@@ -60,6 +60,7 @@ async function startMain() {
     dynamicResizing();
     addImages(board);
     addTrackBanners(board);
+    await drawLinkedTrackBanner(board);
     tagSectionHeadings();
     addCustomOverlayImages(board);
     // Last, so it is on top of everything above (see board-frame in layout.css).
@@ -288,6 +289,567 @@ function addGrowthTrackBanners(board) {
     banner.style.left = -leftOverhang + "px";
     banner.style.width = trackRect.width + leftOverhang + "px";
   });
+}
+
+// ===== Linked track banner =====
+// For tracks that are not two straight rows (Serpent, Finder):
+//
+//   <presence-tracks banner-links="e1-e2 e2-e3 e3-p3 ...">
+//
+// Each link joins two presence nodes: e<n> / p<n> is the nth value of the
+// energy / card-play track, counting from 1 and counting middle() values. A
+// track's first node, once linked, also gets a run in from the left edge of
+// the panel, which is where a straight banner starts. With links present the
+// track banner is not stretched over a row: it is painted along the links, on
+// a canvas, once the nodes have been laid out. The image comes from the first
+// banner set of presence-tracks, energy-track and card-play-track, and that
+// element's banner-v-scale sets the band's width.
+//
+// banner-curved="true" bends the banner through the nodes in one smooth curve
+// instead of running straight from each node to the next.
+//
+// Only the links are saved. The picture is redrawn from where the nodes land.
+
+// The banner image's full height covers this many px at 100% scale — the
+// height of a straight track's <track-banner-art>.
+const LINKED_BANNER_BAND = 130;
+// Canvas pixels per board pixel, so the banner stays sharp in a 2x export.
+const LINKED_BANNER_PX = 2;
+// A banner runs straight on through a node only if it turns less than this
+// many degrees there; otherwise the two links are separate strokes.
+const LINKED_BANNER_MAX_TURN = 80;
+// A curved banner rounds a corner off, so it can take a sharper one.
+const LINKED_BANNER_MAX_TURN_CURVED = 120;
+// A curve is painted as straight pieces about this many board px long.
+const LINKED_BANNER_CURVE_STEP = 8;
+// How far, in board px, a stroke runs past a node that nothing else links to.
+const LINKED_BANNER_DEAD_END = 30;
+
+// What buildPresenceTracks found for this render: {src, scale, links, curved},
+// or null.
+let _linkedBanner = null;
+// The last picture drawn. A form edit re-renders the whole board, and most
+// edits leave the nodes, the links and the image where they were.
+const _linkedBannerCache = { key: "", url: "" };
+
+// "e1-e2 e2-p3" -> [["e1","e2"],["e2","p3"]]. Anything malformed is dropped.
+function parseBannerLinks(text) {
+  const seen = new Set();
+  const links = [];
+  (text || "").split(/\s+/).forEach((link) => {
+    const ends = link.split("-");
+    if (ends.length !== 2 || !ends.every((end) => /^[ep][1-9]\d*$/.test(end))) {
+      return;
+    }
+    const [a, b] = ends;
+    if (a === b || seen.has(`${a}-${b}`) || seen.has(`${b}-${a}`)) {
+      return;
+    }
+    seen.add(`${a}-${b}`);
+    links.push([a, b]);
+  });
+  return links;
+}
+
+// Read before buildPresenceTracks replaces the track templates with the table.
+function _linkedBannerSource(presenceTable) {
+  const links = parseBannerLinks(presenceTable.getAttribute("banner-links"));
+  if (!links.length) {
+    return null;
+  }
+  const templates = [
+    presenceTable,
+    presenceTable.getElementsByTagName("energy-track")[0],
+    presenceTable.getElementsByTagName("card-play-track")[0],
+  ];
+  for (const template of templates) {
+    const src = template ? template.getAttribute("banner") : "";
+    if (src && src !== "null") {
+      return {
+        src,
+        scale: template.getAttribute("banner-v-scale") || "",
+        links,
+        curved: presenceTable.getAttribute("banner-curved") === "true",
+      };
+    }
+  }
+  return null;
+}
+
+// banner-v-scale as a share of LINKED_BANNER_BAND: "50%" -> 0.5, "65" (px) -> 0.5.
+function _linkedBannerWidth(scale) {
+  const number = parseFloat(scale);
+  if (!(number > 0)) {
+    return 1;
+  }
+  const width = /%\s*$/.test(scale) ? number / 100 : number / LINKED_BANNER_BAND;
+  return Math.min(3, Math.max(0.1, width));
+}
+
+// Where the presence nodes are, relative to <presence-tracks>, under the names
+// banner-links uses. The editor draws its link picker from this too.
+/* exported getTrackBannerLayout */
+function getTrackBannerLayout() {
+  const presenceTracks = document.getElementsByTagName("presence-tracks")[0];
+  if (!presenceTracks) {
+    return null;
+  }
+  const origin = presenceTracks.getBoundingClientRect();
+  const nodes = {};
+  [
+    ["energy-track", "e"],
+    ["plays-track", "p"],
+  ].forEach(([rowId, prefix]) => {
+    const row = document.getElementById(rowId);
+    if (!row) {
+      return;
+    }
+    Array.from(row.getElementsByTagName("presence-node")).forEach((node, i) => {
+      const ring = node.getElementsByTagName("ring-icon")[0] || node;
+      const rect = ring.getBoundingClientRect();
+      nodes[prefix + (i + 1)] = {
+        x: rect.left + rect.width / 2 - origin.left,
+        y: rect.top + rect.height / 2 - origin.top,
+      };
+    });
+  });
+  return { width: origin.width, height: origin.height, nodes };
+}
+
+async function drawLinkedTrackBanner(board) {
+  const art = board.querySelector("track-banner-art.linked-track");
+  if (!art || !_linkedBanner) {
+    return;
+  }
+  const presenceTracks = board.getElementsByTagName("presence-tracks")[0];
+  presenceTracks.appendChild(art);
+  const layout = getTrackBannerLayout();
+
+  // Links name nodes; the strokes need points.
+  const points = [];
+  const pointOf = new Map();
+  const pointFor = (name) => {
+    const node = layout.nodes[name];
+    if (!node) {
+      return -1; // a link to a node the track no longer has
+    }
+    if (!pointOf.has(name)) {
+      pointOf.set(name, points.length);
+      points.push([node.x, node.y]);
+    }
+    return pointOf.get(name);
+  };
+  const edges = [];
+  _linkedBanner.links.forEach(([a, b]) => {
+    const from = pointFor(a);
+    const to = pointFor(b);
+    if (from >= 0 && to >= 0) {
+      edges.push([from, to]);
+    }
+  });
+  // A straight banner starts flush with the panel's left edge, so a linked one
+  // does too: each track's first node is joined to a point level with it and
+  // off the left side.
+  ["e1", "p1"].forEach((first) => {
+    if (pointOf.has(first)) {
+      points.push([-LINKED_BANNER_BAND, layout.nodes[first].y]);
+      edges.push([points.length - 1, pointOf.get(first)]);
+    }
+  });
+  if (!edges.length || !(layout.width > 0) || !(layout.height > 0)) {
+    art.remove();
+    return;
+  }
+
+  const width = _linkedBannerWidth(_linkedBanner.scale);
+  const key = JSON.stringify([
+    _linkedBanner.src,
+    _linkedBanner.curved,
+    width,
+    layout.width,
+    layout.height,
+    points,
+    edges,
+  ]);
+  if (_linkedBannerCache.key !== key) {
+    try {
+      const texture = await _loadLinkedBannerTexture(_linkedBanner.src);
+      const canvas = _paintLinkedBanner(texture, points, edges, {
+        width,
+        curved: _linkedBanner.curved,
+        boardWidth: layout.width,
+        boardHeight: layout.height,
+      });
+      _linkedBannerCache.url = canvas.toDataURL("image/png");
+      _linkedBannerCache.key = key;
+    } catch (error) {
+      // The image did not load, or it is from another site and may not be read.
+      console.warn("Linked track banner could not be drawn:", error);
+      art.remove();
+      return;
+    }
+  }
+  const image = art.getElementsByTagName("img")[0];
+  image.src = _linkedBannerCache.url;
+  if (image.decode) {
+    await image.decode().catch(() => {});
+  }
+}
+
+// The banner image as premultiplied floats, no taller than the band it fills.
+async function _loadLinkedBannerTexture(src) {
+  const image = new Image();
+  // Saved files often point at spiritislandbuilder.com, which is another site
+  // when the builder runs anywhere else. A canvas may only read such an image
+  // back if it was fetched with CORS (the site allows that).
+  if (!/^(data|blob):/i.test(src)) {
+    image.crossOrigin = "anonymous";
+  }
+  image.src = src;
+  await image.decode();
+  const maxHeight = LINKED_BANNER_BAND * LINKED_BANNER_PX;
+  const shrink = Math.min(1, maxHeight / image.naturalHeight);
+  const w = Math.max(2, Math.round(image.naturalWidth * shrink));
+  const h = Math.max(2, Math.round(image.naturalHeight * shrink));
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const context = canvas.getContext("2d");
+  context.drawImage(image, 0, 0, w, h);
+  const bytes = context.getImageData(0, 0, w, h).data;
+  const d = new Float32Array(bytes.length);
+  for (let i = 0; i < bytes.length; i += 4) {
+    const alpha = bytes[i + 3] / 255;
+    d[i] = (bytes[i] / 255) * alpha;
+    d[i + 1] = (bytes[i + 1] / 255) * alpha;
+    d[i + 2] = (bytes[i + 2] / 255) * alpha;
+    d[i + 3] = alpha;
+  }
+  return { w, h, d };
+}
+
+// Groups links into strokes. At every point its links are paired off by
+// smallest turn, so a banner carries straight on where it can and only the
+// leftover links end there. Returns lists of point indexes.
+function _linkedBannerChains(points, edges, maxTurn) {
+  const linksAt = points.map(() => []);
+  edges.forEach(([a, b], e) => {
+    linksAt[a].push(e);
+    linksAt[b].push(e);
+  });
+  const farEnd = (e, n) => (edges[e][0] === n ? edges[e][1] : edges[e][0]);
+  const onward = edges.map(() => ({})); // onward[e][n]: the link e continues as, through n
+  points.forEach((point, n) => {
+    const pairs = [];
+    for (let i = 0; i < linksAt[n].length; i++) {
+      for (let j = i + 1; j < linksAt[n].length; j++) {
+        const from = points[farEnd(linksAt[n][i], n)];
+        const to = points[farEnd(linksAt[n][j], n)];
+        const angleIn = Math.atan2(point[1] - from[1], point[0] - from[0]);
+        const angleOut = Math.atan2(to[1] - point[1], to[0] - point[0]);
+        let turn = Math.abs(angleOut - angleIn);
+        if (turn > Math.PI) {
+          turn = 2 * Math.PI - turn;
+        }
+        pairs.push([(turn * 180) / Math.PI, linksAt[n][i], linksAt[n][j]]);
+      }
+    }
+    pairs.sort((a, b) => a[0] - b[0]);
+    const paired = new Set();
+    pairs.forEach(([turn, e1, e2]) => {
+      if (turn > maxTurn || paired.has(e1) || paired.has(e2)) {
+        return;
+      }
+      paired.add(e1).add(e2);
+      onward[e1][n] = e2;
+      onward[e2][n] = e1;
+    });
+  });
+  const used = edges.map(() => false);
+  const follow = (e, n) => {
+    const passed = [];
+    while (onward[e][n] !== undefined && !used[onward[e][n]]) {
+      e = onward[e][n];
+      used[e] = true;
+      n = farEnd(e, n);
+      passed.push(n);
+    }
+    return passed;
+  };
+  const chains = [];
+  edges.forEach(([a, b], e) => {
+    if (used[e]) {
+      return;
+    }
+    used[e] = true;
+    const ahead = follow(e, b);
+    const behind = follow(e, a);
+    chains.push([...behind.reverse(), a, b, ...ahead]);
+  });
+  return chains;
+}
+
+// A stroke's points with a smooth curve run through them: the same points,
+// with more in between, about `step` apart. A centripetal Catmull-Rom spline,
+// which passes through every point and does not loop or overshoot at a tight
+// corner. A stroke's two ends leave in a straight line.
+function _linkedBannerCurve(path, step) {
+  if (path.length < 3) {
+    return path;
+  }
+  const mirrored = (about, point) => [2 * about[0] - point[0], 2 * about[1] - point[1]];
+  const through = [
+    mirrored(path[0], path[1]),
+    ...path,
+    mirrored(path[path.length - 1], path[path.length - 2]),
+  ];
+  const knot = (a, b) => Math.max(1e-6, Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])));
+  const mix = (a, b, ta, tb, t) => [
+    (a[0] * (tb - t) + b[0] * (t - ta)) / (tb - ta),
+    (a[1] * (tb - t) + b[1] * (t - ta)) / (tb - ta),
+  ];
+  const curve = [path[0]];
+  for (let i = 1; i < through.length - 2; i++) {
+    const [p0, p1, p2, p3] = [through[i - 1], through[i], through[i + 1], through[i + 2]];
+    const t0 = 0;
+    const t1 = t0 + knot(p0, p1);
+    const t2 = t1 + knot(p1, p2);
+    const t3 = t2 + knot(p2, p3);
+    const pieces = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step));
+    for (let piece = 1; piece < pieces; piece++) {
+      const t = t1 + ((t2 - t1) * piece) / pieces;
+      const a1 = mix(p0, p1, t0, t1, t);
+      const a2 = mix(p1, p2, t1, t2, t);
+      const a3 = mix(p2, p3, t2, t3, t);
+      const b1 = mix(a1, a2, t0, t2, t);
+      const b2 = mix(a2, a3, t1, t3, t);
+      curve.push(mix(b1, b2, t1, t2, t));
+    }
+    curve.push(p2);
+  }
+  return curve;
+}
+
+// One stroke as line segments, each knowing how far along the stroke it starts.
+function _linkedBannerStroke(path, extendStart, extendEnd, margin) {
+  const beyond = (from, to, by) => {
+    const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+    return [to[0] + ((to[0] - from[0]) / length) * by, to[1] + ((to[1] - from[1]) / length) * by];
+  };
+  // +1 so both ends have a segment to project past, even when not extended
+  const full = [
+    beyond(path[1], path[0], extendStart + 1),
+    ...path,
+    beyond(path[path.length - 2], path[path.length - 1], extendEnd + 1),
+  ];
+  const segments = [];
+  let along = 0;
+  for (let i = 0; i < full.length - 1; i++) {
+    const [ax, ay] = full[i];
+    const [bx, by] = full[i + 1];
+    const length = Math.hypot(bx - ax, by - ay);
+    if (length < 1e-6) {
+      continue;
+    }
+    segments.push({ ax, ay, dx: (bx - ax) / length, dy: (by - ay) / length, length, along });
+    along += length;
+  }
+  const xs = full.map((point) => point[0]);
+  const ys = full.map((point) => point[1]);
+  return {
+    segments,
+    length: along,
+    left: Math.min(...xs) - margin,
+    top: Math.min(...ys) - margin,
+    right: Math.max(...xs) + margin,
+    bottom: Math.max(...ys) + margin,
+  };
+}
+
+// Paints one stroke into `out` (straight-alpha RGBA bytes). Every pixel finds
+// its nearest point on the stroke — how far along, how far across — and reads
+// the banner image there, so the image runs along the path and its own brushed
+// edge becomes the path's edge. The image's ends are skipped: its middle is
+// read back and forth. The stroke's own ends fade out in a round cap.
+function _paintLinkedBannerStroke(out, outW, outH, stroke, texture, offset, band, width) {
+  const perTexel = band / texture.h; // canvas px per image px, along the stroke
+  const perTexelAcross = perTexel * width; // ...and across it
+  const start = texture.w * 0.12;
+  const span = texture.w * 0.7;
+  const radius = (band * width) / 2;
+  const last = stroke.segments.length - 1;
+  const x0 = Math.max(0, Math.floor(stroke.left));
+  const x1 = Math.min(outW, Math.ceil(stroke.right));
+  const y0 = Math.max(0, Math.floor(stroke.top));
+  const y1 = Math.min(outH, Math.ceil(stroke.bottom));
+  const data = texture.d;
+
+  // A curved stroke is a lot of segments, and most are nowhere near any one
+  // pixel: sort them into squares of the canvas by which they could reach.
+  const cell = 64;
+  const columns = Math.max(1, Math.ceil((x1 - x0) / cell));
+  const rows = Math.max(1, Math.ceil((y1 - y0) / cell));
+  const within = Array.from({ length: columns * rows }, () => []);
+  const column = (x) => Math.min(columns - 1, Math.max(0, Math.floor((x - x0) / cell)));
+  const row = (y) => Math.min(rows - 1, Math.max(0, Math.floor((y - y0) / cell)));
+  stroke.segments.forEach((segment, i) => {
+    const bx = segment.ax + segment.dx * segment.length;
+    const by = segment.ay + segment.dy * segment.length;
+    const reach = radius + 1;
+    for (
+      let r = row(Math.min(segment.ay, by) - reach);
+      r <= row(Math.max(segment.ay, by) + reach);
+      r++
+    ) {
+      for (
+        let c = column(Math.min(segment.ax, bx) - reach);
+        c <= column(Math.max(segment.ax, bx) + reach);
+        c++
+      ) {
+        within[r * columns + c].push(i);
+      }
+    }
+  });
+
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      let nearest = Infinity;
+      let index = 0;
+      const candidates = within[row(y) * columns + column(x)];
+      for (let k = 0; k < candidates.length; k++) {
+        const i = candidates[k];
+        const segment = stroke.segments[i];
+        const rx = x - segment.ax;
+        const ry = y - segment.ay;
+        const t = Math.min(segment.length, Math.max(0, rx * segment.dx + ry * segment.dy));
+        const ex = rx - segment.dx * t;
+        const ey = ry - segment.dy * t;
+        const distance = ex * ex + ey * ey;
+        if (distance < nearest) {
+          nearest = distance;
+          index = i;
+        }
+      }
+      if (nearest > radius * radius) {
+        continue;
+      }
+      const segment = stroke.segments[index];
+      const rx = x - segment.ax;
+      const ry = y - segment.ay;
+      let t = rx * segment.dx + ry * segment.dy;
+      let past = 0;
+      if (index === 0 && t < 0) {
+        past = -t;
+      } else if (index === last && t > segment.length) {
+        past = t - segment.length;
+      } else {
+        t = Math.min(segment.length, Math.max(0, t));
+      }
+      let across = rx * segment.dy - ry * segment.dx;
+      // On the outside of a corner the nearest point is the corner itself, so
+      // the distance is the one to that point, not to either segment's line.
+      if (!past) {
+        across = Math.sign(across) * Math.sqrt(nearest);
+      }
+      let cap = (Math.hypot(past, across) - 0.7 * radius) / (0.3 * radius);
+      cap = Math.min(1, Math.max(0, cap));
+      cap = 1 - cap * cap * (3 - 2 * cap);
+      if (cap <= 0) {
+        continue;
+      }
+
+      let u = ((segment.along + t) / perTexel + offset) % (2 * span);
+      if (u < 0) {
+        u += 2 * span;
+      }
+      if (u > span) {
+        u = 2 * span - u;
+      }
+      const tx = start + u;
+      const ty = texture.h / 2 - across / perTexelAcross;
+      if (tx < 0 || ty < 0 || tx > texture.w - 1 || ty > texture.h - 1) {
+        continue;
+      }
+      const tx0 = Math.floor(tx);
+      const ty0 = Math.floor(ty);
+      const tx1 = Math.min(tx0 + 1, texture.w - 1);
+      const ty1 = Math.min(ty0 + 1, texture.h - 1);
+      const fx = tx - tx0;
+      const fy = ty - ty0;
+      const i00 = (ty0 * texture.w + tx0) * 4;
+      const i10 = (ty0 * texture.w + tx1) * 4;
+      const i01 = (ty1 * texture.w + tx0) * 4;
+      const i11 = (ty1 * texture.w + tx1) * 4;
+      const w00 = (1 - fx) * (1 - fy) * cap;
+      const w10 = fx * (1 - fy) * cap;
+      const w01 = (1 - fx) * fy * cap;
+      const w11 = fx * fy * cap;
+      const alpha =
+        data[i00 + 3] * w00 + data[i10 + 3] * w10 + data[i01 + 3] * w01 + data[i11 + 3] * w11;
+      if (alpha <= 0) {
+        continue;
+      }
+
+      // this stroke over whatever earlier strokes left here
+      const o = (y * outW + x) * 4;
+      const under = (out[o + 3] / 255) * (1 - alpha);
+      const total = alpha + under;
+      for (let c = 0; c < 3; c++) {
+        const color =
+          data[i00 + c] * w00 + data[i10 + c] * w10 + data[i01 + c] * w01 + data[i11 + c] * w11;
+        out[o + c] = ((color + (out[o + c] / 255) * under) / total) * 255;
+      }
+      out[o + 3] = total * 255;
+    }
+  }
+}
+
+function _paintLinkedBanner(texture, points, edges, { width, curved, boardWidth, boardHeight }) {
+  const px = LINKED_BANNER_PX;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(boardWidth * px);
+  canvas.height = Math.ceil(boardHeight * px);
+  const context = canvas.getContext("2d");
+  const picture = context.createImageData(canvas.width, canvas.height);
+  const band = LINKED_BANNER_BAND * px;
+  const scaled = points.map(([x, y]) => [x * px, y * px]);
+
+  const linkCount = points.map(() => 0);
+  edges.forEach(([a, b]) => {
+    linkCount[a]++;
+    linkCount[b]++;
+  });
+  // A stroke that ends where others pass stops inside that node; one that ends
+  // the track runs a little past its last node, as a straight banner does.
+  const extend = (n) => (linkCount[n] === 1 ? LINKED_BANNER_DEAD_END * px : 0);
+  const maxTurn = curved ? LINKED_BANNER_MAX_TURN_CURVED : LINKED_BANNER_MAX_TURN;
+  _linkedBannerChains(scaled, edges, maxTurn)
+    .map((chain) => {
+      const path = chain.map((n) => scaled[n]);
+      return _linkedBannerStroke(
+        curved ? _linkedBannerCurve(path, LINKED_BANNER_CURVE_STEP * px) : path,
+        extend(chain[0]),
+        extend(chain[chain.length - 1]),
+        band / 2 + 2
+      );
+    })
+    // short branches first, so the long runs lie unbroken on top of them
+    .sort((a, b) => a.length - b.length)
+    .forEach((stroke, i) => {
+      _paintLinkedBannerStroke(
+        picture.data,
+        canvas.width,
+        canvas.height,
+        stroke,
+        texture,
+        // each stroke starts somewhere else in the image, so rows do not match
+        i * texture.w * 0.27,
+        band,
+        width
+      );
+    });
+  context.putImageData(picture, 0, 0);
+  return canvas;
 }
 
 // escapeHTML() and attrHTML() live in common.js (shared with the other renderers).
@@ -1832,6 +2394,7 @@ function buildPresenceTracks() {
   }
   const board = document.querySelectorAll("board")[0];
   const presenceTable = board.getElementsByTagName("presence-tracks")[0];
+  _linkedBanner = _linkedBannerSource(presenceTable);
 
   // Allow custom heading name
   let customNameText = presenceTable.getAttribute("customname")
@@ -1855,7 +2418,21 @@ function buildPresenceTracks() {
 
   //detect combined-banners
   const combinedBanner = presenceTable.getAttribute("banner");
-  if (combinedBanner && combinedBanner !== "null") {
+  if (_linkedBanner) {
+    // The banner is painted along banner-links instead (drawLinkedTrackBanner),
+    // so the straight art the track writers parked on <board> gives way to an
+    // empty picture for it to fill.
+    Array.from(board.children)
+      .filter((el) => el.matches("track-banner-art.energy-track, track-banner-art.plays-track"))
+      .forEach((el) => el.remove());
+    const linkedArt = document.createElement("track-banner-art");
+    linkedArt.classList.add("linked-track");
+    const linkedImage = document.createElement("img");
+    linkedImage.setAttribute("alt", "");
+    linkedArt.appendChild(linkedImage);
+    board.appendChild(linkedArt);
+    presenceTable.removeAttribute("banner");
+  } else if (combinedBanner && combinedBanner !== "null") {
     // Prepare banner
     if (DEBUG) {
       console.log("preparing combined banner");
