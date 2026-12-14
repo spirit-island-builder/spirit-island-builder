@@ -326,8 +326,9 @@ const LINKED_BANNER_MAX_TURN = 80;
 const LINKED_BANNER_MAX_TURN_CURVED = 120;
 // A curve is painted as straight pieces about this many board px long.
 const LINKED_BANNER_CURVE_STEP = 8;
-// How far, in board px, a stroke runs past a node that nothing else links to.
-const LINKED_BANNER_DEAD_END = 30;
+// At a node nothing else links to, the banner ends as a straight one does:
+// fading out over the node, and gone this many board px past its centre.
+const LINKED_BANNER_DEAD_END = 24;
 
 // What buildPresenceTracks found for this render: {src, scale, links, curved,
 // noEdge}, or null.
@@ -643,6 +644,40 @@ function _linkedBannerCurve(path, step) {
 
 // One stroke as line segments, each knowing how far along the stroke it starts.
 function _linkedBannerStroke(path, extendStart, extendEnd, margin) {
+  // A negative extension stops the stroke short of its last point instead:
+  // that much is taken off the end, though never more than 45% of the stroke
+  // from either end, so that a short one keeps a middle.
+  const shortened = (points, by) => {
+    const kept = points.slice();
+    let left = by;
+    while (left > 0 && kept.length > 1) {
+      const end = kept[kept.length - 1];
+      const before = kept[kept.length - 2];
+      const length = Math.hypot(end[0] - before[0], end[1] - before[1]);
+      if (length > left) {
+        const share = (length - left) / length;
+        kept[kept.length - 1] = [
+          before[0] + (end[0] - before[0]) * share,
+          before[1] + (end[1] - before[1]) * share,
+        ];
+        break;
+      }
+      left -= length;
+      kept.pop();
+    }
+    return kept;
+  };
+  if (extendStart < 0 || extendEnd < 0) {
+    let total = 0;
+    for (let i = 1; i < path.length; i++) {
+      total += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
+    }
+    const most = total * 0.45;
+    path = shortened(path, Math.min(most, Math.max(0, -extendEnd)));
+    path = shortened(path.reverse(), Math.min(most, Math.max(0, -extendStart))).reverse();
+    extendStart = Math.max(0, extendStart);
+    extendEnd = Math.max(0, extendEnd);
+  }
   const beyond = (from, to, by) => {
     const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
     return [to[0] + ((to[0] - from[0]) / length) * by, to[1] + ((to[1] - from[1]) / length) * by];
@@ -762,7 +797,11 @@ function _paintLinkedBannerStroke(out, outW, outH, stroke, texture, offset, band
       if (!past) {
         across = Math.sign(across) * Math.sqrt(nearest);
       }
-      let cap = (Math.hypot(past, across) - 0.7 * radius) / (0.3 * radius);
+      // Along the stroke the outer 30% of the band fades out. Past its end the
+      // fade starts further in, the further past, which takes the corners off
+      // and leaves the end round, not blunt.
+      const solid = (0.7 - 0.3 * Math.min(1, past / (0.5 * radius))) * radius;
+      let cap = (Math.hypot(past, across) - solid) / (radius - solid);
       cap = Math.min(1, Math.max(0, cap));
       cap = 1 - cap * cap * (3 - 2 * cap);
       if (cap <= 0) {
@@ -830,9 +869,12 @@ function _paintLinkedBanner(texture, points, edges, { width, curved, boardWidth,
     linkCount[a]++;
     linkCount[b]++;
   });
-  // A stroke that ends where others pass stops inside that node; one that ends
-  // the track runs a little past its last node, as a straight banner does.
-  const extend = (n) => (linkCount[n] === 1 ? LINKED_BANNER_DEAD_END * px : 0);
+  // A stroke that ends where others pass stops at that node's centre, and its
+  // round cap is hidden under them. One that ends the track is cut short of
+  // its last node by enough that the cap, which reaches half a band's width
+  // past the stroke's end, has faded out just past the node's centre.
+  const capReach = (band * width) / 2;
+  const extend = (n) => (linkCount[n] === 1 ? LINKED_BANNER_DEAD_END * px - capReach : 0);
   const maxTurn = curved ? LINKED_BANNER_MAX_TURN_CURVED : LINKED_BANNER_MAX_TURN;
   _linkedBannerChains(scaled, edges, maxTurn)
     .map((chain) => {
