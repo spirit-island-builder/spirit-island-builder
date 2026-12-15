@@ -372,10 +372,9 @@
     gap: 8px;
   }
   .card-button {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 6px 8px 4px;
+    position: relative;
+    display: block;
+    padding: 3px;
     border: 1px solid var(--g-line);
     border-radius: 6px;
     background: var(--g-surface);
@@ -394,6 +393,7 @@
   /* Two layers: the art, over the section's background (the presence-track
      parchment for banners) when it names one. */
   .card-button .art {
+    display: block;
     height: 48px;
     border-radius: 4px;
     background-color: #e8c35a;
@@ -401,8 +401,23 @@
     background-position: center, left top;
     background-size: 96% 78%, cover;
   }
+  /* The name sits on the art, white with a black outline, so a card is only as
+     tall as its banner. */
   .card-button .name {
-    font-size: 0.8rem;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    color: #fff;
+    font-size: 0.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    text-shadow: -1px -1px 0 #000, 0 -1px 0 #000, 1px -1px 0 #000, -1px 0 0 #000, 1px 0 0 #000,
+      -1px 1px 0 #000, 0 1px 0 #000, 1px 1px 0 #000, 0 0 3px #000;
+    pointer-events: none;
   }
   .none {
     margin-top: 1rem;
