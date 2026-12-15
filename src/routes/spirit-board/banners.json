@@ -460,6 +460,132 @@
           "texture": ["sky"],
           "vibe": ["calm", "bright", "cold"]
         }
+      },
+      {
+        "name": "Serpent Ribcage",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-ribcage.png",
+        "tags": {
+          "color": ["white", "brown"],
+          "texture": ["bone", "animal"],
+          "vibe": ["eerie", "dark"]
+        }
+      },
+      {
+        "name": "Spiderweb",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-spiderweb.png",
+        "tags": {
+          "color": ["black", "white", "purple"],
+          "texture": ["web"],
+          "vibe": ["eerie", "dark"]
+        }
+      },
+      {
+        "name": "Golden Treasure",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-treasure.png",
+        "tags": {
+          "color": ["gold", "multicolor"],
+          "texture": ["metal", "crystal", "sparkle"],
+          "vibe": ["bright", "warm"]
+        }
+      },
+      {
+        "name": "Piles of Gold",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-goldpiles.png",
+        "tags": {
+          "color": ["gold", "yellow"],
+          "texture": ["metal"],
+          "vibe": ["bright", "warm"]
+        }
+      },
+      {
+        "name": "Serpent Scales",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-snakescales.png",
+        "tags": {
+          "color": ["green", "black"],
+          "texture": ["scales", "animal"],
+          "vibe": ["natural", "fierce"]
+        }
+      },
+      {
+        "name": "Honeycomb",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-honeycomb.png",
+        "tags": {
+          "color": ["gold", "orange", "yellow"],
+          "texture": ["pattern", "organic"],
+          "vibe": ["warm", "bright", "natural"]
+        }
+      },
+      {
+        "name": "Mycelium",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-mycelium.png",
+        "tags": {
+          "color": ["white", "black", "teal"],
+          "texture": ["organic", "web"],
+          "vibe": ["eerie", "mystical", "dark"]
+        }
+      },
+      {
+        "name": "Rain",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-rain.png",
+        "tags": {
+          "color": ["gray", "blue"],
+          "texture": ["water", "sky"],
+          "vibe": ["calm", "cold", "dark"]
+        }
+      },
+      {
+        "name": "Stained Glass",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-stainedglass.png",
+        "tags": {
+          "color": ["multicolor"],
+          "texture": ["crystal", "pattern"],
+          "vibe": ["bright", "mystical"]
+        }
+      },
+      {
+        "name": "Bubbles",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-bubbles.png",
+        "tags": {
+          "color": ["teal", "blue"],
+          "texture": ["water"],
+          "vibe": ["calm", "bright"]
+        }
+      },
+      {
+        "name": "Fireflies",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-fireflies.png",
+        "tags": {
+          "color": ["green", "yellow", "black"],
+          "texture": ["sparkle", "animal"],
+          "vibe": ["mystical", "calm", "dark"]
+        }
+      },
+      {
+        "name": "Tentacle",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-tentacle.png",
+        "tags": {
+          "color": ["purple", "pink", "red"],
+          "texture": ["animal", "organic"],
+          "vibe": ["eerie", "fierce"]
+        }
+      },
+      {
+        "name": "Constellations: Navy Web",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-constellations5.png",
+        "tags": {
+          "color": ["blue", "black", "white"],
+          "texture": ["sky", "sparkle", "pattern"],
+          "vibe": ["mystical", "dark", "calm"]
+        }
+      },
+      {
+        "name": "Constellations: Milky Clusters",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-constellations8.png",
+        "tags": {
+          "color": ["purple", "blue", "black"],
+          "texture": ["sky", "sparkle", "pattern"],
+          "vibe": ["mystical", "dark", "calm"]
+        }
       }
     ]
   }
