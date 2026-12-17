@@ -16,7 +16,12 @@
     "testGrowthUpdate": "node tests/growth/run.js --update",
     "testPresence": "node tests/presence/run.js",
     "testPresenceUpdate": "node tests/presence/run.js --update",
-    "testSanitize": "node tests/sanitize/run.js"
+    "testSanitize": "node tests/sanitize/run.js",
+    "testI18n": "node tests/i18n/run.js",
+    "testI18nUpdate": "node tests/i18n/run.js --update",
+    "checkI18n": "node tests/i18n/check-catalogs.js",
+    "testComponents": "node tests/components/run.js",
+    "testComponentsUpdate": "node tests/components/run.js --update"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^2.0.1",

@@ -541,10 +541,15 @@
         // for-image-download turns a landscape card clockwise; "profile" turns
         // the back counter-clockwise. On the other side of the sheet that is
         // the turn that puts the back's top edge behind its front's top edge.
-        // Side by side on one sheet, the back turns the same way as the front.
+        // Stacked on one sheet, the back turns the same way as the front.
         exportClasses.push([backElement, mode === "stacked" ? "for-image-download" : "profile"]);
       }
     }
+    // Stacked, a fold between front and back keeps sideways directions, so
+    // the back's top edge has to point right, like a turned landscape front's.
+    // for-image-download does that; a back that is already "profile" (first
+    // part portrait) points left instead and needs a half turn.
+    const stackedBackTurn = aspect.aspectEffects[0]?.profile ? 180 : 0;
     const previewDoc = document.getElementById("preview-iframe").contentWindow.document;
     const changed = exportClasses
       .map(([name, className]) => [previewDoc.querySelector(name), className])
@@ -560,7 +565,8 @@
         mode,
         w,
         h,
-        gap
+        gap,
+        stackedBackTurn
       );
     } finally {
       changed.forEach(([element, className]) => element.classList.remove(className));
@@ -596,6 +602,15 @@
         <link href="/template/_global/css/global.css" rel="stylesheet" />
         <link href="/template/_global/css/aspect.css" rel="stylesheet" />
         <script type="text/javascript" src="/template/_global/js/common.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/en.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/fr.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/de.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/pl.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ar.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/zh.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/hu.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ko.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ja.js"></script>
         <script type="text/javascript" src="/template/_global/js/board_front.js"></script>
         <script type="text/javascript" src="/template/_global/js/aspect.js"></script>
       </svelte:fragment>

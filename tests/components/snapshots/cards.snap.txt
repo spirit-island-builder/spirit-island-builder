@@ -1,0 +1,1043 @@
+=== MyPowerCard/Examples_PowerCards.html [en]
+Examples
+1
+Devouring Ants
+SPEED
+RANGE
+TARGET LAND
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+SPEED
+RANGE
+TARGET
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+SPEED
+RANGE
+TARGET LAND
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+SPEED
+RANGE
+TARGET LAND
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [de]
+Examples
+1
+Devouring Ants
+WANN
+WIE WEIT
+WO
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+WANN
+WIE WEIT
+WEN
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+HAST DU ...
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+WANN
+WIE WEIT
+WO
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+WANN
+WIE WEIT
+WO
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+HAST DU ...
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [pl]
+Examples
+1
+Devouring Ants
+SZYBKOŚĆ
+ZASIĘG
+CEL (KRAINA)
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+SZYBKOŚĆ
+ZASIĘG
+CEL
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+JEŚLI MASZ
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+SZYBKOŚĆ
+ZASIĘG
+CEL (KRAINA)
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+SZYBKOŚĆ
+ZASIĘG
+CEL (KRAINA)
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+JEŚLI MASZ
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [fr]
+Examples
+1
+Devouring Ants
+VITESSE
+PORTEE
+REGION CIBLE
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+VITESSE
+PORTEE
+CIBLE
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+SI VOUS AVEZ
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+VITESSE
+PORTEE
+REGION CIBLE
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+VITESSE
+PORTEE
+REGION CIBLE
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+SI VOUS AVEZ
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [zh]
+Examples
+1
+Devouring Ants
+速度
+距離
+目標區域
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+速度
+距離
+目標精靈
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+速度
+距離
+目標區域
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+速度
+距離
+目標區域
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [hu]
+Examples
+1
+Devouring Ants
+SEBESSÉG
+TÁVOLSÁG
+CÉLTERÜLET
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+SEBESSÉG
+TÁVOLSÁG
+CÉLPONT
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+Ha kijátszottál
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+SEBESSÉG
+TÁVOLSÁG
+CÉLTERÜLET
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+SEBESSÉG
+TÁVOLSÁG
+CÉLTERÜLET
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+Ha kijátszottál
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [ar]
+Examples
+1
+Devouring Ants
+سرعة
+مدى
+الأرض المستهدفة
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+سرعة
+مدى
+هدف
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+سرعة
+مدى
+الأرض المستهدفة
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+سرعة
+مدى
+الأرض المستهدفة
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [ko]
+Examples
+1
+Devouring Ants
+속도
+사정 거리
+대상 지역
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+속도
+사정 거리
+대상
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+조건 발동
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+속도
+사정 거리
+대상 지역
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+속도
+사정 거리
+대상 지역
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+조건 발동
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/Examples_PowerCards.html [ja]
+Examples
+1
+Devouring Ants
+速度
+距離
+対象の土地
+1
+ANY
+1
+.
+1 Damage.
+Destroy 1
+.
+If target land is
+,
+1 Damage.
+NOLAN NASSER
+0
+Savage Mawbeasts
+速度
+距離
+対象
+1
+ANY
+If target land is
+,
+1
+and 1 Damage.
+必要条件
+3
+:
+1 Damage.
+CARI CORENE
+1
+Teeth Gleam from Darkness
+速度
+距離
+対象の土地
+1
+1
+. Add 1
+.
+If target land has both
+and Invaders: 3
+.
+MORO ROGERS
+7
+Fire and Flood
+速度
+距離
+対象の土地
+2
+1
+TWO LANDS
+4 Damage in each target land.
+(Range must be measured from the same
+.)
+必要条件
+3
+:
+4 Damage in either target land.
+3
+:
+4 Damage in either target land.
+JASON BEHNKE
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [en]
+ShiftingMemory
+1
+Boon of Ancient Memories
+SPEED
+RANGE
+TARGET
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+SPEED
+RANGE
+TARGET
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+SPEED
+RANGE
+TARGET LAND
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+SPEED
+RANGE
+TARGET LAND
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [de]
+ShiftingMemory
+1
+Boon of Ancient Memories
+WANN
+WIE WEIT
+WEN
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+WANN
+WIE WEIT
+WEN
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+WANN
+WIE WEIT
+WO
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+HAST DU ...
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+WANN
+WIE WEIT
+WO
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [pl]
+ShiftingMemory
+1
+Boon of Ancient Memories
+SZYBKOŚĆ
+ZASIĘG
+CEL
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+SZYBKOŚĆ
+ZASIĘG
+CEL
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+SZYBKOŚĆ
+ZASIĘG
+CEL (KRAINA)
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+JEŚLI MASZ
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+SZYBKOŚĆ
+ZASIĘG
+CEL (KRAINA)
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [fr]
+ShiftingMemory
+1
+Boon of Ancient Memories
+VITESSE
+PORTEE
+CIBLE
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+VITESSE
+PORTEE
+CIBLE
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+VITESSE
+PORTEE
+REGION CIBLE
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+SI VOUS AVEZ
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+VITESSE
+PORTEE
+REGION CIBLE
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [zh]
+ShiftingMemory
+1
+Boon of Ancient Memories
+速度
+距離
+目標精靈
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+速度
+距離
+目標精靈
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+速度
+距離
+目標區域
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+速度
+距離
+目標區域
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [hu]
+ShiftingMemory
+1
+Boon of Ancient Memories
+SEBESSÉG
+TÁVOLSÁG
+CÉLPONT
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+SEBESSÉG
+TÁVOLSÁG
+CÉLPONT
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+SEBESSÉG
+TÁVOLSÁG
+CÉLTERÜLET
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+Ha kijátszottál
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+SEBESSÉG
+TÁVOLSÁG
+CÉLTERÜLET
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [ar]
+ShiftingMemory
+1
+Boon of Ancient Memories
+سرعة
+مدى
+هدف
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+سرعة
+مدى
+هدف
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+سرعة
+مدى
+الأرض المستهدفة
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+سرعة
+مدى
+الأرض المستهدفة
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [ko]
+ShiftingMemory
+1
+Boon of Ancient Memories
+속도
+사정 거리
+대상
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+속도
+사정 거리
+대상
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+속도
+사정 거리
+대상 지역
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+조건 발동
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+속도
+사정 거리
+대상 지역
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME
+
+=== MyPowerCard/ShiftingMemory_PowerCards.html [ja]
+ShiftingMemory
+1
+Boon of Ancient Memories
+速度
+距離
+対象
+ANY
+If you target yourself, gain a Minor Power.
+Otherwise: Target Spirit gains a Power Card. If it's a Major Power, they may pay 2 Energy instead of Forgetting a Power Card.
+ARTIST NAME
+0
+Elemental Teachings
+速度
+距離
+対象
+ANY
+Prepare 1 Element Marker.
+Discard up to 3 Element Markers. Target Spirit gains those Elements.
+(They can be any combination of Elements - the same or different.)
+ARTIST NAME
+0
+Share Secrets of Survival
+速度
+距離
+対象の土地
+1
+ANY
+Each time
+would be Destroyed in target land, Destroy 2 fewer
+.
+Gather up to 2
+.
+必要条件
+3
+:
+You may do both.
+ARTIST-NAME
+0
+Study the Invaders' Fears
+速度
+距離
+対象の土地
+0
+/
+2
+.
+Turn the top card of the Fear Deck face-up.
+ARTIST NAME

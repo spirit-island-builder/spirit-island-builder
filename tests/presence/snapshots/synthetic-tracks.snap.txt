@@ -912,7 +912,8 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="combined-track" style="background-image: url(banner.png); background-size: 100% 70%;">
+<track-banner-art class="combined-track">
+<img src="banner.png" alt="" style="height: 70%;">
 </track-banner-art>
 
 === per-track-banners
@@ -977,9 +978,11 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(energy-banner.png); background-size: 100% 50%;">
+<track-banner-art class="energy-track">
+<img src="energy-banner.png" alt="" style="height: 50%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="plays-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 
 === custom-heading

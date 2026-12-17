@@ -12,7 +12,10 @@
   import NameAndArt from "./name-and-art.svelte";
   import SpecialRules from "./special-rules.svelte";
   import Growth from "./growth.svelte";
+  import { cellWidthsToSave, parseCellWidths } from "./growth-widths";
   import PresenceTracks from "./presence-tracks.svelte";
+  import { parseBannerLinks, formatBannerLinks, parseBannerNoEdge } from "./track-banner-links";
+  import { deriveTrackBannerMode, trackBannersToSave } from "./track-banner-mode";
   import InnatePowers from "./innate-powers.svelte";
   import ArtOverlays from "./art-overlays.svelte";
   import LanguageOptions from "./language-options.svelte";
@@ -84,6 +87,8 @@
   };
 
   let previewFrame;
+  // Counts finished renders, for form sections that read the rendered board.
+  let previewRenders = 0;
   let exampleModal;
   let downloadImageModal;
 
@@ -122,6 +127,10 @@
       board.setAttribute("spirit-image-y", spiritBoard.nameAndArt.artY);
     }
     board.setAttribute("spirit-border", spiritBoard.nameAndArt.bannerPath);
+    // Written only when set: without it the name banner is its usual height.
+    if (spiritBoard.nameAndArt.bannerScale) {
+      board.setAttribute("spirit-border-scale", spiritBoard.nameAndArt.bannerScale);
+    }
     board.setAttribute("clickable-GUI", spiritBoard.isClickable);
 
     if (spiritBoard.nameAndArt.language) {
@@ -242,6 +251,12 @@
       growthContainer.setAttribute("customname", spiritBoard.growth.customHeading);
     }
 
+    // Only when set by hand, and only while they fit the growth options.
+    const cellWidths = cellWidthsToSave(spiritBoard);
+    if (cellWidths) {
+      growthContainer.setAttribute("cell-widths", cellWidths);
+    }
+
     //Set Presence Tracks
     const presenceTrackContainer = document.createElement("presence-tracks");
     right.appendChild(presenceTrackContainer);
@@ -253,6 +268,21 @@
       }
     }
     checkTracksForCommas(); //swap commas for semicolons
+
+    // Only the track banner option in use is written (see track-banner-mode.js).
+    const trackBanners = trackBannersToSave(spiritBoard);
+
+    // The nodes a linked track banner connects (Finder, Serpent). Written only
+    // when there are links: without the attribute the banners are straight.
+    if (trackBanners.links.length) {
+      presenceTrackContainer.setAttribute("banner-links", formatBannerLinks(trackBanners.links));
+    }
+    if (trackBanners.curved) {
+      presenceTrackContainer.setAttribute("banner-curved", "true");
+    }
+    if (trackBanners.noEdge.length) {
+      presenceTrackContainer.setAttribute("banner-no-edge", trackBanners.noEdge.join(" "));
+    }
 
     // Banner attributes are written only when set: setAttribute would turn a
     // null into the string "null", which then reads back as an image path.
@@ -271,17 +301,13 @@
 
     setBanner(
       presenceTrackContainer,
-      spiritBoard.nameAndArt.combinedBannerPath,
-      spiritBoard.nameAndArt.combinedBannerScaleV,
-      spiritBoard.nameAndArt.combinedBannerScaleH
+      trackBanners.combined.path,
+      trackBanners.combined.scale,
+      trackBanners.combined.scaleH
     );
 
     let energyTrack = document.createElement("energy-track");
-    setBanner(
-      energyTrack,
-      spiritBoard.nameAndArt.energyBannerPath,
-      spiritBoard.nameAndArt.energyBannerScale
-    );
+    setBanner(energyTrack, trackBanners.energy.path, trackBanners.energy.scale);
     let energyValues = "";
     spiritBoard.presenceTrack.energyNodes.forEach((energyNode) => {
       energyValues += energyNode.effect + ",";
@@ -290,11 +316,7 @@
     presenceTrackContainer.appendChild(energyTrack);
 
     let playsTrack = document.createElement("card-play-track");
-    setBanner(
-      playsTrack,
-      spiritBoard.nameAndArt.playsBannerPath,
-      spiritBoard.nameAndArt.playsBannerScale
-    );
+    setBanner(playsTrack, trackBanners.plays.path, trackBanners.plays.scale);
     let playsValues = "";
     spiritBoard.presenceTrack.playsNodes.forEach((playsNode) => {
       playsValues += playsNode.effect + ",";
@@ -415,6 +437,9 @@
       board.getAttribute("spirit-border"),
       baseURI
     );
+    spiritBoard.nameAndArt.bannerScale = Lib.cleanSavedValue(
+      board.getAttribute("spirit-border-scale")
+    );
 
     spiritBoard.nameAndArt.starlight = false;
     if (board.getAttribute("starlight")) {
@@ -502,13 +527,17 @@
       ? growthContainer[0].getAttribute("customname")
       : "";
 
+    spiritBoard.growth.cellWidths = parseCellWidths(
+      growthContainer[0].getAttribute("cell-widths"),
+      spiritBoard
+    );
+
     //Load Presence Tracks
     let presenceTracks = htmlElement.querySelectorAll("presence-tracks")[0];
     // maybeResolveURL returns "" for an empty or malformed path ("null",
     // "https://…/null"), so those fall through to the no-combined-banner branch.
     const combinedBannerPath = Lib.maybeResolveURL(presenceTracks.getAttribute("banner"), baseURI);
     if (combinedBannerPath) {
-      spiritBoard.nameAndArt.isOneBanner = false;
       spiritBoard.nameAndArt.combinedBannerPath = combinedBannerPath;
       spiritBoard.nameAndArt.combinedBannerScaleV = Lib.cleanSavedValue(
         presenceTracks.getAttribute("banner-v-scale")
@@ -521,6 +550,15 @@
       spiritBoard.nameAndArt.combinedBannerScaleV = "";
       spiritBoard.nameAndArt.combinedBannerScaleH = "";
     }
+
+    spiritBoard.presenceTrack.bannerLinks = parseBannerLinks(
+      presenceTracks.getAttribute("banner-links")
+    );
+    spiritBoard.presenceTrack.bannerCurved =
+      presenceTracks.getAttribute("banner-curved") === "true";
+    spiritBoard.presenceTrack.bannerNoEdge = parseBannerNoEdge(
+      presenceTracks.getAttribute("banner-no-edge")
+    );
 
     let presenceNote = presenceTracks.getAttribute("note");
     if (presenceNote) {
@@ -576,11 +614,13 @@
         spiritBoard = spiritBoard;
       });
     }
-    if (spiritBoard.nameAndArt.energyBannerScale === spiritBoard.nameAndArt.playsBannerScale) {
-      if (!spiritBoard.nameAndArt.combinedBannerPath) {
-        spiritBoard.nameAndArt.isOneBanner = true;
-        spiritBoard.nameAndArt.unifiedBannerScale = spiritBoard.nameAndArt.energyBannerScale;
-      }
+    // The file does not name the track banner option; it follows from what
+    // the file holds. With one banner for everything (linked or not), the
+    // tracks' scale is the single "Tracks" scale of the form.
+    const trackBannerMode = deriveTrackBannerMode(spiritBoard);
+    spiritBoard.nameAndArt.trackBannerMode = trackBannerMode;
+    if (trackBannerMode === "" || trackBannerMode === "path") {
+      spiritBoard.nameAndArt.unifiedBannerScale = spiritBoard.nameAndArt.energyBannerScale;
     }
     spiritBoard.presenceTrack.customHeading = presenceTracks.getAttribute("customname")
       ? presenceTracks.getAttribute("customname")
@@ -641,7 +681,10 @@
     console.log("Updating Preview Board (f=generateHTML)");
     const rendered = previewFrame
       .copyHTMLFrom(generateHTML(spiritBoard))
-      .then(() => previewFrame.startMain());
+      .then(() => previewFrame.startMain())
+      .then(() => {
+        previewRenders += 1;
+      });
     document.getElementById("updateButton").classList.remove("is-flashy");
     return rendered;
   }
@@ -664,6 +707,10 @@
     spiritBoard = spiritBoard;
     reloadPreview();
   }
+
+  /** Dims the page around the preview for a session a form section runs on
+   *  the board. See PreviewFrame.focusOn. */
+  const focusPreview = (options) => previewFrame.focusOn(options);
 
   async function loadExample(example) {
     await loadHTMLFromURL(example.url);
@@ -1025,9 +1072,9 @@
 
 <div class="columns ml-4 mt-0 mb-1">
   <div class="column is-one-third pt-0">
-    <NameAndArt bind:spiritBoard {handPlace} />
+    <NameAndArt bind:spiritBoard {handPlace} {focusPreview} {previewRenders} />
     <SpecialRules bind:spiritBoard />
-    <Growth bind:spiritBoard />
+    <Growth bind:spiritBoard {focusPreview} {previewRenders} renderPreview={reloadPreview} />
     <PresenceTracks bind:spiritBoard />
     <InnatePowers bind:spiritBoard />
     <div class="content mb-0 mt-2">Options</div>
@@ -1050,6 +1097,15 @@
         <link href="/template/_global/css/global.css" rel="stylesheet" />
         <link href="/template/_global/css/board_front.css" rel="stylesheet" />
         <script type="text/javascript" src="/template/_global/js/common.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/en.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/fr.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/de.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/pl.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ar.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/zh.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/hu.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ko.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ja.js"></script>
         <script type="text/javascript" src="/template/_global/js/board_front.js"></script>
       </svelte:fragment>
     </PreviewFrame>

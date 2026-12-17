@@ -151,7 +151,6 @@
     isClickable: true,
     nameAndArt: {
       isVisible: false,
-      isOneBanner: false,
       name: "",
       starlight: "",
       flipboard: "",
@@ -161,6 +160,8 @@
       artX: "",
       artY: "",
       bannerPath: "",
+      bannerScale: "",
+      trackBannerMode: "",
       combinedBannerPath: "",
       combinedBannerScaleH: "",
       combinedBannerScaleV: "",
@@ -189,6 +190,7 @@
       useGrowthSets: false,
       directions: "",
       customHeading: "",
+      cellWidths: null,
       growthSets: [
         {
           id: 0,
@@ -220,6 +222,9 @@
       useMiddleNodes: false,
       note: "",
       customHeading: "",
+      bannerLinks: [],
+      bannerCurved: false,
+      bannerNoEdge: [],
       energyNodes: [
         {
           id: 0,

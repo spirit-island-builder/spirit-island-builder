@@ -1,3 +1,104 @@
+// Shared by every inner-page renderer. Classic script: these top-level functions
+// are globals that the component scripts loaded after it call.
+/* exported escapeHTML, attrHTML, cssURL, replaceIcon, checkOverflowHeight, checkOverflowWidth */
+/* exported balanceText, processRulesText, getRangeModel */
+/* exported SIB_I18N, setLanguageFrom, translate, translateTerm */
+
+// ---------------------------------------------------------------------------
+// Localization
+//
+// The text a renderer prints comes from per-language catalogs, one classic
+// script each under i18n/, loaded after this file and before the renderer:
+//
+//   SIB_I18N.de = { messages: { id: "text with {slots}" }, terms: { group: { key: "word" } } }
+//
+// English is the reference catalog: anything missing from another language
+// reads as English, with a console warning the first time.
+// ---------------------------------------------------------------------------
+
+// The language of the piece being rendered. Always one of SUPPORTED_LANGUAGES;
+// set it through setLanguageFrom().
+let lang = "en";
+const SUPPORTED_LANGUAGES = new Set(["en", "fr", "de", "pl", "ar", "zh", "hu", "ko", "ja"]);
+const SIB_I18N = {};
+
+// Reads the lang attribute of the piece's root element (<board>, ...) and makes
+// it the current language. A missing or unsupported code means English.
+function setLanguageFrom(element) {
+  let requested = (element && element.getAttribute("lang")) || "en";
+  if (!SUPPORTED_LANGUAGES.has(requested)) {
+    console.warn(`Unsupported language "${requested}". Showing English.`);
+    requested = "en";
+  }
+  lang = requested;
+  return lang;
+}
+
+const _warnedMissingTranslations = new Set();
+function _warnMissingTranslation(warning) {
+  if (!_warnedMissingTranslations.has(warning)) {
+    _warnedMissingTranslations.add(warning);
+    console.warn(warning);
+  }
+}
+
+function _catalogSection(language, section) {
+  const catalog = SIB_I18N[language];
+  return (catalog && catalog[section]) || {};
+}
+
+// The message `id` in the current language, with each {name} replaced by
+// slots[name]. A {name} with no matching slot is left as written, so icon
+// shorthand such as {fire} in a message passes through untouched.
+function translate(id, slots) {
+  let message = _catalogSection(lang, "messages")[id];
+  if (message === undefined) {
+    message = _catalogSection("en", "messages")[id];
+    if (message === undefined) {
+      _warnMissingTranslation(`No message "${id}" in any catalog.`);
+      return id;
+    }
+    _warnMissingTranslation(`No "${lang}" translation for "${id}". Showing English.`);
+  }
+  if (!slots) {
+    return message;
+  }
+  return message.replace(/\{([A-Za-z_]\w*)(?::(\w+))?\}/g, (match, name, form) => {
+    if (!Object.prototype.hasOwnProperty.call(slots, name)) {
+      return match;
+    }
+    const value = slots[name];
+    // {name:form} asks for a grammatical form of the term in the slot, such as
+    // {token:ins} for the Polish instrumental. It is honoured when the renderer
+    // passed the slot as a term (termSlot() in board_front.js) and the current
+    // language lists that form under forms.<form>.<term key>. Otherwise the
+    // slot prints as it would without the form.
+    if (form && value && value.termKey !== undefined) {
+      const forms = _catalogSection(lang, "forms")[form];
+      if (forms && Object.prototype.hasOwnProperty.call(forms, value.termKey)) {
+        return forms[value.termKey];
+      }
+    }
+    return String(value);
+  });
+}
+
+// The word filed under `key` in a term group ("token", "element", "land", ...)
+// in the current language. Returns undefined when no catalog has the key, which
+// callers use to tell a known term from free text.
+function translateTerm(group, key) {
+  const own = _catalogSection(lang, "terms")[group];
+  if (own && Object.prototype.hasOwnProperty.call(own, key)) {
+    return own[key];
+  }
+  const english = _catalogSection("en", "terms")[group];
+  if (lang !== "en" && english && Object.prototype.hasOwnProperty.call(english, key)) {
+    _warnMissingTranslation(`No "${lang}" translation for ${group} "${key}". Showing English.`);
+    return english[key];
+  }
+  return undefined;
+}
+
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -22,10 +123,10 @@ function cssURL(url) {
 }
 
 function replaceIcon(html) {
-  var result = html;
+  let result = html;
 
-  var regEx = new RegExp("(\\{[^\\}]*\\})", "ig");
-  var matchs = result.match(regEx);
+  let regEx = new RegExp("(\\{[^\\}]*\\})", "ig");
+  let matchs = result.match(regEx);
   const elementNames = new Set([
     "sun",
     "moon",
@@ -62,7 +163,7 @@ function replaceIcon(html) {
     "sands-mountain",
   ]);
 
-  for (var match of matchs || []) {
+  for (let match of matchs || []) {
     const iconHtml = getIconHTML(match);
     result = result.replace(new RegExp(escapeRegExp(match), "ig"), iconHtml);
   }
@@ -71,10 +172,10 @@ function replaceIcon(html) {
 
   // Function that processes matches into icon HTML
   function getIconHTML(match) {
-    var iconName = match.replace("{", "").replace("}", "");
+    let iconName = match.replace("{", "").replace("}", "");
     let iconHtml;
 
-    var iconNamePieces = iconName.split(",");
+    let iconNamePieces = iconName.split(",");
     let elementCount = "";
     if (iconNamePieces[1]) {
       iconName = iconNamePieces[0];
@@ -84,7 +185,7 @@ function replaceIcon(html) {
     iconHtml = "";
 
     // Catch "/" options to merge into single icon
-    var iconSplit = iconName.split("/");
+    let iconSplit = iconName.split("/");
     if (iconSplit[1]) {
       let finalIcon = "";
       iconSplit.forEach((icon, i) => {
@@ -169,7 +270,8 @@ function replaceIcon(html) {
       console.log(range_num);
       if (range_num.toLowerCase() === "any") {
         range_num = "<textvalue>ANY</textvalue>";
-      } else if (isNaN(range_num)) {
+      } else if (isNaN(range_num) && !/^\d[^<>]*$/.test(range_num)) {
+        // Not a number, and not text starting with one ("1+"): an icon name
         // range_num = `<icon class="range-small-icon ${range_num}"></icon>`;
         range_num = getIconHTML(`{${range_num}}`);
         range_num = `<range-value class="range-icon">${range_num}</range-value>`;
@@ -208,6 +310,7 @@ function replaceIcon(html) {
     } else if (iconName.startsWith("gain-energy-")) {
       let energy_num = iconName.substring(12);
       if (isNaN(energy_num)) {
+        // Not a number: leave the icon name as it is.
       } else {
         HTMLTag = "custom-energy"; //"<growth-energy><value>" + flatEnergy + "</value></growth-energy>"
         energy_num = `<value>${energy_num}</value>`;

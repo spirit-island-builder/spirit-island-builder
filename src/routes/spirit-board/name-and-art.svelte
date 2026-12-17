@@ -4,11 +4,17 @@
 
   import banners from "./banners.json";
   import InstructionsLink from "$lib/instructions/link.svelte";
+  import TrackBannerLinks from "./track-banner-links.svelte";
+  import { trackBannerModeOf } from "./track-banner-mode";
 
   // exports allow for properties to be passed into this component. So the value of spiritBoard can be set by whatever component is the parent of this one. See https://svelte.dev/tutorial/declaring-props
   export let spiritBoard;
   // Starts dragging a piece of art on the preview; supplied by the tab root.
   export let handPlace = () => {};
+  // For the linked track banner's node picker: dims the page around the
+  // preview, and a count of finished preview renders.
+  export let focusPreview = () => null;
+  export let previewRenders = 0;
 
   function setType(type) {
     spiritBoard.nameAndArt.starlight = type;
@@ -30,17 +36,42 @@
     document.getElementById("updateButton").click();
   }
 
-  function setSingleBanner() {
-    spiritBoard.nameAndArt.energyBannerPath = spiritBoard.nameAndArt.bannerPath;
-    spiritBoard.nameAndArt.playsBannerPath = spiritBoard.nameAndArt.bannerPath;
-    spiritBoard.nameAndArt.playsBannerScale = spiritBoard.nameAndArt.unifiedBannerScale;
-    spiritBoard.nameAndArt.energyBannerScale = spiritBoard.nameAndArt.unifiedBannerScale;
+  // Track banners. One banner serves the name and both tracks unless one of
+  // these mutually exclusive options is in use (see track-banner-mode.js).
+  const TRACK_BANNER_OPTIONS = [
+    ["path", "Custom Paths"],
+    ["perTrack", "Different Banners"],
+    ["combined", "Combined Banner"],
+  ];
+  // The option whose menu was last opened. A menu only shows for the option in
+  // use, so loading a file that uses another one closes it.
+  let openedMenu = "";
+  $: trackBannerMode = trackBannerModeOf(spiritBoard);
+  $: shownMenu = openedMenu === trackBannerMode ? openedMenu : "";
+  // The single banner's track scale does nothing while the tracks have art of their own.
+  $: tracksHaveOwnArt = trackBannerMode === "perTrack" || trackBannerMode === "combined";
+
+  function useTrackBannerOption(option) {
+    const art = spiritBoard.nameAndArt;
+    // Starting from what is already on the tracks beats starting from nothing.
+    if (option === "perTrack" && !art.energyBannerPath && !art.playsBannerPath) {
+      art.energyBannerPath = art.playsBannerPath = art.bannerPath;
+      art.energyBannerScale = art.playsBannerScale = art.unifiedBannerScale;
+    }
+    art.trackBannerMode = option;
+    openedMenu = option;
     spiritBoard = spiritBoard;
     document.getElementById("updateButton").click();
   }
 
-  function toggleSingleBanner() {
-    spiritBoard.nameAndArt.isOneBanner = !spiritBoard.nameAndArt.isOneBanner;
+  // Clicking an option switches to it and opens its menu; clicking the one in
+  // use only opens or closes its menu.
+  function clickTrackBannerOption(option) {
+    if (trackBannerMode === option) {
+      openedMenu = shownMenu === option ? "" : option;
+    } else {
+      useTrackBannerOption(option);
+    }
   }
 </script>
 
@@ -135,62 +166,90 @@
         bind:value={spiritBoard.nameAndArt.artistCredit} />
     </div>
   </div>
-  <!-- Two buttons: Use for All, Individual Banners -->
-  {#if spiritBoard.nameAndArt.isOneBanner}
-    <ImageInput
-      id="spiritBanner"
-      title="Banner Art (Name & Tracks)"
-      examples={banners}
-      exampleDescription="Pre-Made Banners"
-      includeScale
-      bind:imageURL={spiritBoard.nameAndArt.bannerPath}
-      bind:imageScale={spiritBoard.nameAndArt.unifiedBannerScale} />
-    <div class="field is-flex is-justify-content-space-between">
-      <button class="button is-info is-small button-hold mb-0" on:click={toggleSingleBanner}
-        >More Banner Options</button>
-      <button class="button is-info is-small button-hold mb-0" on:click={setSingleBanner}
-        >Use for All</button>
+  <!-- Banner art: one image for the name and both tracks, then three options
+       for tracks that need more than that. -->
+  <ImageInput
+    id="spiritBanner"
+    title={tracksHaveOwnArt ? "Banner Art (Name)" : "Banner Art (Name & Tracks)"}
+    examples={banners}
+    exampleDescription="Pre-Made Banners"
+    includeScale
+    scaleLabel="Name Vertical Scale:"
+    bind:imageURL={spiritBoard.nameAndArt.bannerPath}
+    bind:imageScale={spiritBoard.nameAndArt.bannerScale} />
+  <div class="field has-addons is-horizontal is-justify-content-left">
+    <div class="field-label is-small">
+      <label class="label" for="spiritBanner-tracks-scale">Tracks Vertical Scale:</label>
     </div>
-  {:else}
-    <!-- Banner Art -->
-    <ImageInput
-      id="spiritBanner"
-      title="Name Banner Art"
-      examples={banners}
-      exampleDescription="Pre-Made Banners"
-      bind:imageURL={spiritBoard.nameAndArt.bannerPath} />
-    <!-- Energy Track Banner -->
-    <ImageInput
-      id="energyBanner"
-      title="Energy Track Banner"
-      includeScale
-      examples={banners}
-      exampleDescription="Pre-Made Banners"
-      bind:imageURL={spiritBoard.nameAndArt.energyBannerPath}
-      bind:imageScale={spiritBoard.nameAndArt.energyBannerScale} />
-    <!-- Plays Track Banner -->
-    <ImageInput
-      id="playsBanner"
-      title="Plays Track Banner"
-      includeScale
-      examples={banners}
-      exampleDescription="Pre-Made Banners"
-      bind:imageURL={spiritBoard.nameAndArt.playsBannerPath}
-      bind:imageScale={spiritBoard.nameAndArt.playsBannerScale} />
-    <!-- Combined Track Banner -->
-    <ImageInput
-      id="combinedBanner"
-      title="Combined Track Banner (ie. Finder/Snake)"
-      includeScale
-      bind:imageURL={spiritBoard.nameAndArt.combinedBannerPath}
-      bind:imageScale={spiritBoard.nameAndArt.combinedBannerScaleV} />
-    <button class="button is-info is-small button-hold mb-0" on:click={toggleSingleBanner}
-      >Use Single Banner Input</button>
+    <div class="control">
+      <input
+        id="spiritBanner-tracks-scale"
+        class="input is-small"
+        type="text"
+        placeholder="%"
+        disabled={tracksHaveOwnArt}
+        title={tracksHaveOwnArt ? "The tracks have their own banner art below" : null}
+        bind:value={spiritBoard.nameAndArt.unifiedBannerScale} />
+    </div>
+  </div>
+  <div class="label is-small mb-1">More track banner options (one at a time):</div>
+  <div class="buttons mb-1">
+    {#each TRACK_BANNER_OPTIONS as [option, label]}
+      <button
+        class="button is-info is-small mb-0"
+        class:is-light={trackBannerMode !== option}
+        aria-expanded={shownMenu === option}
+        title={trackBannerMode === option ? "In use" : "Use this for the tracks"}
+        on:click={() => clickTrackBannerOption(option)}
+        >{label} {shownMenu === option ? "▾" : "▸"}</button>
+    {/each}
+  </div>
+  {#if shownMenu}
+    <div class="track-banner-option">
+      {#if shownMenu === "path"}
+        <TrackBannerLinks bind:spiritBoard {focusPreview} {previewRenders} />
+      {:else if shownMenu === "perTrack"}
+        <ImageInput
+          id="energyBanner"
+          title="Energy Track Banner"
+          includeScale
+          examples={banners}
+          exampleDescription="Pre-Made Banners"
+          bind:imageURL={spiritBoard.nameAndArt.energyBannerPath}
+          bind:imageScale={spiritBoard.nameAndArt.energyBannerScale} />
+        <ImageInput
+          id="playsBanner"
+          title="Plays Track Banner"
+          includeScale
+          examples={banners}
+          exampleDescription="Pre-Made Banners"
+          bind:imageURL={spiritBoard.nameAndArt.playsBannerPath}
+          bind:imageScale={spiritBoard.nameAndArt.playsBannerScale} />
+      {:else}
+        <p class="help mt-0 mb-1">
+          One image laid over both tracks at once, for art drawn to fit a particular layout.
+        </p>
+        <ImageInput
+          id="combinedBanner"
+          title="Combined Track Banner"
+          includeScale
+          bind:imageURL={spiritBoard.nameAndArt.combinedBannerPath}
+          bind:imageScale={spiritBoard.nameAndArt.combinedBannerScaleV} />
+      {/if}
+      <button class="button is-small is-light" on:click={() => useTrackBannerOption("")}
+        >Go back to one banner for the name and tracks</button>
+    </div>
   {/if}
 </Section>
 
 <style>
   .art-offset {
     width: 70px;
+  }
+
+  .track-banner-option {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid #3e8ed0;
   }
 </style>

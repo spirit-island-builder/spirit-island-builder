@@ -8,6 +8,7 @@ node_modules
 !.env.example
 static/template/_global/js/*.js
 !static/template/_global/js/board_front.js
+!static/template/_global/js/common.js
 
 # Ignore files for PNPM, NPM and YARN
 pnpm-lock.yaml

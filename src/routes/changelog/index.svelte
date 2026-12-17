@@ -21,6 +21,39 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Manually Set Growth Widths</strong>: drag the
+          edge of any growth option on the preview to set exactly how wide it is. The widths are
+          saved with your board and used as they are. Changing the growth options or the language
+          afterwards resets them to default
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Custom Paths</strong> for presence tracks that
+          are not two straight rows, like Finder or Serpent. Under Spirit Name &amp; Artwork, click the
+          nodes you want joined on the board and your banner is drawn along those paths. The Tracks Vertical
+          Scale sets how wide the band is, and Curved bends the banner through the nodes instead of running
+          straight between them
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Banner art options are tidier: one banner for the name
+          and tracks by default, with separate vertical scales for each, and Custom Paths, Different
+          Banners and Combined Banner behind their own buttons
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Many more <strong>Pre-Made Banners</strong> for the name
+          and presence tracks — sun, frost, ocean, night sky, sand, embers, aurora, stone, crystal and
+          more. The banner list can be filtered by color, texture or vibe
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <code>conditional(icon1,icon2,text)</code> for growth:
+          two icons with a ?= between them. The text is yours to write, and is required
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <code>defend(x)</code> for growth and presence
+          tracks: the Defend shield with its value on it, reading "Defend x in one of your Lands".
+          <code>defend(x,y)</code> adds a range arrow for "Defend x at Range y" (in a presence
+          track, write <code>defend(x;y)</code>)
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <strong>Manually Place</strong> art by dragging it on
           the preview — spirit art, art overlays, and power card art. Drag to move, drag a corner or
           scroll to resize, and nudge with the arrow keys. The art stays behind the rest of the graphics
