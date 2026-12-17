@@ -190,6 +190,7 @@
       useGrowthSets: false,
       directions: "",
       customHeading: "",
+      cellWidths: null,
       growthSets: [
         {
           id: 0,

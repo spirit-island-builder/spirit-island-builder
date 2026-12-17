@@ -12,6 +12,7 @@
   import NameAndArt from "./name-and-art.svelte";
   import SpecialRules from "./special-rules.svelte";
   import Growth from "./growth.svelte";
+  import { cellWidthsToSave, parseCellWidths } from "./growth-widths";
   import PresenceTracks from "./presence-tracks.svelte";
   import { parseBannerLinks, formatBannerLinks, parseBannerNoEdge } from "./track-banner-links";
   import { deriveTrackBannerMode, trackBannersToSave } from "./track-banner-mode";
@@ -248,6 +249,12 @@
     if (spiritBoard.growth.customHeading) {
       console.log("Custom Growth Heading detected");
       growthContainer.setAttribute("customname", spiritBoard.growth.customHeading);
+    }
+
+    // Only when set by hand, and only while they fit the growth options.
+    const cellWidths = cellWidthsToSave(spiritBoard);
+    if (cellWidths) {
+      growthContainer.setAttribute("cell-widths", cellWidths);
     }
 
     //Set Presence Tracks
@@ -519,6 +526,11 @@
     spiritBoard.growth.customHeading = growthContainer[0].getAttribute("customname")
       ? growthContainer[0].getAttribute("customname")
       : "";
+
+    spiritBoard.growth.cellWidths = parseCellWidths(
+      growthContainer[0].getAttribute("cell-widths"),
+      spiritBoard
+    );
 
     //Load Presence Tracks
     let presenceTracks = htmlElement.querySelectorAll("presence-tracks")[0];
@@ -1062,7 +1074,7 @@
   <div class="column is-one-third pt-0">
     <NameAndArt bind:spiritBoard {handPlace} {focusPreview} {previewRenders} />
     <SpecialRules bind:spiritBoard />
-    <Growth bind:spiritBoard />
+    <Growth bind:spiritBoard {focusPreview} {previewRenders} renderPreview={reloadPreview} />
     <PresenceTracks bind:spiritBoard />
     <InnatePowers bind:spiritBoard />
     <div class="content mb-0 mt-2">Options</div>

@@ -4,6 +4,8 @@
   import { growthValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
+  import GrowthWidths from "./growth-widths.svelte";
+  import { cellWidthsStatus } from "./growth-widths";
 
   let hoveringOverAction;
   let hoveringOverGroup;
@@ -131,6 +133,15 @@
     let templateGrowthID = "s" + setIndex + "g" + groupIndex + "a" + actionIndex;
     let previewFrame = document.getElementById("preview-iframe").contentWindow;
     console.log("Rewriting Growth Node ID: " + templateGrowthID);
+
+    // This edit unlocked the hand-set widths: show the board without them.
+    if (
+      cellWidthsStatus(spiritBoard) === "unlocked" &&
+      previewFrame.document.querySelector("growth[cell-widths]")
+    ) {
+      document.getElementById("updateButton").click();
+      return;
+    }
 
     // Check growth height
     let growthPanel = previewFrame.document.getElementsByTagName("growth")[0];
@@ -322,6 +333,39 @@
   }
 
   export let spiritBoard;
+  /** Passed on to the growth widths session, see growth-widths.svelte. */
+  export let focusPreview = () => null;
+  export let renderPreview = async () => {};
+  export let previewRenders = 0;
+
+  // The renderer refuses widths that don't match the rows it laid out.
+  let widthsRefused = false;
+  function checkWidthsRefused() {
+    if (typeof document === "undefined") return;
+    const preview = document.getElementById("preview-iframe")?.contentDocument;
+    widthsRefused = Boolean(preview?.querySelector("growth[cell-widths-ignored]"));
+  }
+  $: previewRenders, checkWidthsRefused();
+
+  $: savedStatus = cellWidthsStatus(spiritBoard);
+  $: widthsStatus = savedStatus === "locked" && widthsRefused ? "unlocked" : savedStatus;
+
+  // Point at the button that brings the preview up to date. Until the user
+  // clicks OK on the message, undoing the change brings the widths back.
+  let lastWidthsStatus = null;
+  function announceUnlock(status) {
+    if (lastWidthsStatus === "locked" && status === "unlocked") {
+      if (!widthsRefused) document.getElementById("updateButton")?.classList.add("is-flashy");
+    }
+    lastWidthsStatus = status;
+  }
+  $: announceUnlock(widthsStatus);
+
+  function discardWidths() {
+    spiritBoard.growth.cellWidths = null;
+    spiritBoard = spiritBoard;
+    renderPreview();
+  }
 </script>
 
 <Section title="Growth" bind:isVisible={spiritBoard.growth.isVisible}>
@@ -568,8 +612,48 @@
     </div>
   {/if}
   <label class="label mt-2 mb-0" for="hideGrowthTextButton">Special Options</label>
+  <GrowthWidths
+    bind:spiritBoard
+    status={widthsStatus}
+    {focusPreview}
+    {renderPreview}
+    {previewRenders} />
   <div class="control">
     <button class="button is-warning is-light is-small row-button" on:click={hideGrowthTexts}
       >Hide Growth Texts</button>
   </div>
 </Section>
+
+<!-- Outside the section: the language can reset the widths with Growth closed. -->
+{#if widthsStatus === "unlocked"}
+  <div class="widths-reset" id="growthWidthsReset" role="alert">
+    <span>Growth options changed. Growth widths reset to default.</span>
+    <button class="button is-small is-info" on:click={discardWidths}>OK</button>
+  </div>
+{/if}
+
+<style>
+  .widths-reset {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: calc(100vw - 20px);
+    padding: 12px 16px;
+    border-left: 5px solid #ffb020;
+    border-radius: 6px;
+    background: #fff;
+    color: #363636;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  :global([data-theme="dark"]) .widths-reset {
+    background: #1f1f1f;
+    color: #e6e6e6;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 4px 18px rgba(0, 0, 0, 0.7);
+  }
+</style>

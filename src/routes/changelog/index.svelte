@@ -21,6 +21,12 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Manually Set Growth Widths</strong>: drag the
+          edge of any growth option on the preview to set exactly how wide it is. The widths are
+          saved with your board and used as they are. Changing the growth options or the language
+          afterwards resets them to default
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <strong>Custom Paths</strong> for presence tracks that
           are not two straight rows, like Finder or Serpent. Under Spirit Name &amp; Artwork, click the
           nodes you want joined on the board and your banner is drawn along those paths. The Tracks Vertical

@@ -150,6 +150,11 @@ They're both the examples served to users and the reference for what `generateHT
 - Track banners have four mutually exclusive modes in the editor (one banner for name and tracks, custom path,
   per-track, combined image). The mode is editor state only: `generateHTML` writes just the active mode's
   attributes and `readHTML` works the mode back out from them (`src/routes/spirit-board/track-banner-mode.js`).
+- `<growth cell-widths="140,95.5;180,90">` holds growth cell widths set by hand, one list per rendered growth row.
+  `applyGrowthCellWidths` in `board_front.js` is run both by a render (after all automatic growth sizing, before
+  presence tracks and innates) and by every drag in the editor, so the two cannot disagree. The widths are tied to the
+  growth options they were made for: `src/routes/spirit-board/growth-widths.js` stops saving and rendering them once
+  anything in `growthSignature` changes. A new growth field that affects cell widths belongs in that signature.
 - Two `<style>`-based extension points in templates: `icon.custom1/2/3` background images for user-supplied icons.
 - Generated text is translated. The words live in `static/template/_global/js/i18n/<lang>.js`, one classic script per
   language, which every tab's `slot="head"` must load after `common.js` and before the renderer. Renderers call

@@ -4635,9 +4635,9 @@ function makePlural(str) {
   return "";
 }
 
-function growthHeadersAndTitles() {
-  // Create Headers (if using Subsets)
-  const board = document.querySelectorAll("board")[0];
+// Sizes and places the heading over each growth set from the widths of the
+// groups under it. Safe to run again whenever those widths change.
+function positionGrowthSetTitles(board) {
   const growthTable = board.getElementsByTagName("growth-table")[0];
   const headerWidth = {};
   const headerAdditionalWidth = {};
@@ -4646,6 +4646,9 @@ function growthHeadersAndTitles() {
     console.log("Checking growth for headers");
   }
   for (const c of growthTable.children) {
+    if (c.tagName === "GROWTH-LINE-BREAK") {
+      continue;
+    }
     if (DEBUG) {
       console.log(c);
     }
@@ -4689,6 +4692,12 @@ function growthHeadersAndTitles() {
     subGrowthTitle[i].style.width = `${headerWidth[i]}px`;
     position += headerWidth[i] + headerAdditionalWidth[i];
   }
+}
+
+function growthHeadersAndTitles() {
+  // Create Headers (if using Subsets)
+  const board = document.querySelectorAll("board")[0];
+  positionGrowthSetTitles(board);
 
   let subHeaders = Array.from(board.getElementsByTagName("sub-section-header"));
   subHeaders.forEach((header, i) => {
@@ -4729,6 +4738,128 @@ function growthHeadersAndTitles() {
       }
     }
   }
+}
+
+// Lets each growth caption wrap to its cell, then tightens it.
+function relaxGrowthTexts(board) {
+  for (const text of board.getElementsByTagName("growth-text")) {
+    text.style.width = "unset";
+    balanceText(text);
+    text.style.width =
+      Math.ceil(parseFloat(window.getComputedStyle(text, null).getPropertyValue("width"))) + "px";
+  }
+}
+
+// ===== Growth cell widths set by hand =====
+// <growth cell-widths="140,95.5,210;180,90"> gives every growth cell its width
+// in px: one list per growth row, in reading order. The editor measures them
+// off the rendered board (measureGrowthCellWidths) and calls the same
+// applyGrowthCellWidths on every drag that a render calls here, so what the
+// user tuned is what the next render draws. Without the attribute none of this
+// runs. The editor drops the attribute when the growth options change
+// (src/routes/spirit-board/growth-widths.js).
+
+/* exported measureGrowthCellWidths */
+function measureGrowthCellWidths(board) {
+  return Array.from(board.getElementsByTagName("growth-table"), (table) =>
+    Array.from(
+      table.getElementsByTagName("growth-cell"),
+      (cell) => Math.round(cell.getBoundingClientRect().width * 10) / 10
+    )
+  );
+}
+
+function applySavedGrowthCellWidths(board) {
+  const growth = board.getElementsByTagName("growth")[0];
+  const saved = growth.getAttribute("cell-widths");
+  if (!saved) {
+    return;
+  }
+  const rows = saved.split(";").map((row) => row.split(",").map(Number));
+  if (!applyGrowthCellWidths(board, rows)) {
+    // Made for other growth rows than these. The editor tells the user.
+    growth.setAttribute("cell-widths-ignored", "");
+  }
+}
+
+// Starlight's growth wraps onto several lines inside one table. Keeps every
+// group on the line the automatic layout gave it, or a pixel too many would
+// send one down to the next: a break between the lines, and a table too wide
+// to wrap anywhere else. data-row-width is the room there really is.
+function holdGrowthLines(table) {
+  if (table.dataset.rowWidth) {
+    return;
+  }
+  const children = Array.from(table.children);
+  const lineStarts = children.filter(
+    (child, i) =>
+      i > 0 && child.getBoundingClientRect().left < children[i - 1].getBoundingClientRect().left
+  );
+  table.dataset.rowWidth = table.getBoundingClientRect().width;
+  if (window.getComputedStyle(table).flexWrap !== "wrap") {
+    return;
+  }
+  lineStarts.forEach((child) => {
+    const lineBreak = document.createElement("growth-line-break");
+    lineBreak.style.flex = "0 0 100%";
+    table.insertBefore(lineBreak, child);
+  });
+  table.style.width = "10000px";
+}
+
+// Gives every growth cell exactly the width in `rows`, then refits what hangs
+// off those widths: captions, set headings, row lines. Nothing is stretched or
+// squeezed to fit, so a row can end short of the panel's edge or run past it.
+// Returns false, changing nothing, if `rows` does not match the rows there are.
+function applyGrowthCellWidths(board, rows) {
+  const tables = Array.from(board.getElementsByTagName("growth-table"));
+  const cells = tables.map((table) => Array.from(table.getElementsByTagName("growth-cell")));
+  const matches =
+    rows.length === tables.length &&
+    rows.every(
+      (row, i) => row.length === cells[i].length && row.every((width) => width > 0 && width < 5000)
+    );
+  if (!matches) {
+    return false;
+  }
+
+  // Flex items shrink by default, which would squeeze an overfull row. Titles
+  // to the left of a group take up room in the row, so they are held as they are.
+  const held = Array.from(board.querySelectorAll("growth-table special-section-title"))
+    .filter((title) => window.getComputedStyle(title).position !== "absolute")
+    .map((title) => [title, title.getBoundingClientRect().width]);
+  held.forEach(([title, width]) => {
+    title.style.flex = "none";
+    title.style.width = width + "px";
+  });
+  // The line over a lower row keeps its automatic length, plus or minus what
+  // the row's cells gain or lose.
+  const rowLines = Array.from(board.getElementsByTagName("growth-row-line"));
+  const rowWidth = (i) => cells[i].reduce((sum, cell) => sum + cell.offsetWidth, 0);
+  rowLines.forEach((line, i) => {
+    line.dataset.extra = line.dataset.extra ?? line.offsetWidth - rowWidth(i + 1);
+  });
+  tables.forEach((table, i) => {
+    holdGrowthLines(table);
+    for (const child of table.children) {
+      child.style.flexShrink = "0";
+      if (child.tagName === "GROWTH-GROUP") {
+        child.style.width = "max-content";
+      }
+    }
+    cells[i].forEach((cell, j) => {
+      cell.style.flex = "none";
+      cell.style.minWidth = "0";
+      cell.style.width = rows[i][j] + "px";
+    });
+  });
+
+  relaxGrowthTexts(board);
+  positionGrowthSetTitles(board);
+  rowLines.forEach((line, i) => {
+    line.style.width = rowWidth(i + 1) + Number(line.dataset.extra) + "px";
+  });
+  return true;
 }
 
 // Growth-panel layout tuning for dynamicResizing:
@@ -5063,18 +5194,11 @@ function dynamicResizing() {
   growthHeadersAndTitles();
 
   // Relax growth text
-  const finalGrowthTexts = board.getElementsByTagName("growth-text");
-  for (let i = 0; i < finalGrowthTexts.length; i++) {
-    finalGrowthTexts[i].style.width = "unset";
-    balanceText(growthTexts[i]);
-    if (DEBUG) {
-      console.log("relaxing growth texts");
-    }
-    finalGrowthTexts[i].style.width =
-      Math.ceil(
-        parseFloat(window.getComputedStyle(finalGrowthTexts[i], null).getPropertyValue("width"))
-      ) + "px";
-  }
+  relaxGrowthTexts(board);
+
+  // Widths the user has set by hand have the last word on the growth panel.
+  // Before the presence tracks and innates, which are fitted to its height.
+  applySavedGrowthCellWidths(board);
 
   // Innate Power Sizing
   if (DEBUG) {
