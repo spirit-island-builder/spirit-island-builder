@@ -5643,25 +5643,25 @@ function reduceLines(el) {
 
 function addLine(el) {
   const initialHeight = el.offsetHeight;
-  let currentHeight = initialHeight;
-  let j = 0;
+  const initialStyleWidth = el.style.width;
   let k = Math.trunc(el.offsetWidth);
-  while (currentHeight <= initialHeight) {
+  for (let j = 0; j <= 80; j++) {
     k = k - 1;
     el.style.width = k + "px";
-    currentHeight = el.offsetHeight;
-    j += 1;
-    if (j > 80) {
-      if (DEBUG) {
-        console.log("Add line maxed out");
-      }
-      if (DEBUG) {
-        console.log(el);
-      }
+    // Narrower than its longest word (common in German): no line to gain here
+    if (checkOverflowWidth(el, 0)) {
       break;
     }
+    if (el.offsetHeight > initialHeight) {
+      return;
+    }
   }
-  el.style.width = k + "px";
+  // Couldn't add a line. Put the width back, or the growth cell gets sized
+  // from a box too narrow for its text.
+  el.style.width = initialStyleWidth;
+  if (DEBUG) {
+    console.log("Could not add a line to: " + el.textContent);
+  }
 }
 
 function parseInnatePowers() {

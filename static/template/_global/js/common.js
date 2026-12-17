@@ -270,7 +270,8 @@ function replaceIcon(html) {
       console.log(range_num);
       if (range_num.toLowerCase() === "any") {
         range_num = "<textvalue>ANY</textvalue>";
-      } else if (isNaN(range_num)) {
+      } else if (isNaN(range_num) && !/^\d[^<>]*$/.test(range_num)) {
+        // Not a number, and not text starting with one ("1+"): an icon name
         // range_num = `<icon class="range-small-icon ${range_num}"></icon>`;
         range_num = getIconHTML(`{${range_num}}`);
         range_num = `<range-value class="range-icon">${range_num}</range-value>`;
