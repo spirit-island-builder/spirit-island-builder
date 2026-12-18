@@ -4,6 +4,7 @@
   import { growthValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
   import * as Lib from "../lib";
+  import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
 
   export let aspect;
 
@@ -168,6 +169,16 @@
       aspect = aspect;
       document.getElementById("updateButton").click();
     }
+  }
+
+  // Dragging a level, see $lib/reorder. A level's position is
+  // { part, power, index }; it can be dropped into any innate power of any part.
+  function moveLevel(from, to, after) {
+    const levelsAt = ({ part, power }) =>
+      aspect.aspectEffects[part].innatePowers.powers[power].levels;
+    if (!moveItem(levelsAt(from), from.index, levelsAt(to), to.index + (after ? 1 : 0))) return;
+    aspect = aspect;
+    document.getElementById("updateButton").click();
   }
 
   function moveThresholdLevel(i, to, from, k) {
@@ -476,9 +487,22 @@
       <button
         class="button is-primary is-light is-small"
         id={`part${k}Power${i}AddLevel`}
+        use:reorderEnd={{
+          kind: "innate-level",
+          position: { part: k, power: i, index: 0 },
+          lineBelow: true,
+          onMove: moveLevel,
+        }}
         on:click={addLevel(i, k)}>Add Level</button>
       {#each power.levels as level, j (level.id)}
-        <div class="is-flex is-flex-direction-row is-flex-wrap-nowrap power-level-fonts">
+        <div
+          class="is-flex is-flex-direction-row is-flex-wrap-nowrap power-level-fonts"
+          use:reorderRow={{
+            kind: "innate-level",
+            position: { part: k, power: i, index: j },
+            onMove: moveLevel,
+          }}>
+          <div class="reorder-handle" data-reorder-handle />
           <div class="control">
             <input
               id={`part${k}Power${i}levelThreshold${j}`}
@@ -501,7 +525,8 @@
               additionalOnBlurFunction={() => document.getElementById("updateButton").click()}
               bind:value={level.effect} />
           </div>
-          <div class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column">
+          <div
+            class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column reorder-touch-only">
             <button
               class="button is-light is-small level-move-buttons"
               disabled={j === 0}

@@ -2,74 +2,14 @@
   export let powerCards;
   import Section from "$lib/section.svelte";
 
-  let hoveringOverAction;
-  let draggingAction = false;
+  import { reorderRow, moveItem } from "$lib/reorder";
+  import ReorderArrows from "$lib/reorder/arrows.svelte";
 
-  function handleoffdraggable(e) {
-    e.target.setAttribute("draggable", "false");
-    draggingAction = false;
-  }
-
-  function handleon(e) {
-    e.target.parentNode.setAttribute("draggable", "true");
-    draggingAction = true;
-  }
-
-  function handleoff(e) {
-    e.target.parentNode.setAttribute("draggable", "false");
-    draggingAction = false;
-  }
-
-  function dragStart(event, actionIndex) {
-    if (draggingAction) {
-      const data = { actionIndex };
-      event.dataTransfer.setData("text/plain", JSON.stringify(data));
-    }
-  }
-
-  function dropAction(event, actionIndex) {
-    if (draggingAction) {
-      event.preventDefault();
-      console.log("dropping on " + event.target.outerHTML);
-      const json = event.dataTransfer.getData("text/plain");
-      const data = JSON.parse(json);
-      let dragActionIndex = data.actionIndex;
-
-      // Effect is all that matters for Actions
-      let dragAction = powerCards.cards[dragActionIndex];
-      let actionClone = JSON.parse(JSON.stringify(dragAction));
-
-      // Remove the item
-      removePowerCard(data.actionIndex);
-
-      // Splice it into its new place
-      let spliceIndex = actionIndex;
-      if (dragActionIndex < actionIndex) {
-        console.log("moving up within the same group, adjust the index");
-        spliceIndex--;
-      }
-      powerCards.cards.splice(spliceIndex, 0, actionClone);
-
-      // Need to fix the IDs we just messed up.
-      resetIDs(powerCards.cards);
-      // simulate a click (which is super nasty but YOLO)
-      document.getElementById("updateButton").click();
-
-      hoveringOverAction = null;
-    }
-  }
-
-  function removePowerCard(powerIndex) {
-    powerCards.cards.splice(powerIndex, 1);
-    powerCards.cards.forEach((power, i) => {
-      power.id = i;
-    });
+  // onMove of $lib/reorder: positions are indexes into powerCards.cards.
+  function move(from, to, after) {
+    if (!moveItem(powerCards.cards, from, powerCards.cards, to + (after ? 1 : 0))) return;
     powerCards = powerCards;
-  }
-
-  function resetIDs(resetGroup) {
-    // Resets IDs in a growth group
-    Object.keys(resetGroup).forEach((k) => (resetGroup[k].id = k));
+    document.getElementById("updateButton").click();
   }
 </script>
 
@@ -77,17 +17,13 @@
   {#each powerCards.cards as card, i (card.id)}
     <div
       class="power-card-dnd-container"
-      on:dragstart={(event) => dragStart(event, i)}
-      on:dragend={handleoffdraggable}
-      on:drop|preventDefault={(event) => dropAction(event, i)}
-      on:dragover={(event) => event.preventDefault()}
-      on:dragenter={() => (hoveringOverAction = draggingAction ? i : null)}
-      class:hovering={hoveringOverAction === i}>
-      <div
-        class="power-card-handle"
-        on:mousedown={handleon}
-        on:mouseup={handleoff}
-        on:dragover={(event) => event.preventDefault()} />
+      use:reorderRow={{ kind: "power-card", position: i, onMove: move }}>
+      <div class="power-card-handle" data-reorder-handle />
+      <ReorderArrows
+        canUp={i > 0}
+        canDown={i < powerCards.cards.length - 1}
+        on:up={() => move(i, i - 1, false)}
+        on:down={() => move(i, i + 1, true)} />
       <div class="control" style="width:100%;">
         <label class="label is-unselectable ml-1 mt-1 mb-1 is-small" for="power-card-name-label"
           >{card.name}

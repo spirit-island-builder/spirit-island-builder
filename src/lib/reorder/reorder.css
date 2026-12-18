@@ -1,0 +1,102 @@
+/* The insert line: above the row (reorder-before) or below it (reorder-after).
+   Drawn over the row, so showing it moves nothing. */
+.reorder-before,
+.reorder-after {
+  position: relative;
+}
+.reorder-before::before,
+.reorder-after::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #3e8ed0;
+  z-index: 10;
+  pointer-events: none;
+}
+.reorder-before::before {
+  top: -1px;
+}
+.reorder-after::after {
+  bottom: -1px;
+}
+
+/* Rows side by side: the line stands at the left or right edge. */
+[data-reorder-row="horizontal"].reorder-before::before,
+[data-reorder-row="horizontal"].reorder-after::after {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  height: auto;
+}
+[data-reorder-row="horizontal"].reorder-before::before {
+  left: -1px;
+  right: auto;
+}
+[data-reorder-row="horizontal"].reorder-after::after {
+  left: auto;
+  right: -1px;
+}
+
+/* A plain handle, for rows that don't style their own. */
+.reorder-handle {
+  flex-shrink: 0;
+  width: 12px;
+  margin: 0 2px;
+  cursor: move;
+  background: url("/template/_global/images/dragdots.png") center / contain no-repeat;
+  opacity: 0.4;
+}
+/* Lying down, for under a field. The box is turned, so the margins take back
+   the height it no longer shows. */
+.reorder-handle.is-horizontal {
+  width: 10px;
+  height: 24px;
+  margin: -7px auto;
+  align-self: center;
+  transform: rotate(90deg);
+}
+[data-theme="dark"] .reorder-handle,
+.theme-dark .reorder-handle {
+  filter: invert(1);
+}
+
+/* Up/down arrows stand in for the drag handle where the main pointer is a
+   finger: there is nothing to drag with. */
+.reorder-arrows {
+  display: none;
+  flex-direction: row;
+  flex-shrink: 0;
+}
+.reorder-arrows.is-stacked {
+  flex-direction: column;
+  align-self: center;
+  /* Into the empty end of the rotated group label. */
+  margin-top: -1.5rem;
+  z-index: 5;
+}
+.reorder-arrows .button {
+  width: 1.6rem;
+  height: auto;
+  min-height: 1.5rem;
+  padding: 0;
+  font-size: 0.6rem;
+}
+
+/* Move buttons a list had before it could be dragged: kept for touch only.
+   !important because Bulma's is-flex has it. */
+@media not (pointer: coarse) {
+  .reorder-touch-only {
+    display: none !important;
+  }
+}
+
+@media (pointer: coarse) {
+  [data-reorder-handle] {
+    display: none;
+  }
+  .reorder-arrows {
+    display: flex;
+  }
+}

@@ -5,6 +5,7 @@
   import { iconValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
+  import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
 
   function setSpeedTextbox(powerSpeed, innatePower) {
     innatePower.speed = powerSpeed;
@@ -198,6 +199,21 @@
     spiritBoard = spiritBoard;
     document.getElementById("updateButton").click();
   }
+  // Dragging a level, see $lib/reorder. A level's position is { power, index };
+  // it can be dropped into another innate power.
+  function moveLevel(from, to, after) {
+    const { powers } = spiritBoard.innatePowers;
+    const moved = moveItem(
+      powers[from.power].levels,
+      from.index,
+      powers[to.power].levels,
+      to.index + (after ? 1 : 0)
+    );
+    if (!moved) return;
+    spiritBoard = spiritBoard;
+    document.getElementById("updateButton").click();
+  }
+
   function moveThresholdLevel(i, to, from) {
     console.log(to);
     spiritBoard.innatePowers.powers[i].levels.splice(
@@ -351,7 +367,14 @@
         bind:value={innatePower.note} />
     </div>
     {#each innatePower.levels as level, j (level.id)}
-      <div class="is-flex is-flex-direction-row is-flex-wrap-nowrap">
+      <div
+        class="is-flex is-flex-direction-row is-flex-wrap-nowrap"
+        use:reorderRow={{
+          kind: "innate-level",
+          position: { power: i, index: j },
+          onMove: moveLevel,
+        }}>
+        <div class="reorder-handle" data-reorder-handle />
         <div class="control">
           <input
             id={`power${i}levelThreshold${j}`}
@@ -378,7 +401,8 @@
             bind:value={level.effect} />
         </div>
         <div class="field has-addons is-tiny comment-buttons">
-          <div class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column">
+          <div
+            class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column reorder-touch-only">
             <button
               class="button is-light is-small level-move-buttons"
               disabled={j === 0}
@@ -403,6 +427,11 @@
     <button
       class="button is-primary is-light is-small"
       id={`power${i}addLevel`}
+      use:reorderEnd={{
+        kind: "innate-level",
+        position: { power: i, index: innatePower.levels.length },
+        onMove: moveLevel,
+      }}
       on:click={addLevel(i)}>Add Level</button>
   {/each}
   <div class="pt-1">
