@@ -155,6 +155,11 @@ They're both the examples served to users and the reference for what `generateHT
   presence tracks and innates) and by every drag in the editor, so the two cannot disagree. The widths are tied to the
   growth options they were made for: `src/routes/spirit-board/growth-widths.js` stops saving and rendering them once
   anything in `growthSignature` changes. A new growth field that affects cell widths belongs in that signature.
+- "Manually Move Presence Nodes" (`src/routes/spirit-board/track-node-shift.svelte`) drags nodes on the preview and
+  saves each move as `_shift(x;y)` inside that node's own text (`track-node-shift.js` reads and writes it); there is
+  no separate state or attribute. The session puts the same `translate()` on the node's cell that the renderer does,
+  so the two must change together. "Out of bounds" is measured, not guessed: a node is cut off by any clipping box
+  around `<presence-tracks>` (`<right>`), or hidden under `<growth>`, which is stacked above the presence panel.
 - Two `<style>`-based extension points in templates: `icon.custom1/2/3` background images for user-supplied icons.
 - Generated text is translated. The words live in `static/template/_global/js/i18n/<lang>.js`, one classic script per
   language, which every tab's `slot="head"` must load after `common.js` and before the renderer. Renderers call

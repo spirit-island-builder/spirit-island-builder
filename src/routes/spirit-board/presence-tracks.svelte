@@ -1,6 +1,11 @@
 <script>
   export let spiritBoard;
+  /** Passed on to the node moving session, see track-node-shift.svelte. */
+  export let focusPreview = () => null;
+  export let renderPreview = async () => {};
+  export let previewRenders = 0;
   import * as Lib from "../lib";
+  import TrackNodeShift from "./track-node-shift.svelte";
   import {
     insertedNode,
     removedNode,
@@ -376,4 +381,6 @@
   </div>
   <button class="button is-primary is-small is-light mb-1" on:click={addPresenceTrack}
     >Add Additional Presence Track</button>
+  <label class="label mt-2 mb-0" for="moveNodesButton">Special Options</label>
+  <TrackNodeShift bind:spiritBoard {focusPreview} {renderPreview} {previewRenders} />
 </Section>

@@ -1075,7 +1075,11 @@
     <NameAndArt bind:spiritBoard {handPlace} {focusPreview} {previewRenders} />
     <SpecialRules bind:spiritBoard />
     <Growth bind:spiritBoard {focusPreview} {previewRenders} renderPreview={reloadPreview} />
-    <PresenceTracks bind:spiritBoard />
+    <PresenceTracks
+      bind:spiritBoard
+      {focusPreview}
+      {previewRenders}
+      renderPreview={reloadPreview} />
     <InnatePowers bind:spiritBoard />
     <div class="content mb-0 mt-2">Options</div>
     <CustomIcons customIcons={spiritBoard.customIcons} />
