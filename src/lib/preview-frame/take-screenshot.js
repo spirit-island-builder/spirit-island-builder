@@ -10,6 +10,45 @@ import domtoimage from "dom-to-image-more";
 const JPEG_QUALITY = 0.95;
 
 /**
+ * Give every repeated image in the export clone its own URL.
+ *
+ * dom-to-image-more inlines all images as data URLs, so art used in several
+ * places (one banner as name banner and track banners, "Use for All") becomes
+ * the same URL several times over. Desktop Firefox then shares one decoded
+ * image between uses drawn at different sizes and gets the later ones wrong:
+ * the track banner's last visible column is smeared across the transparent
+ * strip at its right end. Only the export is affected, the preview is fine.
+ *
+ * A media-type parameter changes the URL without changing the image, so each
+ * use is decoded on its own. The first use keeps its URL.
+ *
+ * @param {HTMLElement} clone  The clone dom-to-image-more is about to render.
+ */
+const separateRepeatedImages = (clone) => {
+  const uses = new Map();
+  const distinct = (url) => {
+    const count = uses.get(url) || 0;
+    uses.set(url, count + 1);
+    return count === 0 ? url : url.replace(";base64,", `;use=${count};base64,`);
+  };
+  [clone, ...clone.querySelectorAll("*")].forEach((element) => {
+    if (element.tagName === "IMG") {
+      const src = element.getAttribute("src") || "";
+      if (src.startsWith("data:")) {
+        element.setAttribute("src", distinct(src));
+      }
+    }
+    const background = element.style ? element.style.backgroundImage : "";
+    if (background && background.includes("data:")) {
+      element.style.backgroundImage = background.replace(
+        /url\("(data:[^"]+)"\)/g,
+        (match, url) => `url("${distinct(url)}")`
+      );
+    }
+  });
+};
+
+/**
  * Render one element of the preview to a data URL.
  *
  * @param {string} selector  CSS selector for the element to capture.
@@ -26,6 +65,7 @@ window.takeScreenshot = async (selector, scale = 1, format = "png") => {
     height: element.offsetHeight,
     width: element.offsetWidth,
     scale: scale,
+    onclone: separateRepeatedImages,
   });
   if (format !== "jpeg") {
     return canvas.toDataURL();

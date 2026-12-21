@@ -21,6 +21,67 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Manually Move Presence Nodes</strong>: under
+          Presence Tracks, Special Options, drag any node on the preview to where you want it. The
+          moves are saved with your board, and a node that ends up cut off at the edge or hidden
+          behind Growth is flagged
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Drag to reorder</strong> innate power levels (on
+          spirit boards and aspects, also from one power to another) and presence track nodes (also from
+          one track to another). Dropping on the first half of a row puts the item before it, the second
+          half after it. On touch screens the handles become up/down arrows, and removing a growth action,
+          group or set asks first
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Ranges can be text: <code>&#123;range-1+&#125;</code>
+          prints "1+" on the range arrow. Any value that starts with a digit is printed as written
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Custom Paths</strong> can include additional presence
+          tracks, and a track's automatic run in from the left edge of the board can be cut (and restored).
+          A path that stops at a node now fades out over that node, with a rounder end, instead of running
+          past it
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> German and Polish growth and board wording is closer to
+          the official boards. Text that has no translation yet is shown in English instead of being
+          left blank
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Manually Set Growth Widths</strong>: drag the
+          edge of any growth option on the preview to set exactly how wide it is. The widths are
+          saved with your board and used as they are. Changing the growth options or the language
+          afterwards resets them to default
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Custom Paths</strong> for presence tracks that
+          are not two straight rows, like Finder or Serpent. Under Spirit Name &amp; Artwork, click the
+          nodes you want joined on the board and your banner is drawn along those paths. The Tracks Vertical
+          Scale sets how wide the band is, and Curved bends the banner through the nodes instead of running
+          straight between them
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Banner art options are tidier: one banner for the name
+          and tracks by default, with separate vertical scales for each, and Custom Paths, Different
+          Banners and Combined Banner behind their own buttons
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> Many more <strong>Pre-Made Banners</strong> for the name
+          and presence tracks — sun, frost, ocean, night sky, sand, embers, aurora, stone, crystal and
+          more. The banner list can be filtered by color, texture or vibe
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <code>conditional(icon1,icon2,text)</code> for growth:
+          two icons with a ?= between them. The text is yours to write, and is required
+        </li>
+        <li class="entry">
+          <span class="tag tag-new">New</span> <code>defend(x)</code> for growth and presence
+          tracks: the Defend shield with its value on it, reading "Defend x in one of your Lands".
+          <code>defend(x,y)</code> adds a range arrow for "Defend x at Range y" (in a presence
+          track, write <code>defend(x;y)</code>)
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <strong>Manually Place</strong> art by dragging it on
           the preview — spirit art, art overlays, and power card art. Drag to move, drag a corner or
           scroll to resize, and nudge with the arrow keys. The art stays behind the rest of the graphics
@@ -56,6 +117,33 @@
           <code>&#123;dahan,2&#125;</code> match the surrounding text
         </li>
         <li class="entry">
+          <span class="tag tag-fix">Fix</span> Translations: gaining several elements or adding
+          several tokens printed an empty list outside English; German and Polish gain/take power
+          card text dropped the card type; German 2-damage text had its numbers swapped; Korean
+          destroy presence printed a literal <code>$&#123;num&#125;</code>; Arabic and Chinese
+          boards could pick the wrong sentence for a number
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> The language buttons on the aspect tab now translate the
+          Speed / Range / Target headings of an aspect's innate powers
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Presence tracks: a range or move arrow sharing a node
+          with another icon no longer sits on the energy plate. Nodes that are only elements keep it
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Growth text no longer ends up narrower when it cannot
+          be broken onto another line
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Spirit boards saved with an empty image path load without
+          a broken image
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> Firefox: a banner used for both the name and the presence
+          tracks no longer smears at its right end in the downloaded image
+        </li>
+        <li class="entry">
           <span class="tag tag-export">Export</span> Aspects get the same
           <strong>Create PDF</strong> dialog as power cards: <em>Fronts only</em>,
           <em>Backs only</em>, <em>Duplex</em>, or <em>Fronts above backs</em> on a single side. Every
@@ -71,6 +159,11 @@
         <li class="entry">
           <span class="tag tag-export">Export</span> Landscape aspects are turned upright in the PDF,
           fitting 8 to a sheet instead of 6
+        </li>
+        <li class="entry">
+          <span class="tag tag-export">Export</span> In the <em>Fronts above backs</em> layout each back
+          is turned so that folding along the line between a front and its back leaves both sides the
+          right way up
         </li>
       </ul>
     </div>

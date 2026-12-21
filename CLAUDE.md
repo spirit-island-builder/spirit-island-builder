@@ -21,8 +21,20 @@ npm run writeFormatAndLint # prettier --write + eslint  (use this to fix)
 npm run svelteCheck        # svelte-check
 ```
 
-Node 16. There is **no test framework** in this repo — nothing to run, and no `test` script. Verification is manual:
-`npm run dev`, open the tab, exercise the form, watch the preview.
+Node 16. There is no test framework and no `test` script, but `tests/` holds jsdom snapshot suites for the inner-page
+renderers. Run them before and after touching anything under `static/template/_global/js/`:
+
+```bash
+npm run testGrowth      # growth section markup            (testGrowthUpdate rewrites the snapshots)
+npm run testPresence    # presence track markup            (testPresenceUpdate)
+npm run testI18n        # generated text in nine languages (testI18nUpdate)
+npm run testComponents  # adversary, lore, card and aspect text per language (testComponentsUpdate)
+npm run testSanitize    # loaded-file sanitizer
+npm run checkI18n       # translation gaps; fails only on real mistakes
+```
+
+They pin markup and wording, not layout: jsdom does not lay anything out. How a piece looks is still checked by
+hand: `npm run dev`, open the tab, exercise the form, watch the preview.
 
 A husky `pre-commit` hook runs `lint-staged` (eslint + prettier on staged `js/svelte/css/json/html`).
 
@@ -128,4 +140,29 @@ They're both the examples served to users and the reference for what `generateHT
 - 14 template HTML files under `static/template/` load `_global/js/general.js`, which **does not exist** (the file
   is now `common.js`). Harmless in-app, since the preview iframe supplies its own `<head>` and ignores the
   template's — but those files are broken if opened standalone in a browser.
+- `<presence-tracks banner-links="e1-e2 e2-e3 e2-p3">` draws the track banner along chosen node-to-node links
+  (Finder, Serpent) instead of along each row. `board_front.js` ("Linked track banner") paints it on a canvas after
+  layout; only the links are saved (plus `banner-curved="true"` for a smooth curve through the nodes, and
+  `banner-no-edge="p1"` for first nodes whose automatic run in from the left edge the user has cut). Nodes are
+  named by position (`e3` = third energy value, `p3` card plays, `a2.3` = third value of the second
+  `<additional-track>`), so anything that adds or removes a track node, or an additional track, must rename the
+  links: `insertedNode`/`removedNode`/`removedAdditionalTrack` in `src/routes/spirit-board/track-banner-links.js`.
+- Track banners have four mutually exclusive modes in the editor (one banner for name and tracks, custom path,
+  per-track, combined image). The mode is editor state only: `generateHTML` writes just the active mode's
+  attributes and `readHTML` works the mode back out from them (`src/routes/spirit-board/track-banner-mode.js`).
+- `<growth cell-widths="140,95.5;180,90">` holds growth cell widths set by hand, one list per rendered growth row.
+  `applyGrowthCellWidths` in `board_front.js` is run both by a render (after all automatic growth sizing, before
+  presence tracks and innates) and by every drag in the editor, so the two cannot disagree. The widths are tied to the
+  growth options they were made for: `src/routes/spirit-board/growth-widths.js` stops saving and rendering them once
+  anything in `growthSignature` changes. A new growth field that affects cell widths belongs in that signature.
+- "Manually Move Presence Nodes" (`src/routes/spirit-board/track-node-shift.svelte`) drags nodes on the preview and
+  saves each move as `_shift(x;y)` inside that node's own text (`track-node-shift.js` reads and writes it); there is
+  no separate state or attribute. The session puts the same `translate()` on the node's cell that the renderer does,
+  so the two must change together. "Out of bounds" is measured, not guessed: a node is cut off by any clipping box
+  around `<presence-tracks>` (`<right>`), or hidden under `<growth>`, which is stacked above the presence panel.
 - Two `<style>`-based extension points in templates: `icon.custom1/2/3` background images for user-supplied icons.
+- Generated text is translated. The words live in `static/template/_global/js/i18n/<lang>.js`, one classic script per
+  language, which every tab's `slot="head"` must load after `common.js` and before the renderer. Renderers call
+  `translate(id, slots)` and `translateTerm(group, key)` from `common.js`; never put a language-keyed object in a
+  renderer. The language list for the editor is `src/lib/languages.js`. `translation-system-rollout-plan.md` has the
+  design and what is left.

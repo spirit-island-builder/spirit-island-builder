@@ -6,6 +6,7 @@
   export let usedDefault;
   export let imageScale;
   export let includeScale = false;
+  export let scaleLabel = "Vertical Scale:";
   export let info;
   export let reload = false;
   export let includeInfo = false;
@@ -108,7 +109,7 @@
 {#if includeScale}
   <div class="field has-addons is-horizontal is-justify-content-left" class:mb-0={includeInfo}>
     <div class="field-label is-small">
-      <label class="label" for="{id}-scale">Vertical Scale:</label>
+      <label class="label" for="{id}-scale">{scaleLabel}</label>
     </div>
     <div class="control">
       <input

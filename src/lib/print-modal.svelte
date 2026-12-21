@@ -31,7 +31,7 @@
     {
       value: "stacked",
       label: "Fronts above backs (single-sided)",
-      help: "Each card's back is printed directly below its front, on the same side of the sheet.",
+      help: "Each card's back is printed directly below its front, on the same side of the sheet. Fold between them and both sides are the right way up.",
     },
   ];
 

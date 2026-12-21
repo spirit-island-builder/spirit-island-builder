@@ -136,7 +136,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(/template/MyCustomContent/BannerExamples/banner-smoke.png); background-size: 100% 50%;">
+<track-banner-art class="energy-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-smoke.png" alt="" style="height: 50%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(/template/MyCustomContent/BannerExamples/banner-smoke.png); background-size: 100% 50%;">
+<track-banner-art class="plays-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-smoke.png" alt="" style="height: 50%;">
 </track-banner-art>

@@ -60,12 +60,10 @@
 <td>
 <presence-node id="energy5" ttsinfo=";;;fire">
 <ring-icon>
-<node-plate class="energy">
 <presence-node-multi class="add-shadow" style="top:36%; left:36%;">
 <track-move-presence>{presence}<value>1</value>{move-arrow}</track-move-presence>
 </presence-node-multi>
 <presence-node-multi style="top:64%; left:64%;">{fire}</presence-node-multi>
-</node-plate>
 </ring-icon>
 <subtext>Move a Presence 1, Fire</subtext>
 </presence-node>
@@ -194,7 +192,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(example2.png); background-size: 100% 50%;">
+<track-banner-art class="energy-track">
+<img src="example2.png" alt="" style="height: 50%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(example2.png); background-size: 100% 50%;">
+<track-banner-art class="plays-track">
+<img src="example2.png" alt="" style="height: 50%;">
 </track-banner-art>

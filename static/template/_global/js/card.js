@@ -8,6 +8,8 @@ function startMain() {
   document.body.appendChild(cardHolder);
   let cardIndex = 0;
   for (var quickCard of quickCards) {
+    // Each card carries its own language.
+    setLanguageFrom(quickCard);
     var data = getData(quickCard, cardIndex);
     var card = constructCard(data, cardIndex);
     cardHolder.appendChild(card);
@@ -43,7 +45,6 @@ function startMain() {
 
 function constructCard(data, cardIndex) {
   var card = document.createElement("card");
-  let lang = data.lang;
   card.id = `card${cardIndex}`;
   card.className = data.speed;
   if (data.type) {
@@ -80,9 +81,12 @@ function constructCard(data, cardIndex) {
   ${getElementHtml(data.elements)}
 
   <info-title>
-    <info-title-speed>${localize[lang]["speed"]}</info-title-speed>
-    <info-title-range>${localize[lang]["range"]}</info-title-range>
-    <info-title-target id='${card.id}targettitle'>${localize[lang][targetType]}</info-title-target>
+    <info-title-speed>${translateTerm("infoTitle", "speed")}</info-title-speed>
+    <info-title-range>${translateTerm("infoTitle", "range")}</info-title-range>
+    <info-title-target id='${card.id}targettitle'>${translateTerm(
+    "infoTitle",
+    targetType
+  )}</info-title-target>
   </info-title>
 
   <info>
@@ -160,7 +164,6 @@ function resize() {
 
 function setThreshold(card) {
   var thresholds = card.querySelectorAll("threshold");
-  let lang = card.getAttribute("lang");
   if (thresholds.length) {
     // deal with custom text
     var threshold = thresholds[0];
@@ -190,7 +193,7 @@ function setThreshold(card) {
       secondThreshold.remove();
     }
     if (lang !== "en" && !customThresholdText) {
-      customThresholdText = localize[lang]["threshold"];
+      customThresholdText = translateTerm("infoTitle", "threshold");
     }
     if (customThresholdText) {
       threshold.className = "threshold-custom";
@@ -248,7 +251,6 @@ function getData(quickCard, cardIndex) {
     printFriendly: quickCard.getAttribute("print-friendly") === "yes",
     innerHTML: getRulesNew(quickCard, cardIndex),
     subtitle: quickCard.getAttribute("subtitle"),
-    lang: quickCard.getAttribute("lang") || "en",
   };
 }
 
@@ -402,69 +404,3 @@ function balanceText(el) {
     }
   }
 }
-
-let localize = {
-  en: {
-    speed: "SPEED",
-    range: "RANGE",
-    land: "TARGET LAND",
-    spirit: "TARGET",
-    threshold: "IF YOU HAVE",
-  },
-  fr: {
-    speed: "VITESSE",
-    range: "PORTEE",
-    land: "REGION CIBLE",
-    spirit: "CIBLE",
-    threshold: "SI VOUS AVEZ",
-  },
-  de: {
-    speed: "WANN",
-    range: "WIE WEIT",
-    land: "WO",
-    spirit: "WEN",
-    threshold: "HAST DU ...",
-  },
-  pl: {
-    speed: "SZYBKOŚĆ",
-    range: "ZASIĘG",
-    land: "CEL (KRAINA)",
-    spirit: "CEL",
-    threshold: "JEŚLI MASZ",
-  },
-  ar: {
-    speed: "سرعة",
-    range: "مدى",
-    land: "الأرض المستهدفة",
-    spirit: "هدف",
-    threshold: "",
-  },
-  zh: {
-    speed: "速度",
-    range: "距離",
-    land: "目標區域",
-    spirit: "目標精靈",
-    threshold: "",
-  },
-  hu: {
-    speed: "SEBESSÉG",
-    range: "TÁVOLSÁG",
-    land: "CÉLTERÜLET",
-    spirit: "CÉLPONT",
-    threshold: "Ha kijátszottál",
-  },
-  ko: {
-    speed: "속도",
-    range: "사정 거리",
-    land: "대상 지역",
-    spirit: "대상",
-    threshold: "조건 발동",
-  },
-  ja: {
-    speed: "速度",
-    range: "距離",
-    land: "対象の土地",
-    spirit: "対象",
-    threshold: "必要条件",
-  },
-};

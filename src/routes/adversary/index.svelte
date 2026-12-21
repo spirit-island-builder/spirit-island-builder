@@ -309,6 +309,15 @@
         <link href="/template/_global/css/global.css" rel="stylesheet" />
         <link href="/template/_global/css/adversary.css" rel="stylesheet" />
         <script type="text/javascript" src="/template/_global/js/common.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/en.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/fr.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/de.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/pl.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ar.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/zh.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/hu.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ko.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ja.js"></script>
         <script type="text/javascript" src="/template/_global/js/adversary.js"></script>
       </svelte:fragment>
     </PreviewFrame>
