@@ -354,25 +354,7 @@
     right.appendChild(innatePowerContainer);
 
     spiritBoard.innatePowers.powers.forEach((power) => {
-      let newInnatePower = document.createElement("quick-innate-power");
-      newInnatePower.setAttribute("name", power.name);
-      newInnatePower.setAttribute("speed", power.speed.toLowerCase());
-      newInnatePower.setAttribute("range", power.range);
-      newInnatePower.setAttribute("target", power.target);
-      newInnatePower.setAttribute("target-title", power.targetTitle);
-      if (power.note) {
-        newInnatePower.setAttribute("note", power.note);
-      } // may need to clear it?
-      power.levels.forEach((level) => {
-        let newLevel = document.createElement("level");
-        newLevel.setAttribute("threshold", level.threshold);
-        newLevel.innerHTML = level.effect;
-        if (level.isLong) {
-          newLevel.setAttribute("long", "");
-        }
-        newInnatePower.appendChild(newLevel);
-      });
-      innatePowerContainer.appendChild(newInnatePower);
+      innatePowerContainer.appendChild(Lib.innatePowerToElement(power));
     });
 
     if (spiritBoard.innatePowers.customHeading) {
@@ -630,26 +612,8 @@
     let innatePowerBlock = htmlElement.querySelectorAll("innate-powers")[0];
     let innatePowers = htmlElement.querySelectorAll("quick-innate-power");
     spiritBoard.innatePowers.powers.splice(0, spiritBoard.innatePowers.powers.length); //Clear the Form first
-    innatePowers.forEach((innatePower, k) => {
-      spiritBoard = Lib.addInnatePower(
-        spiritBoard,
-        innatePower.getAttribute("name"),
-        innatePower.getAttribute("speed"),
-        innatePower.getAttribute("range"),
-        innatePower.getAttribute("target"),
-        innatePower.getAttribute("target-title"),
-        innatePower.getAttribute("note")
-      );
-      let htmlLevels = innatePower.querySelectorAll("level");
-      htmlLevels.forEach((htmlLevel) => {
-        spiritBoard = Lib.addLevel(
-          spiritBoard,
-          k,
-          htmlLevel.getAttribute("threshold"),
-          htmlLevel.innerHTML.trim(),
-          htmlLevel.hasAttribute("long")
-        );
-      });
+    innatePowers.forEach((innatePower) => {
+      Lib.addInnatePowerFromElement(spiritBoard.innatePowers.powers, innatePower);
     });
     spiritBoard.innatePowers.customHeading = innatePowerBlock.getAttribute("customname")
       ? innatePowerBlock.getAttribute("customname")

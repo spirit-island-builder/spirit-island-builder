@@ -1,4 +1,6 @@
 import { sanitizeDocument } from "../lib/sanitize.js";
+import { downloadHTML } from "$lib/download";
+import { showToast } from "$lib/alert.js";
 
 export const addSpecialRule = (spiritBoard, ruleName = "", ruleEffect = "") => {
   let focusId = "ruleNameInput" + spiritBoard.specialRules.rules.length;
@@ -748,4 +750,85 @@ export const maybeResolveURL = (url, baseURI) => {
     return url;
   }
   return new URL(url, baseURI);
+};
+
+// One innate power as <quick-innate-power>, the tag both the spirit board and
+// the aspect save it as. Their generateHTML()/readHTML() go through these, and
+// so does the single-power file that carries a power from one to the other, so
+// the three cannot drift apart.
+
+/** State of one innate power -> its <quick-innate-power> element. */
+export const innatePowerToElement = (power) => {
+  const element = document.createElement("quick-innate-power");
+  element.setAttribute("name", power.name);
+  element.setAttribute("speed", power.speed.toLowerCase());
+  element.setAttribute("range", power.range);
+  element.setAttribute("target", power.target);
+  element.setAttribute("target-title", power.targetTitle);
+  if (power.note) {
+    element.setAttribute("note", power.note);
+  }
+  power.levels.forEach((level) => {
+    const levelElement = document.createElement("level");
+    levelElement.setAttribute("threshold", level.threshold);
+    levelElement.innerHTML = level.effect;
+    if (level.isLong) {
+      levelElement.setAttribute("long", "");
+    }
+    element.appendChild(levelElement);
+  });
+  return element;
+};
+
+/**
+ * Read a <quick-innate-power> element and add it to the end of `powers` (the
+ * `innatePowers.powers` list of a spirit board or of an aspect part).
+ */
+export const addInnatePowerFromElement = (powers, element) => {
+  const levels = [];
+  element.querySelectorAll("level").forEach((levelElement) => {
+    levels.push({
+      id: levels.length,
+      threshold: levelElement.getAttribute("threshold") ?? "",
+      effect: levelElement.innerHTML.trim(),
+      isLong: levelElement.hasAttribute("long"),
+    });
+  });
+  powers.push({
+    id: powers.length,
+    name: element.getAttribute("name") ?? "",
+    speed: element.getAttribute("speed") ?? "",
+    range: element.getAttribute("range") ?? "",
+    target: element.getAttribute("target") ?? "",
+    targetTitle: element.getAttribute("target-title") ?? "",
+    note: element.getAttribute("note") ?? "",
+    noteShow: true,
+    levels,
+  });
+};
+
+/** Download one innate power as its own file. */
+export const saveInnatePower = (power) => {
+  const fragment = new DocumentFragment();
+  fragment.append(innatePowerToElement(power));
+  const name = power.name.trim().replaceAll(" ", "_") || "Unnamed";
+  return downloadHTML(fragment, `${name}_InnatePower.html`);
+};
+
+/**
+ * Add every innate power found in the file at `url` to `powers`. The file can
+ * be a single saved power, or a whole spirit board or aspect.
+ *
+ * @returns {Promise<number>} how many powers were added
+ */
+export const loadInnatePowersInto = async (powers, url) => {
+  const loadedDocument = await loadHTML(url);
+  const elements = loadedDocument.querySelectorAll("quick-innate-power");
+  elements.forEach((element) => addInnatePowerFromElement(powers, element));
+  showToast(
+    elements.length
+      ? `📂 Loaded ${elements.length} innate power${elements.length > 1 ? "s" : ""}`
+      : "❌ No innate powers found in that file"
+  );
+  return elements.length;
 };

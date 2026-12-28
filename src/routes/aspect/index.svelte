@@ -175,25 +175,7 @@
 
       //Set Innate Powers
       aspectPart.innatePowers.powers.forEach((power) => {
-        let newInnatePower = document.createElement("quick-innate-power");
-        newInnatePower.setAttribute("name", power.name);
-        newInnatePower.setAttribute("speed", power.speed.toLowerCase());
-        newInnatePower.setAttribute("range", power.range);
-        newInnatePower.setAttribute("target", power.target);
-        newInnatePower.setAttribute("target-title", power.targetTitle);
-        if (power.note) {
-          newInnatePower.setAttribute("note", power.note);
-        } // may need to clear it?
-        power.levels.forEach((level) => {
-          let newLevel = document.createElement("level");
-          newLevel.setAttribute("threshold", level.threshold);
-          newLevel.innerHTML = level.effect;
-          if (level.isLong) {
-            newLevel.setAttribute("long", "");
-          }
-          newInnatePower.appendChild(newLevel);
-        });
-        aspectRulesContainer.appendChild(newInnatePower);
+        aspectRulesContainer.appendChild(Lib.innatePowerToElement(power));
       });
 
       //Set Bonus Node
@@ -351,30 +333,9 @@
       });
 
       //Read Innate Powers
-      let innatePowers = aspectHTMLpart.querySelectorAll("quick-innate-power");
-      if (innatePowers) {
-        innatePowers.forEach((innatePower, k) => {
-          aspect.aspectEffects[i] = Lib.addInnatePower(
-            aspect.aspectEffects[i],
-            innatePower.getAttribute("name"),
-            innatePower.getAttribute("speed"),
-            innatePower.getAttribute("range"),
-            innatePower.getAttribute("target"),
-            innatePower.getAttribute("target-title"),
-            innatePower.getAttribute("note")
-          );
-          let htmlLevels = innatePower.querySelectorAll("level");
-          htmlLevels.forEach((htmlLevel) => {
-            aspect.aspectEffects[i] = Lib.addLevel(
-              aspect.aspectEffects[i],
-              k,
-              htmlLevel.getAttribute("threshold"),
-              htmlLevel.innerHTML.trim(),
-              htmlLevel.hasAttribute("long")
-            );
-          });
-        });
-      }
+      aspectHTMLpart.querySelectorAll("quick-innate-power").forEach((innatePower) => {
+        Lib.addInnatePowerFromElement(aspect.aspectEffects[i].innatePowers.powers, innatePower);
+      });
 
       //Read Bonus Nodes
       let bonusNode = aspectHTMLpart.querySelectorAll("bonus-node")[0];

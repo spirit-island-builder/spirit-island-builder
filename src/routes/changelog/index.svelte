@@ -21,6 +21,12 @@
       </div>
       <ul class="entry-list">
         <li class="entry">
+          <span class="tag tag-new">New</span> <strong>Save and load Innate Powers</strong>: save a
+          single innate power from a spirit board or an aspect to its own file, then load it into
+          another board or aspect. Load Innate Power also takes a whole spirit board or aspect file
+          and adds every innate power in it. Custom icons are not carried along
+        </li>
+        <li class="entry">
           <span class="tag tag-new">New</span> <strong>Manually Move Presence Nodes</strong>: under
           Presence Tracks, Special Options, drag any node on the preview to where you want it. The
           moves are saved with your board, and a node that ends up cut off at the edge or hidden
@@ -122,6 +128,10 @@
           card text dropped the card type; German 2-damage text had its numbers swapped; Korean
           destroy presence printed a literal <code>$&#123;num&#125;</code>; Arabic and Chinese
           boards could pick the wrong sentence for a number
+        </li>
+        <li class="entry">
+          <span class="tag tag-fix">Fix</span> A loaded aspect's Slow innate power showed the Fast button
+          highlighted in the form
         </li>
         <li class="entry">
           <span class="tag tag-fix">Fix</span> The language buttons on the aspect tab now translate the

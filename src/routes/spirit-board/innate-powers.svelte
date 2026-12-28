@@ -6,6 +6,14 @@
   import Section from "$lib/section.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
   import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
+  import LoadButton from "$lib/load-button.svelte";
+
+  async function loadInnatePowers(url) {
+    if (await Lib.loadInnatePowersInto(spiritBoard.innatePowers.powers, url)) {
+      spiritBoard = spiritBoard;
+      document.getElementById("updateButton").click();
+    }
+  }
 
   function setSpeedTextbox(powerSpeed, innatePower) {
     innatePower.speed = powerSpeed;
@@ -241,6 +249,10 @@
           >{`Innate Power ${i + 1}`}</label>
         <div class="field has-addons is-tiny" style="height:20px;">
           <button
+            class="button is-success is-light is-small ip-save-button"
+            title="Save this Innate Power to a file, to load into another spirit board or an aspect"
+            on:click={() => Lib.saveInnatePower(innatePower)}>Save</button>
+          <button
             class="button is-light is-small ip-move-buttons"
             disabled={i === 0}
             on:click={moveInnatePower(i - 1, i)}>&#11165;</button>
@@ -436,6 +448,11 @@
   {/each}
   <div class="pt-1">
     <button class="button is-primary is-light" on:click={addInnatePower}>Add Innate Power</button>
+    <LoadButton
+      accept="text/html"
+      class="button is-success is-light"
+      hovertext="Add the Innate Powers saved in a file: a single power, a spirit board or an aspect"
+      loadObjectURL={loadInnatePowers}>Load Innate Power</LoadButton>
   </div>
 </Section>
 
@@ -448,6 +465,9 @@
   .ip-move-buttons {
     height: 20px;
     width: 20px;
+  }
+  .ip-save-button {
+    height: 20px;
   }
   div.target-type-buttons button {
     height: 20px;
