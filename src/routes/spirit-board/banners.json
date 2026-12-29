@@ -586,6 +586,186 @@
           "texture": ["sky", "sparkle", "pattern"],
           "vibe": ["mystical", "dark", "calm"]
         }
+      },
+      {
+        "name": "Dragon Scales",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-dragonscales.png",
+        "tags": {
+          "color": ["red", "gold"],
+          "texture": ["scales", "animal"],
+          "vibe": ["fierce", "warm"]
+        }
+      },
+      {
+        "name": "River Stones",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-riverstones.png",
+        "tags": {
+          "color": ["gray", "brown", "teal"],
+          "texture": ["stone", "water"],
+          "vibe": ["natural", "calm"]
+        }
+      },
+      {
+        "name": "Toadstools",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-toadstools.png",
+        "tags": {
+          "color": ["red", "white", "green"],
+          "texture": ["plant", "organic"],
+          "vibe": ["natural", "bright"]
+        }
+      },
+      {
+        "name": "Lily Pads",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-lilypads.png",
+        "tags": {
+          "color": ["green", "pink", "teal"],
+          "texture": ["plant", "water"],
+          "vibe": ["calm", "natural"]
+        }
+      },
+      {
+        "name": "Moon Phases",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-moonphases.png",
+        "tags": {
+          "color": ["white", "blue", "black"],
+          "texture": ["sky", "pattern"],
+          "vibe": ["mystical", "dark", "calm"]
+        }
+      },
+      {
+        "name": "Snowflakes",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-snowflakes.png",
+        "tags": {
+          "color": ["white", "blue"],
+          "texture": ["ice", "pattern"],
+          "vibe": ["cold", "calm", "bright"]
+        }
+      },
+      {
+        "name": "Icicles",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-icicles.png",
+        "tags": {
+          "color": ["blue", "white"],
+          "texture": ["ice"],
+          "vibe": ["cold", "dark"]
+        }
+      },
+      {
+        "name": "Claw Marks",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-clawmarks.png",
+        "tags": {
+          "color": ["brown", "red"],
+          "texture": ["animal"],
+          "vibe": ["fierce"]
+        }
+      },
+      {
+        "name": "Flame Tongues",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-flames.png",
+        "tags": {
+          "color": ["orange", "yellow", "red"],
+          "texture": ["fire"],
+          "vibe": ["fierce", "bright", "warm"]
+        }
+      },
+      {
+        "name": "Misty Mountains",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-mountains.png",
+        "tags": {
+          "color": ["blue", "purple", "pink"],
+          "texture": ["sky", "earth", "mist"],
+          "vibe": ["calm", "cold"]
+        }
+      },
+      {
+        "name": "Pine Forest",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-pineforest.png",
+        "tags": {
+          "color": ["green", "white"],
+          "texture": ["plant", "mist"],
+          "vibe": ["natural", "calm"]
+        }
+      },
+      {
+        "name": "Meteor Shower",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-meteors.png",
+        "tags": {
+          "color": ["blue", "black", "white"],
+          "texture": ["sky", "sparkle"],
+          "vibe": ["mystical", "dark"]
+        }
+      },
+      {
+        "name": "Pond Ripples",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-ripples.png",
+        "tags": {
+          "color": ["teal", "green"],
+          "texture": ["water"],
+          "vibe": ["calm", "natural"]
+        }
+      },
+      {
+        "name": "Gold-Veined Marble",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-marble.png",
+        "tags": {
+          "color": ["white", "gold", "gray"],
+          "texture": ["stone"],
+          "vibe": ["bright", "calm"]
+        }
+      },
+      {
+        "name": "Agate",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-agate.png",
+        "tags": {
+          "color": ["purple", "teal", "blue"],
+          "texture": ["crystal", "stone", "pattern"],
+          "vibe": ["mystical"]
+        }
+      },
+      {
+        "name": "Jellyfish",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-jellyfish.png",
+        "tags": {
+          "color": ["blue", "teal", "pink", "purple"],
+          "texture": ["water", "animal"],
+          "vibe": ["mystical", "dark", "calm"]
+        }
+      },
+      {
+        "name": "Fish Shoal",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-shoal.png",
+        "tags": {
+          "color": ["blue", "white"],
+          "texture": ["water", "animal"],
+          "vibe": ["calm", "natural"]
+        }
+      },
+      {
+        "name": "Tide Line",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-tideline.png",
+        "tags": {
+          "color": ["teal", "yellow", "white"],
+          "texture": ["water", "earth"],
+          "vibe": ["bright", "calm", "warm"]
+        }
+      },
+      {
+        "name": "Wildflower Meadow",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-wildflowers.png",
+        "tags": {
+          "color": ["green", "multicolor"],
+          "texture": ["plant"],
+          "vibe": ["bright", "natural"]
+        }
+      },
+      {
+        "name": "Small Gold Coins",
+        "imageURL": "/template/MyCustomContent/BannerExamples/banner-smallcoins.png",
+        "tags": {
+          "color": ["gold", "yellow"],
+          "texture": ["metal"],
+          "vibe": ["bright", "warm"]
+        }
       }
     ]
   }
