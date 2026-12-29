@@ -247,6 +247,18 @@ button.side-menu:hover {
   padding-bottom: 5px;
 }
 
+/* What an item does, after its name. */
+.autocomplete-note {
+  margin-left: 0.5em;
+  font-size: 0.85em;
+  opacity: 0.65;
+}
+
+/* The syntax help is only to be read: clicks go to the fields under it. */
+.autocomplete-items.detail {
+  pointer-events: none;
+}
+
 [data-theme="dark"],
 .theme-dark {
   /* Update CSS variables */

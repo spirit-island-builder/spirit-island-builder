@@ -333,6 +333,8 @@ const growthValues = [
   {
     label: "or",
     value: "or()",
+    // Its arguments are growth actions themselves, completed like the field is.
+    holdsValues: true,
     detail: ["or(x,y) : x and y are growth options (like the ones above)"],
   },
   {
@@ -385,6 +387,7 @@ const growthValues = [
   {
     label: "then",
     value: "then()",
+    holdsValues: true,
     detail: ["then(x,y) : x and y are growth options; the second follows the first"],
   },
   {
@@ -402,3 +405,213 @@ const growthValues = [
 export const growthValuesSorted = growthValues.sort((a, b) => {
   return a.label.localeCompare(b.label);
 });
+
+// Presence track nodes. Unlike the lists above these are not sorted: they are
+// in the order they should be offered, most used first, so that "r" leads with
+// reclaim-one and not reclaim-all. See presenceNodeSource in ./sources.js for
+// where each list is offered.
+//
+// Kept in step by hand with getPresenceNodeHtml and getPresenceNodeInnerHTML in
+// static/template/_global/js/board_front.js, which decide what a node accepts.
+
+const named = (labels) => labels.map((label) => ({ label, value: label }));
+
+const elementNames = ["sun", "moon", "fire", "air", "water", "earth", "plant", "animal"];
+
+// Icons that go inside a node's brackets: push(town;city), token(beasts), ...
+const presenceNodeIcons = named([
+  ...elementNames,
+  "any",
+  "star",
+  "explorer",
+  "town",
+  "city",
+  "dahan",
+  "blight",
+  "presence",
+  "incarna",
+  "beasts",
+  "wilds",
+  "disease",
+  "strife",
+  "badlands",
+  "vitality",
+  "minor",
+  "major",
+  "custom1",
+  "custom2",
+  "custom3",
+  "custom4",
+]);
+
+const presenceNodes = [
+  ...named([...elementNames, "any", "star"]),
+  { label: "reclaim-one", value: "reclaim-one", note: "Reclaim One" },
+  { label: "reclaim-all", value: "reclaim-all", note: "Reclaim Cards" },
+  { label: "reclaim-half", value: "reclaim-half", note: "Reclaim Half, round up" },
+  { label: "reclaim-none", value: "reclaim-none", note: "Reclaim None" },
+  {
+    label: "energy",
+    value: "energy()",
+    detail: [
+      "energy(x) : x Energy/Turn. A bare number does the same on the Energy track; this works on any track.",
+      "energy(+x) : +x Energy. Just +x works too.",
+    ],
+  },
+  {
+    label: "plays",
+    value: "plays()",
+    detail: [
+      "plays(x) : x Card Plays. A bare number does the same on the Plays track; this works on any track.",
+      "plays(+x) : +x Card Plays, same as gain-card-play(x).",
+    ],
+  },
+  {
+    label: "gain-card-play",
+    value: "gain-card-play",
+    note: "+1 Card Play",
+    detail: ["gain-card-play(x) : +x Card Plays. Without brackets, +1."],
+  },
+  {
+    label: "move-presence",
+    value: "move-presence()",
+    detail: ["move-presence(x) : Move a Presence up to x range."],
+  },
+  {
+    label: "gain-range",
+    value: "gain-range()",
+    detail: [
+      "gain-range(x) : +x Range.",
+      "gain-range(x;y) : +x Range on y. y is 'everything' or your own text.",
+    ],
+  },
+  { label: "markerplus", value: "markerplus", note: "Prepare an Element Marker" },
+  { label: "markerminus", value: "markerminus", note: "Discard an Element Marker" },
+  {
+    label: "gain-power-card",
+    value: "gain-power-card",
+    note: "Gain a Power Card",
+    detail: ["gain-power-card(x) : Gain an x Power Card. x is minor, major or another icon."],
+  },
+  {
+    label: "take-power-card",
+    value: "take-power-card",
+    note: "Take a Power Card",
+    detail: ["take-power-card(x) : Take an x Power Card. x is minor, major or another icon."],
+  },
+  { label: "forget-power-card", value: "forget-power-card", note: "Forget a Power Card" },
+  { label: "gain-card-pay-2", value: "gain-card-pay-2", note: "Pay 2 Energy to gain a Power Card" },
+  {
+    label: "push",
+    value: "push()",
+    detail: [
+      "push(x) : Push x (dahan, town, beasts, ...) from one of your Lands.",
+      "push(x;y) : Push x or y.",
+      "push(incarna) : Push your Incarna. push(incarna;x) uses icon x for it.",
+    ],
+  },
+  {
+    label: "gather",
+    value: "gather()",
+    detail: ["gather(x) : Gather x (dahan, town, beasts, ...) into one of your Lands."],
+  },
+  {
+    label: "token",
+    value: "token()",
+    detail: [
+      "token(x) : Add token x (beasts, wilds, strife, ...) in one of your Lands.",
+      "token(x;y) : At range x, add token y.",
+    ],
+  },
+  {
+    label: "damage",
+    value: "damage()",
+    detail: ["damage(x) : x Damage in one of your Lands.", "damage(x;y) : At range x, y Damage."],
+  },
+  {
+    label: "defend",
+    value: "defend()",
+    detail: ["defend(x) : Defend x in one of your Lands.", "defend(x;y) : Defend x at range y."],
+  },
+  {
+    label: "elements",
+    value: "elements()",
+    detail: ["elements(x;y) : Element x or element y."],
+    args: named([...elementNames, "any", "star"]),
+  },
+  { label: "isolate", value: "isolate", note: "Isolate one of your Lands" },
+  {
+    label: "incarna",
+    value: "incarna()",
+    detail: [
+      "incarna(empower) : Empower your Incarna.",
+      "incarna(add-move;x) : Add or move your Incarna to a Land with x (presence if left out).",
+      "incarna(add-move;x;y) : As above, with y as the Incarna icon.",
+    ],
+    args: named(["empower", "add-move"]),
+  },
+  {
+    label: "custom",
+    value: "custom()",
+    freeTextFirstArgument: true,
+    detail: [
+      "custom(your text) : A node with your text under it and nothing in it.",
+      "custom(your text;x;...) : As above, with icon x in it. More icons go in a row.",
+      "custom(your text;{x}/{y}) : Icons written out, to put text or symbols between them.",
+    ],
+  },
+  { label: "custom1", value: "custom1", note: "Your custom icon 1" },
+  { label: "custom2", value: "custom2", note: "Your custom icon 2" },
+  { label: "custom3", value: "custom3", note: "Your custom icon 3" },
+  { label: "custom4", value: "custom4", note: "Your custom icon 4" },
+  { label: "blank", value: "blank", note: "An empty space, no ring" },
+  {
+    label: "middle",
+    value: "middle()",
+    detail: [
+      "middle(x) : Energy track only. Puts node x between the Energy and Plays tracks. x is any node, so middle(2+fire) works.",
+    ],
+  },
+  {
+    label: "bonus",
+    value: "bonus()",
+    detail: ["bonus(x) : Energy track only. As middle(x), marked as a bonus node."],
+  },
+  {
+    label: "split",
+    value: "split()",
+    detail: ["split(x;y) : A split path: nodes x and y share the space."],
+  },
+];
+
+// After "^": the icon behind the node.
+const presenceNodeDeepLayers = [
+  ...presenceNodeIcons,
+  { label: "energy", value: "energy()", note: "an Energy amount" },
+  { label: "pay", value: "pay()", note: "an Energy cost: 'Pay x Energy to ...'" },
+];
+
+// After "_": the node's background. Several may follow one "_".
+const presenceNodeBackgrounds = [
+  { label: "energy", value: "energy", note: "Energy plate behind the node" },
+  { label: "shadow", value: "shadow", note: "shadow behind the node" },
+  { label: "none", value: "none", note: "no plate or shadow" },
+  { label: "first", value: "first", note: "draw as a track's starting node" },
+  { label: "nofirst", value: "nofirst", note: "do not draw as a starting node" },
+  { label: "shift", value: "shift()", note: "shift(x;y): move the node, in % of its size" },
+];
+
+// After "~": which side of the node its text goes on.
+const presenceNodeSubtextSides = [
+  { label: "top", value: "top", note: "text above the node" },
+  { label: "left", value: "left", note: "text left of the node" },
+  { label: "right", value: "right", note: "text right of the node" },
+];
+
+export const presenceNodeValues = {
+  nodes: presenceNodes,
+  icons: presenceNodeIcons,
+  deepLayers: presenceNodeDeepLayers,
+  backgrounds: presenceNodeBackgrounds,
+  subtextSides: presenceNodeSubtextSides,
+};

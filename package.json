@@ -17,6 +17,7 @@
     "testPresence": "node tests/presence/run.js",
     "testPresenceUpdate": "node tests/presence/run.js --update",
     "testSanitize": "node tests/sanitize/run.js",
+    "testAutocomplete": "node tests/autocomplete/run.js",
     "testI18n": "node tests/i18n/run.js",
     "testI18nUpdate": "node tests/i18n/run.js --update",
     "checkI18n": "node tests/i18n/check-catalogs.js",

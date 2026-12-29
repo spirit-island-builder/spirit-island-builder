@@ -78,3 +78,16 @@ div.presence-track-row .presence-input-block:focus,
   min-width: 180px;
   z-index: 5;
 }
+
+/* The node fields are far narrower than what they offer, so the list and the
+   syntax help take the width they need instead of the field's. */
+.presence-track-row .autocomplete-items {
+  right: auto;
+  width: max-content;
+  min-width: 180px;
+  max-width: 320px;
+}
+.presence-track-row .autocomplete-items.detail {
+  width: 360px;
+  max-width: none;
+}

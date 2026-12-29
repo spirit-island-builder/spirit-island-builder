@@ -22,10 +22,13 @@
     }
   }
   import AutoComplete from "$lib/auto-complete/index.svelte";
-  import { iconValuesSorted } from "$lib/auto-complete/autoCompleteValues";
+  import { iconValuesSorted, presenceNodeValues } from "$lib/auto-complete/autoCompleteValues";
+  import { presenceNodeSource } from "$lib/auto-complete/sources";
   import Section from "$lib/section.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
   import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
+
+  const nodeSource = presenceNodeSource(presenceNodeValues);
 
   // Dragging a node, see $lib/reorder. A node's position is { track, index },
   // where track is "e", "p" or the index of an additional track.
@@ -171,16 +174,7 @@
   }
 
   function updatePresenceNodeLocal() {
-    console.log("update presence node");
     document.getElementById("updateButton").click();
-  }
-
-  function nextNode(event) {
-    Lib.nextNode(event);
-  }
-
-  function selectNode(event) {
-    Lib.selectNode(event);
   }
 
   function addPresenceTrack() {
@@ -208,15 +202,14 @@
             onMove: moveNode,
           }}>
           <div class="control">
-            <input
+            <AutoComplete
               id={`energy${i}builder`}
-              class="input is-small presence-input-block"
-              type="text"
-              data-next-field="energy{i + 1}builder"
-              data-next-field-default="energy{i}builderadd"
-              on:focus={selectNode}
-              on:blur={() => updatePresenceNodeLocal()}
-              on:keydown={nextNode}
+              elementType="input"
+              classNames="is-small presence-input-block"
+              nextField="energy{i + 1}builder"
+              nextFieldDefault="energy{i}builderadd"
+              source={nodeSource}
+              additionalOnBlurFunction={updatePresenceNodeLocal}
               bind:value={spiritBoard.presenceTrack.energyNodes[i].effect} />
             <div class="is-flex is-flex-direction-row-reverse is-justify-content-flex-start">
               <button
@@ -263,15 +256,14 @@
             onMove: moveNode,
           }}>
           <div class="control">
-            <input
+            <AutoComplete
               id={`plays${i}builder`}
-              class="input is-small presence-input-block"
-              type="text"
-              data-next-field="plays{i + 1}builder"
-              data-next-field-default="plays{i}builderadd"
-              on:blur={() => updatePresenceNodeLocal}
-              on:focus={selectNode}
-              on:keydown={nextNode}
+              elementType="input"
+              classNames="is-small presence-input-block"
+              nextField="plays{i + 1}builder"
+              nextFieldDefault="plays{i}builderadd"
+              source={nodeSource}
+              additionalOnBlurFunction={updatePresenceNodeLocal}
               bind:value={spiritBoard.presenceTrack.playsNodes[i].effect} />
             <div class="is-flex is-flex-direction-row-reverse is-justify-content-flex-start">
               <button
@@ -324,14 +316,14 @@
                 onMove: moveNode,
               }}>
               <div class="control">
-                <input
+                <AutoComplete
                   id={`additional${t}node${i}builder`}
-                  class="input is-small presence-input-block"
-                  type="text"
-                  data-next-field="additional{t}node{i + 1}builder"
-                  data-next-field-default="additional{t}node{i}builderadd"
-                  on:focus={selectNode}
-                  on:keydown={nextNode}
+                  elementType="input"
+                  classNames="is-small presence-input-block"
+                  nextField="additional{t}node{i + 1}builder"
+                  nextFieldDefault="additional{t}node{i}builderadd"
+                  source={nodeSource}
+                  additionalOnBlurFunction={updatePresenceNodeLocal}
                   bind:value={additionalNode.effect} />
                 <div class="is-flex is-flex-direction-row-reverse is-justify-content-flex-start">
                   <button

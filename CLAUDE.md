@@ -30,6 +30,7 @@ npm run testPresence    # presence track markup            (testPresenceUpdate)
 npm run testI18n        # generated text in nine languages (testI18nUpdate)
 npm run testComponents  # adversary, lore, card and aspect text per language (testComponentsUpdate)
 npm run testSanitize    # loaded-file sanitizer
+npm run testAutocomplete # what the editor's autocomplete offers (src/lib/auto-complete/sources.js)
 npm run checkI18n       # translation gaps; fails only on real mistakes
 ```
 
