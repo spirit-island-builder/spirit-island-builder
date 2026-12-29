@@ -460,7 +460,29 @@
       });
     });
 
-    const ttsSave = createTTSSave(cards);
+    // Several parts go into TTS as one deck. Loose cards on the same spot
+    // loaded as a single object; a deck of cards is what TTS itself saves.
+    let objects = cards;
+    if (cards.length > 1) {
+      // eslint-disable-next-line no-unused-vars
+      const { CardID, ...shared } = cards[0];
+      objects = [
+        {
+          ...shared,
+          GUID: baseName + "_deck",
+          Name: "Deck",
+          Nickname: aspectUniqueName,
+          Hands: false,
+          DeckIDs: cards.map((card) => card.CardID),
+          CustomDeck: Object.assign({}, ...cards.map((card) => card.CustomDeck)),
+          LuaScript: "",
+          LuaScriptState: "",
+          ContainedObjects: cards,
+        },
+      ];
+    }
+
+    const ttsSave = createTTSSave(objects);
     downloadString(ttsSaveMIMEType, ttsSave, baseName + "_TTS.json");
   }
 
