@@ -442,8 +442,10 @@
 <ring-icon>
 <node-plate class="shadow">
 <node-plate class="energy">
-<badge class="damage with-range">
-<value>2</value>{range-1}</badge>
+<cell-icons class="stack damage with-range">
+<badge class="damage">
+<value>2</value>
+</badge>{range-1}</cell-icons>
 </node-plate>
 </node-plate>
 </ring-icon>

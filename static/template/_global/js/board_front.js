@@ -3251,18 +3251,16 @@ function getPresenceNodeInnerHTML(
       }
       case "damage": {
         const matches = regExp.exec(fullOption);
-        let damageOptions = matches[1].split(";");
-        if (damageOptions[1]) {
-          // damage at range
-          let range = damageOptions[0];
-          let damage = damageOptions[1];
-          inner = `<badge class="damage with-range"><value>${damage}</value>{range-${range}}</badge>`;
-          hasRangeOrArrow = true;
-        } else {
-          // damage in one of your lands
-          let damage = damageOptions[0];
-          inner = `<badge class="damage"><value>${damage}</value></badge>`;
-        }
+        // damage(n) — in one of your lands; damage(r;n) — at range r. Same
+        // shape as defend below: a bare badge, or a stack with the range
+        // arrow under it.
+        const damageOptions = matches[1].split(";").map((str) => str.trim());
+        const [range, damage] = damageOptions[1] ? damageOptions : [undefined, damageOptions[0]];
+        const badge = `<badge class="damage"><value>${damage}</value></badge>`;
+        inner = range
+          ? `<cell-icons class="stack damage with-range">${badge}{range-${range}}</cell-icons>`
+          : badge;
+        hasRangeOrArrow = Boolean(range);
         addIconShadow = true;
         break;
       }
