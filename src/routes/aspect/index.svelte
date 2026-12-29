@@ -447,6 +447,9 @@
       const partSuffix = aspectParts.length > 1 ? `_${index + 1}` : "";
       return jsone(aspectJSONTemplate, {
         guid: baseName + partSuffix,
+        // A deck of its own for each part: TTS loaded only one of the parts
+        // when they all shared a deck ID.
+        deckID: 2483 + index,
         isLandscape,
         defaultImage: "https://i.imgur.com/jR8jpcD.png", // portrait placeholder
         LUAScript,

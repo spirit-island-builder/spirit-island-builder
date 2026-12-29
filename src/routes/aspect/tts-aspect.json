@@ -40,10 +40,10 @@
   "GridProjection": false,
   "HideWhenFaceDown": true,
   "Hands": true,
-  "CardID": 248300,
+  "CardID": { "$eval": "deckID * 100" },
   "SidewaysCard": { "$eval": "isLandscape" },
   "CustomDeck": {
-    "2483": {
+    "${deckID}": {
       "FaceURL": { "$eval": "defaultImage" },
       "BackURL": "https://i.imgur.com/oipNles.png",
       "NumWidth": 1,
