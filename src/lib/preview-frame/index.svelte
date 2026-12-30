@@ -90,6 +90,49 @@
     }
   };
 
+  /** Download the elements as one PNG, tiled left to right in rows of at
+   *  most `columns`, in the order given. Each is captured exactly as
+   *  `takeScreenshot` would capture it on its own. */
+  export const takeCombinedScreenshot = async (
+    fileName,
+    elementNamesInIframe,
+    columns = 4,
+    options = "for-image-download"
+  ) => {
+    const classes = Array.isArray(options) ? options : [options];
+    const elements = elementNamesInIframe
+      .map((name) => previewIframe.contentDocument.querySelector(name))
+      .filter(Boolean);
+    elements.forEach((element) => element.classList.add(...classes));
+    try {
+      const images = await Promise.all(
+        elementNamesInIframe.map(async (name) => {
+          const image = new Image();
+          image.src = await previewIframe.contentWindow.takeScreenshot(name, PNG_SCALE);
+          await image.decode();
+          return image;
+        })
+      );
+      const cols = Math.min(columns, images.length);
+      const rows = Math.ceil(images.length / cols);
+      const cellWidth = Math.max(...images.map((image) => image.naturalWidth));
+      const cellHeight = Math.max(...images.map((image) => image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = cols * cellWidth;
+      canvas.height = rows * cellHeight;
+      const ctx = canvas.getContext("2d");
+      images.forEach((image, n) => {
+        ctx.drawImage(image, (n % cols) * cellWidth, Math.floor(n / cols) * cellHeight);
+      });
+      downloadImage(canvas.toDataURL(), fileName);
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ Image export failed: ${err.message}`);
+    } finally {
+      elements.forEach((element) => element.classList.remove(...classes));
+    }
+  };
+
   // Guides for printing fronts and backs onto the two sides of one sheet.
   // Everything is centered on the page, so the two sides line up no matter
   // which edge the sheet is flipped on, on both Letter and A4.

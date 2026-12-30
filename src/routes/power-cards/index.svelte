@@ -22,6 +22,7 @@
   import InstructionsLink from "$lib/instructions/link.svelte";
   import LanguageOptions from "./language-options.svelte";
   import ReorderCards from "./reorder-cards.svelte";
+  import DownloadImageModal from "./download-image-modal.svelte";
 
   export let powerCards;
   export let emptyPowerCards;
@@ -32,6 +33,7 @@
   let previewFrame;
   let exampleModal;
   let printModal;
+  let downloadImageModal;
 
   async function loadHTMLFromURL(url) {
     url = new URL(url, document.baseURI);
@@ -339,7 +341,7 @@
     downloadHTML(generateHTML(powerCardSingle), htmlFileName);
   };
 
-  function screenshotSetUp() {
+  function screenshotSetUp(layout = "separate") {
     const fileNames = [];
     const elementNamesInIframe = [];
     powerCards.cards.forEach((card, index) => {
@@ -357,12 +359,26 @@
         fileNames.push(card.name.replaceAll(" ", "_") + "_PowerCard.png");
       }
     });
-    console.log(powerCards.cardBackImage);
     if (powerCards.cardBackImage) {
       elementNamesInIframe.push(`#cardBack`);
       fileNames.push(powerCards.spiritName.replaceAll(" ", "_") + "_BackImage.png");
     }
-    previewFrame.takeScreenshot(fileNames, elementNamesInIframe);
+    if (layout === "combined") {
+      const fileName = getFileName(powerCards).replace(/\.html$/, ".png");
+      previewFrame.takeCombinedScreenshot(fileName, elementNamesInIframe);
+    } else {
+      previewFrame.takeScreenshot(fileNames, elementNamesInIframe);
+    }
+  }
+
+  // Only worth asking when there is more than one image to download.
+  function downloadImageClicked() {
+    const imageCount = powerCards.cards.length + (powerCards.cardBackImage ? 1 : 0);
+    if (imageCount > 1) {
+      downloadImageModal.open();
+    } else {
+      screenshotSetUp();
+    }
   }
 
   const packagePowersTTSforExport = () => {
@@ -646,8 +662,10 @@
       <button class="button is-danger mt-1 mr-1" on:click={clearAllFields}>Clear All Fields</button>
     </div>
     <div class="field has-addons mb-0 is-flex-wrap-wrap">
-      <button class="button is-success mt-1  mr-1" on:click={screenshotSetUp}
-        >Download Image</button>
+      <button
+        class="button is-success mt-1  mr-1"
+        aria-haspopup="dialog"
+        on:click={downloadImageClicked}>Download Image...</button>
       <button class="button is-success mt-1  mr-1" on:click={downloadTTSJSON}
         >Export TTS file</button>
       <button class="button is-success mt-1 mr-1" aria-haspopup="dialog" on:click={printModal.open}
@@ -687,6 +705,7 @@
   </div>
 </div>
 <Examples bind:this={exampleModal} {loadExample} title="Load Examples" {examples} />
+<DownloadImageModal bind:this={downloadImageModal} onDownload={screenshotSetUp} />
 <PrintModal
   bind:this={printModal}
   onPrint={printToPDF}
