@@ -9,6 +9,11 @@ async function startMain() {
     quickAdversary.remove();
   }
 
+  let adversaryBack = document.querySelectorAll("adversary-back")[0];
+  if (adversaryBack) {
+    buildAdversaryBack(adversaryBack);
+  }
+
   processRules();
 
   var adversaryEl = document.querySelectorAll("adversary")[0];
@@ -114,6 +119,20 @@ function buildAdversary(quickAdversary) {
   html += `</adversary-levels><adversary-background></adversary-background><created-with>spiritislandbuilder.com</created-with><custom-meeple></custom-meeple>`;
 
   return html;
+}
+
+// The back of the panel: the user's art (the `src` attribute) showing through
+// the opening of a fixed border. Built with DOM calls so the URL is never
+// parsed as markup.
+function buildAdversaryBack(back) {
+  let src = back.getAttribute("src");
+  back.replaceChildren();
+  if (src) {
+    let art = document.createElement("img");
+    art.setAttribute("src", src);
+    back.append(art);
+  }
+  back.append(document.createElement("adversary-back-border"));
 }
 
 function buildLevel(quickLevel) {

@@ -149,6 +149,20 @@
     ],
   };
 
+  // A front and its back as two pages of one PDF (getPDF's "pair").
+  const PAIR_GUIDE = {
+    front: [
+      "FRONT (page 1 of 2). Print at Actual Size / 100% - turn off 'Fit to page'.",
+      "Print both pages double-sided, so the back lands behind this side.",
+      "No duplex printer? Print this page, put the sheet back in and print page 2 on the other side.",
+    ],
+    back: [
+      "BACK (page 2 of 2). This prints on the back of the page before it, at Actual Size / 100%.",
+      "The TOP marks on both sides should be on the same edge of the sheet.",
+      "If the back comes out upside down, switch between 'Flip on long edge' and 'Flip on short edge'.",
+    ],
+  };
+
   // Keyed by print mode ("duplex" | "fronts" | "backs"), then by side.
   const CARD_GUIDE = {
     duplex: {
@@ -372,14 +386,17 @@
     doc.save(fileName);
   };
 
-  /** One or more elements tiled onto pages at wid x hit inches each. */
+  /** One or more elements tiled onto pages at wid x hit inches each.
+   *  duplexSide "pair": the elements are fronts and backs in turn, each
+   *  centered on a page of its own with a print guide, so every back prints
+   *  behind the front before it. */
   export const getPDF = async (
     fileName,
     elementNamesInIframe,
     pageType,
     wid = 9,
     hit = 6,
-    duplexSide = null, // "front" | "back": center the board and add a back-to-back print guide
+    duplexSide = null, // "front" | "back" | "pair": center the board and add a back-to-back print guide
     orientation = "landscape"
   ) => {
     showToast(`💾 Saving file locally`);
@@ -403,12 +420,13 @@
       return;
     }
 
-    if (duplexSide) {
+    const paired = duplexSide === "pair";
+    if (duplexSide && !paired) {
       drawPrintGuide(doc, DUPLEX_GUIDE[duplexSide], (pw - wid) / 2, (ph - hit) / 2, wid, hit);
     }
 
     images.forEach((imageURL, n) => {
-      const page = Math.floor(n / cardperpage) + 1;
+      const page = paired ? n + 1 : Math.floor(n / cardperpage) + 1;
       if (page > doc.getNumberOfPages()) doc.addPage();
       doc.setPage(page);
 
@@ -417,6 +435,9 @@
       if (duplexSide) {
         x = (pw - wid) / 2;
         y = (ph - hit) / 2;
+      }
+      if (paired) {
+        drawPrintGuide(doc, PAIR_GUIDE[n % 2 ? "back" : "front"], x, y, wid, hit);
       }
       doc.addImage(imageURL, "PNG", x, y, wid, hit);
     });
@@ -497,6 +518,12 @@
       const adversaryTitleEl =
         previewIframe.contentDocument.getElementsByTagName("ADVERSARY-TITLE")[0];
       adversaryTitleEl.addEventListener("click", clickFunction());
+
+      const adversaryBackEl =
+        previewIframe.contentDocument.getElementsByTagName("ADVERSARY-BACK")[0];
+      if (adversaryBackEl) {
+        adversaryBackEl.addEventListener("click", clickFunction());
+      }
     }
   };
 

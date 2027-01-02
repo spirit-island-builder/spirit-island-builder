@@ -10,6 +10,7 @@
   import examples from "./examples.json";
   import NameLossAndEscalation from "./name-loss-escalation.svelte";
   import AdversaryLevels from "./adversary-levels.svelte";
+  import BackSide from "./back-side.svelte";
   import CustomIcons from "../custom-icons.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
   import LanguageOptions from "./language-options.svelte";
@@ -31,6 +32,7 @@
   function hideAll() {
     adversary.nameLossEscalation.isVisible = false;
     adversary.levelSummary.isVisible = false;
+    adversary.back.isVisible = false;
     adversary.customIcons.isVisible = false;
     adversary.languageOptions.isVisible = false;
   }
@@ -66,6 +68,11 @@
       outcome = !adversary.nameLossEscalation.isVisible;
       hideAll();
       adversary.nameLossEscalation.isVisible = outcome;
+    }
+    if (e.target.tagName === "ADVERSARY-BACK") {
+      outcome = !adversary.back.isVisible;
+      hideAll();
+      adversary.back.isVisible = outcome;
     }
   };
 
@@ -117,6 +124,13 @@
       }
       adversaryHeader.append(HTMLlevel);
     });
+
+    //Set Back Side
+    if (adversary.back.hasBack) {
+      const adversaryBack = document.createElement("adversary-back");
+      adversaryBack.setAttribute("src", adversary.back.image);
+      fragment.append(adversaryBack);
+    }
 
     //Set Custom Icons
     let customIconText = Lib.getCustomIconHTML(adversary.customIcons);
@@ -177,6 +191,13 @@
       }
     }
 
+    //Load Back Side
+    const adversaryBack = htmlElement.querySelectorAll("adversary-back")[0];
+    if (adversaryBack) {
+      adversary.back.hasBack = true;
+      adversary.back.image = Lib.maybeResolveURL(adversaryBack.getAttribute("src"), baseURI);
+    }
+
     //Custom Icons
     adversary.customIcons = Lib.loadCustomIconsFromHTML(
       htmlElement,
@@ -198,8 +219,13 @@
   }
 
   function screenshotSetUp() {
-    const fileNames = [adversary.nameLossEscalation.name.replaceAll(" ", "_") + "_Adversary.png"];
+    const baseName = adversary.nameLossEscalation.name.replaceAll(" ", "_");
+    const fileNames = [baseName + "_Adversary.png"];
     const elementNamesInIframe = ["adversary"];
+    if (adversary.back.hasBack) {
+      fileNames.push(baseName + "_AdversaryBack.png");
+      elementNamesInIframe.push("adversary-back");
+    }
     previewFrame.takeScreenshot(fileNames, elementNamesInIframe);
   }
 
@@ -219,6 +245,12 @@
 
   function printToPDF(pageType = "letter") {
     const fileName = adversary.nameLossEscalation.name.replaceAll(" ", "_") + "_Adversary.pdf";
+    if (adversary.back.hasBack) {
+      // Front on page 1, back on page 2, both centered so they line up when
+      // the sheet is printed on both sides.
+      previewFrame.getPDF(fileName, ["adversary", "adversary-back"], pageType, 6, 4, "pair");
+      return;
+    }
     const elementNamesInIframe = ["adversary"];
     previewFrame.getPDF(fileName, elementNamesInIframe, pageType, 6, 4);
   }
@@ -295,6 +327,7 @@
   <div class="column is-one-third pt-0">
     <NameLossAndEscalation bind:adversary />
     <AdversaryLevels bind:adversary />
+    <BackSide bind:adversary />
     <div class="content mb-0 mt-2">Options</div>
     <CustomIcons customIcons={adversary.customIcons} />
     <LanguageOptions bind:adversary />
@@ -302,6 +335,7 @@
   <div class="column pt-0">
     <PreviewFrame
       id="adversary-preview"
+      class={adversary.back.hasBack ? "with-back" : ""}
       bind:this={previewFrame}
       clickFunction={() => openEditorHeading}
       on:hot-reload={reloadPreview}>

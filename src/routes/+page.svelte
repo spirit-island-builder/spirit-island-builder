@@ -561,6 +561,11 @@
         effect: "",
       },
     },
+    back: {
+      isVisible: false,
+      hasBack: false,
+      image: "",
+    },
     levelSummary: {
       isVisible: false,
       levels: [
