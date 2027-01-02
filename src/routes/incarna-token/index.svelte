@@ -172,6 +172,22 @@
     previewFrame.takeScreenshot(fileNames, elementNamesInIframe);
   }
 
+  // Each side as its own image, cut to the token's shape. The preview holds
+  // two tokens: a copy that is never empowered and one in the
+  // state chosen in the form. Unempowered, the two are the same picture, so
+  // only one is downloaded.
+  function screenshotSides() {
+    const name = incarnaToken.incarna.name.replaceAll(" ", "_");
+    if (incarnaToken.incarna.empowered) {
+      previewFrame.takeScreenshot(
+        [name + "_incarnaToken_unempowered.png", name + "_incarnaToken_empowered.png"],
+        ["incarna.clone", "incarna:not(.clone)"]
+      );
+    } else {
+      previewFrame.takeScreenshot([name + "_incarnaToken_unempowered.png"], ["incarna.clone"]);
+    }
+  }
+
   function printToPDF(pageType = "letter") {
     const fileName = incarnaToken.incarna.name.replaceAll(" ", "_") + "_incarnaToken.pdf";
     const elementNamesInIframe = ["incarna-wrapper"];
@@ -250,8 +266,26 @@
         fileName={`${incarnaToken.incarna.name.replaceAll(" ", "_")}_incarnaToken.html`}
         saveType="html"
         savedKeys={["incarnaToken"]} />
-      <button class="button is-success mt-1  mr-1" on:click={screenshotSetUp}
-        >Download Image</button>
+      <div class="dropdown is-hoverable is-up">
+        <div class="dropdown-trigger">
+          <button
+            class="button mt-1 mr-1 is-success"
+            aria-haspopup="true"
+            aria-controls="incarna-image-menu">
+            <span>Download Image...</span>
+          </button>
+        </div>
+        <div class="dropdown-menu" id="incarna-image-menu" role="menu">
+          <div class="dropdown-content">
+            <button class="button is-success mr-1 dropdown-item" on:click={screenshotSides}
+              >{incarnaToken.incarna.empowered
+                ? "Unempowered and Empowered"
+                : "Unempowered only"}</button>
+            <button class="button is-success mt-1 mr-1 dropdown-item" on:click={screenshotSetUp}
+              >for TTS</button>
+          </div>
+        </div>
+      </div>
       <div class="dropdown is-hoverable is-up">
         <div class="dropdown-trigger">
           <button

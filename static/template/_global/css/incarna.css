@@ -11,6 +11,10 @@ incarna {
   --icon-h: 41px;
 }
 
+incarna icon.incarna {
+  --icon-scale: 1.6;
+}
+
 @font-face {
   font-family: JosefinSans-Regular;
   src: url(../fonts/josefin-sans/JosefinSans-Regular.ttf) format("truetype");
@@ -69,6 +73,24 @@ incarna-wrapper.tts-export incarna background {
 incarna-wrapper.tts-export incarna {
   top: 172px;
   left: 16px;
+}
+
+/* The token's colour cut to its shape, painted by incarna.js. The TTS sheet
+   gets the colour from the wrapper instead, so this shows only while one side
+   is captured on its own. */
+incarna shape-color {
+  display: none;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+incarna.for-image-download shape-color {
+  display: block;
 }
 
 incarna background {
@@ -159,7 +181,7 @@ incarna icon {
 
 incarna-icon-wrapper {
   position: relative;
-  top: 30%;
+  top: 44%;
 }
 presence-icon-wrapper {
   position: relative;
@@ -211,7 +233,7 @@ incarna.empowered icon.not-both {
 }
 
 incarna icon.incarna {
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
 }
 
 incarna icon.sun {

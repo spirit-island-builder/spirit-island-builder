@@ -1,3 +1,55 @@
+// Where the token's art lives, worked out from this script's own address.
+const incarnaShapeURL = new URL("../images/incarna/background.png", document.currentScript.src);
+
+// The token's outline as an opaque silhouette. It is read from the leather
+// texture, which is translucent all over, so its alpha is stretched to full.
+let incarnaSilhouette;
+function loadIncarnaSilhouette() {
+  if (!incarnaSilhouette) {
+    incarnaSilhouette = new Promise((resolve, reject) => {
+      const texture = new Image();
+      texture.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 648;
+        canvas.height = Math.round((648 * texture.naturalHeight) / texture.naturalWidth);
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(texture, 0, 0, canvas.width, canvas.height);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        for (let i = 3; i < pixels.data.length; i += 4) {
+          pixels.data[i] = Math.min(255, pixels.data[i] * 3);
+        }
+        ctx.putImageData(pixels, 0, 0);
+        resolve(canvas);
+      };
+      texture.onerror = reject;
+      texture.src = incarnaShapeURL;
+    });
+  }
+  return incarnaSilhouette;
+}
+
+// Fill every <shape-color> with the token's colour, cut to the token's shape.
+// The TTS sheet colours the whole square behind both sides; a side downloaded
+// on its own shows this instead (incarna.css, .for-image-download).
+function paintIncarnaShapeColor(color) {
+  loadIncarnaSilhouette()
+    .then((silhouette) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = silhouette.width;
+      canvas.height = silhouette.height;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(silhouette, 0, 0);
+      const image = `url("${canvas.toDataURL()}")`;
+      document.querySelectorAll("incarna shape-color").forEach((element) => {
+        element.style.backgroundImage = image;
+      });
+    })
+    .catch((err) => console.error("incarna shape colour failed", err));
+}
+
 function startMain() {
   // window.onload = function startMain() {
   console.log("incarna startMain");
@@ -8,6 +60,9 @@ function startMain() {
   let empoweredTokenBoth = incarna.getAttribute("empowered-only-token") === "true";
   let empoweredToken = incarna.getAttribute("empowered-token");
   let backgroundColor = incarna.getAttribute("color");
+
+  // Shown only when one side is downloaded on its own; sits under <background>.
+  incarna.appendChild(document.createElement("shape-color"));
 
   let background = document.createElement("background");
   incarna.appendChild(background);
@@ -114,6 +169,10 @@ function startMain() {
     }
     token.classList.add(empoweredToken);
     tokenShadow.classList.add(empoweredToken);
+  }
+
+  if (backgroundColor) {
+    paintIncarnaShapeColor(backgroundColor);
   }
 }
 
