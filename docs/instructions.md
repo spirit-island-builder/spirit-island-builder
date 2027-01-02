@@ -125,7 +125,7 @@ Growth is broken into Growth Sets, Groups, and Actions.
 |  | Gather (Ranged) Multiple Entities with Conditions | gather(x,y,z,w) | At range x, Gather numeral w of entity y into a land with condition w. |  |
 | Move Presence | Move Presence | move-presence(x) | Move a Presence up to x range. x is a number or element (scaling) |  |
 |  | Move Multiple Presence | move-presence(x,y) | Move y Presence up to x range together | Relentless Gaze:  move-presence(3,3) |
-|  | Move Presence with Token | move-presence(x,y) | Move Presence and token y up to x range. y is a number |  |
+|  | Move Presence with Token | move-presence(x,y) | Move Presence and token y up to x range together. y is a token name (beasts, disease, etc) | move-presence(1,beasts) |  |
 | Gaining Energy | Gain Energy | gain-energy(x) | Gain x Energy. x is a number. | gain-energy(2) |
 |  | Gain Energy per Thing | gain-energy(x) | Gain 1 Energy per Entity x (such as Elements, Sacred Sites, etc) | gain-energy(water) |
 |  | Gain Energy per Thing plus Flat Energy | gain-energy(x,y) | Gain x Energy plus 1 Energy per Entity y | Wildfire: gain-energy(2,fire) |
@@ -140,6 +140,7 @@ Growth is broken into Growth Sets, Groups, and Actions.
 |  | Add Multiple Token of One Type | add-token(x,y,z) | At range x, add z tokens of y type | add-token(3,wilds,2) |
 |  | Add Tokens of Different Types | add-token(x,y,z,...,and/or) | At range x, add tokens of type y, z, and/or more. The last parameter must be 'or' or 'and'. | add-token(3,wilds,beasts,disease,and); add-token(3,strife,badlands,or); |
 |  | Add Tokens Conditionally | add-token(x,y,z) | At range x, add token of type y to land with condition z (such as terrain or other token presence) | add-token(2,beasts,dahan); add-token(1,disease,wetland); |
+|  | Add Tokens without Range | add-token(y), add-token(y,z) or add-token(any,y) | Leave out the range (or use 'any') to show no range arrow. z is the number of tokens. | add-token(beasts); add-token(beasts,2) |
 | Replacing | Replaces Token with another in one of your lands | replace(x,y) | In your land, Replace entity x with entity y. Entity can be presence or other things too. | replace(disease,presence) |
 |  | Replaces Token with another at range | replace(x,y,z) | At range x, Replace entity y with entity z. | replace(2,wilds,destroyed-presence) |
 | Gain Power Card | Gain a Power Card | gain-power-card() | Gain a Power Card |  |
@@ -152,11 +153,14 @@ Growth is broken into Growth Sets, Groups, and Actions.
 |  | Take a Minor/Major/Other Power Card with Note&Icon | take-power-card(x,y,z) | Take x Power Card with y condition. z is an icon that appears in the top right of the Power Card |  |
 | Repeating Growth Options | Repeat Growth Options | ^x | Added to other growth options. x is the number of repeats. As seen on Fractured Days | gain-power-card^2; gain-energy(2)^3 |
 | Discarding Cards | Discard a Card w/ an Element | discard(x) | Discard a card with element x (as seen on Ember-Eyed) |  |
+|  | Discard a Number of Power Cards | discard(x) | If x is a number, Discard 1 Power Card (x is 1) or Discard 2 Power Cards (x is 2 or more) | discard(2) |
 |  | Discard 2 Power Cards | discard-cards | As seen on Downpour |  |
 |  | Discard 1 Power Card | discard-card |  |  |
 | Gain Card Play | Gain 1 Card Play | gain-card-play() | Gain +1 Card Play | Volcano, Finder: gain-card-play |
 |  | Gain Card Plays | gain-card-play(x) | Gain +x Card Plays |  |
 | Forget Power Card | Forget a Power Card | forget-power-card() | Forget a Power Card |  |
+| Time (Fractured Days) | Gain Time | gain-1-time, gain-2-time | Gain 1 or 2 Time. Combine with ^x for more. | gain-1-time^2 |
+|  | Days That Never Were | days-never-were | Gain Power Card from Days That Never Were |  |
 | Ignore Range | Ignore Range this Turn | ignore-range() | Ignore Range this turn (as seen on Finder) |  |
 | Gain Range | Gain Range this Turn | gain-range(x) | Gain +x range for Powers this turn | gain-range(1) |
 |  | Gain Range this Turn for... | gain-range(x,y) | Gain +x range for y effects (powers, power cards, innate powers, everything) this turn | gain-range(2,powers) |
@@ -166,12 +170,17 @@ Growth is broken into Growth Sets, Groups, and Actions.
 |  | Isolate a land at Range | isolate(x) | At range x, Isolate a land |  |
 | Destroy Presence | Destroy a Presence | destroy-presence(x) | Destroy x of your Presence |  |
 | Gaining Fear | Gain Fear | fear(x) | Gain x Fear |  |
-|  | Gain Fear per Element | fear(x) | Gain 1 Fear per Element x |  |
-|  | Gain Fear per Element plus Flat Fear | fear(x,y) | Gain x Fear plus 1 Fear per Element y |  |
+|  | Gain Fear per Thing | fear(x) | Gain 1 Fear per Entity x (such as Elements, Dahan, etc) | fear(fire) |
+|  | Gain Fear per Thing plus Flat Fear | fear(x,y) | Gain x Fear plus 1 Fear per Entity y |  |
+|  | Gain Multiple Fear per Thing plus Flat Fear | fear(x,y,z) | Gain x Fear plus z Fear per Entity y | fear(1,fire,2) |
 |  | Gain Fear per Custom Item | fear(text,_your_text_here_) | Gain 1 Fear per condition of your choosing. Icon will be a !!!. | fear(text,for each of your blighted lands) |
 |  | Gain Fear per Custom Item Plus Flat Fear | fear(x,text,_your_text_here_) | Gain x Fear plus 1 Fear per condition of your choosing. Icon will be a !!!. |  |
+|  | Gain Fear per Custom Item w/ Icon | fear(text,_your_text_here_,y) or fear(x,text,_your_text_here_,y) | As above, but the icon will be y instead of !!!. Add a number after y to gain that much Fear per item. | fear(text,Dahan in your lands,dahan,2) |
 | Deal Damage | Damage at Range | damage(x,y) | At range x, deal y Damage | Starlight: damage(0,2) |
+|  | Scaling Damage at Range | damage(x,y) | When y is an icon instead of a number, deals 1 Damage per y, at range x. A token reads "1 Damage per Beasts in a Land"; an element reads "1 Damage per Fire Showing". The icon is shown on the Damage symbol. | damage(1,beasts) or damage(1,fire) |
 |  | Deal 1 or 2 Damage in your Lands | damage-1, damage-2 | Deals 1 or 2 Damage in one of your Lands |  |
+| Defend | Defend in your Lands | defend(x) | Defend x in one of your Lands | defend(2) |
+|  | Defend at Range | defend(x,y) | Defend x at range y | defend(2,1) |
 | Make a Power Fast | Make a Power Fast | make-fast | One of your Powers may be Fast |  |
 | Incarna | Add/Move Incarna to Icon (ie. Presence) | incarna(add-move,x) or incarna(add-move,x,y) | Adds an Incarna. x is an icon (usually presence). y is the incarna icon | Wandering Voice: incarna(add-move,presence) |
 |  | Move Incarna | incarna(move,x) or incarna(move,x,y) | Moves an Incarna. x is the range & can be a number or 'any'. y is the incarna icon | Ember-Eyed Behemoth: incarna(move,1) |
@@ -183,11 +192,14 @@ Growth is broken into Growth Sets, Groups, and Actions.
 |  | Custom Text with !!! Icon | custom(*your_text*) | A custom growth option with the image !!! |  |
 |  | Custom Text with Any Icon | custom(*your_text*,x,...) | A custom growth option with the x icon of your choice (ie. town, dahan, element, etc). Can use more than 1 icon and they will appear in a row. | custom(Deal 1 Damage in each of your Sacred Sites,sacred-site,damage-1) |
 |  | Custom Text with Text In Place of Icons | custom(*your_text*,text,x) | A custom growth option with the your custom text x in place of an icon. |  |
+|  | Wide Custom | custom-wide(*your_text*,x,...) | Same as custom(), with a wider space for the icons. | custom-wide(Push 1 Dahan and 1 Beasts,dahan,beasts) |
+| Conditional | Two Icons with ?= Between Them | conditional(x,y,*your_text*) | Shows icon x, then ?=, then icon y. x and y are icon names (tokens, elements, etc.) The text is required (there is no automatic text) and may contain commas. | conditional(fire,gain-power-card,If you have Fire, Gain a Power Card) |
 | Blank Space | Creates a blank space in growth | blank() | Creates a blank space. Default is 75px |  |
 |  | Creates a blanks space of x pixels | blank(x) | Creates a blank space roughly x px wide. |  |
-| **OR** Growth Options | Allows pair of two growth options | or(x,y) | x and y are growth options (like the ones above) | Fractured Days's growth: or(gain-1-time^2,gain-card-play(2)) |
-| Presence Track Node | Puts x inside a presence track ring in growth. | presence-node(x) | x uses the Presence Track options (see the Presence Tracks section), so 2, moon, reclaim-one, and star^energy(1) all work. | presence-node(reclaim-one) |
-| Presence Track | Puts a presence track inside growth. | presence-track(x,y,z,...) | A row of presence track nodes in one growth cell. Each of x, y, z is a presence-node input, comma separated like a real track's nodes. | Starlight's Growth tracks: "presence-track(empty^energy(+1),star^energy(+1))" |
+| **OR** Growth Options | Allows a choice between growth options | or(x,y) or or(x,y,z,...) | x and y are growth options (like the ones above). More than two can be listed. | Fractured Days's growth: or(gain-1-time^2,gain-card-play(2)) |
+| **THEN** Growth Options | Allows pair of two growth options where one follows the other | then(x,y) or then(x,y,z,...) | x and y are growth options (like the ones above). More than two can be listed. | Prerelease Vengeance's growth: then(add-presence(2,token,disease,and),conditional(disease,gain-power-card,If that land already had Disease, Gain a Power Card)) |
+| Presence Track Node | Puts x inside a presence track ring in growth. | presence-node(x) | x uses the Presence Track options (see the Presence Tracks section), so 2, moon, reclaim-one, and star^energy(1) all work. presence-node(blank) is an empty growth-sized ring and presence-node(empty) is an empty track node. | presence-node(reclaim-one) |
+| Presence Track | Puts a presence track inside growth. | presence-track(x,y,z,...) | A row of presence track nodes in one growth cell. Each of x, y, z is a presence-node input, comma separated like a real track's nodes. No node is the starting node unless you add _first to it. Add banner(plays), banner(energy) or banner(none) as one of the entries to pick the track art drawn behind the row (the default is the card play track's). | Starlight's Growth tracks: "presence-track(empty^energy(+1),star^energy(+1))" |
 | Custom text on anything | Useful for translating, replaces pre-gen text | *_your_text_here_ | At the end of any growth action, put * and whatever text you want. Useful when creating boards in other langauges | reclaim(all)*Alle Karten wiedererlangen |
 [Home](#index)
 
@@ -243,7 +255,9 @@ The two presence tracks (energy & plays) are filled out here. To accomplish midd
 | Notate with Energy (like Starlight) | ^energy(x)                                 | Puts an energy icon in the top left with value x (can be negative, use + to show +). Recommended to use with custom              | custom(Pay 2 Energy to Gain a Card Play,gain-card-play)^energy(-2)                                                                                           |
 | Node cost (like Many Minds)         | ^pay(x)                                 | Notates with a negative value and adds text stating a requirement to pay         | gain-power-card^pay(-2)                                                                                           |
 | Damage                              | damage(x)                                  | Deal x Damage in one of your Lands                                                                                             |                                                                                                                                                              |
-|                                     | damage(x;y)                                | x Damage at Range y                                                                                             |                                                                                                                                                              |
+|                                     | damage(x;y)                                | y Damage at Range x (range first, same order as growth)                                                                                          |                                                                                                                                                              |
+| Defend                              | defend(x)                                  | Defend x in one of your Lands                                                                                             | Custom energy track: 1,defend(2),3                                                                                                                           |
+|                                     | defend(x;y)                                | Defend x at Range y.                                        | Custom energy track: 1,defend(2;1),3                                                                                                                         |
 | Forget Power                        | forget-power-card                          | Forget a power card. Unlikely to be useful because presence track actions are optional                                           | Custom energy track: 1,3+forget-power-card,5+forget-power-card,7+forget-power-card                                                                           |
 | Custom                              | custom(_your_text_)                        | Add custom text to the presence node. Image will be !!!.                                                                         | Custom energy track: 1,2,custom(Draw 1 Minor Power),3,water,4                                                                                                |
 |                                     | custom(_your_text_;x)                      | Can be used in combinations. x is an icon(s) and/or text. Note the semicolon.                                                    | Spreading Rot top row: 2,custom(Gain 1 Rot;custom1)+water,3,custom(Gain 1 Rot;custom1)+plant,custom(Gain 1 Rot;custom1)+earth,4                              |

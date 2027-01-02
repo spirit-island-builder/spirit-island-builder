@@ -150,7 +150,7 @@
 <growth-cell id='s0g0a0'>
 <cell-icons>
 <icon class='gain-power-card'>
-                            <icon class='minor gain-card-modifier'>
+                            <icon class='minor gain-card-modifier modifier-left'>
 </icon>
 </icon>
 </cell-icons>
@@ -164,9 +164,10 @@
 <growth-cell id='s0g0a0'>
 <cell-icons>
 <icon class='gain-power-card'>
-                            <icon class='major gain-card-modifier'>
+                            <icon class='major gain-card-modifier modifier-left'>
 </icon>
-<div class="gain-card-second-modifier">{fire}</div>
+<icon class='fire gain-card-modifier modifier-right'>
+</icon>
 </icon>
 </cell-icons>
 <growth-text>Gain Major Power Card x</growth-text>
@@ -179,7 +180,7 @@
 <growth-cell id='s0g0a0'>
 <cell-icons>
 <icon class='take-power-card'>
-                            <icon class='minor gain-card-modifier'>
+                            <icon class='minor gain-card-modifier modifier-left'>
 </icon>
 </icon>
 </cell-icons>
@@ -225,7 +226,7 @@
 <badge class="damage">
           {fire}
           </badge>{range-1}</cell-icons>
-<growth-text>1 Damage per Fire in a Land</growth-text>
+<growth-text>1 Damage per Fire Showing</growth-text>
 </growth-cell>
 </growth-group>
 
@@ -247,10 +248,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{dahan}</ring-icon>
+</badge>{dahan}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per Dahan</growth-text>
 </growth-cell>
@@ -261,10 +262,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{badlands}</ring-icon>
+</badge>{badlands}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per Badlands</growth-text>
 </growth-cell>
@@ -275,10 +276,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>2</value>
-</badge>
-<ring-icon class="per energy">{sacred-site}</ring-icon>
+</badge>{sacred-site}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy per Sacred Site</growth-text>
 </growth-cell>
@@ -292,10 +293,10 @@
 <badge class="energy">
 <value>2</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{dahan}</ring-icon>
+</badge>{dahan}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy and +1 more per Dahan</growth-text>
 </growth-cell>
@@ -306,10 +307,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
 </badge>
-<ring-icon class="per energy">
 <div class='custom-scaling'>
 </div>
 </ring-icon>
@@ -326,10 +327,10 @@
 <badge class="energy">
 <value>1</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
 </badge>
-<ring-icon class="per energy">
 <div class='custom-scaling'>
 </div>
 </ring-icon>
@@ -867,6 +868,30 @@
 </growth-cell>
 </growth-group>
 
+=== conditional
+--- {"values":"conditional(fire,energy,If Fire, gain 1 Energy)"}
+<growth-group>
+<growth-cell id='s0g0a0'>
+<cell-icons class="conditional">
+<icon-row class="conditional">{fire}<span class="non-icon">?<span class="equals">=</span>
+</span>{energy}</icon-row>
+</cell-icons>
+<growth-text>If Fire, gain 1 Energy</growth-text>
+</growth-cell>
+</growth-group>
+
+=== conditional-no-text
+--- {"values":"conditional(fire,energy)"}
+<growth-group>
+<growth-cell id="s0g0a0">
+<cell-icons class="custom">
+<div class='custom-scaling'>
+</div>
+</cell-icons>
+<growth-text>error in: conditional(fire,energy)</growth-text>
+</growth-cell>
+</growth-group>
+
 === fear-flat
 --- {"values":"fear(2)"}
 <growth-group>
@@ -885,10 +910,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>1</value>
-</badge>
-<ring-icon class="per fear">{town}</ring-icon>
+</badge>{town}</ring-icon>
 </cell-icons>
 <growth-text>Generate 1 Fear per Town</growth-text>
 </growth-cell>
@@ -902,10 +927,10 @@
 <badge class="fear">
 <value>1</value>
 </badge>
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>2</value>
-</badge>
-<ring-icon class="per fear">{blight}</ring-icon>
+</badge>{blight}</ring-icon>
 </cell-icons>
 <growth-text>Generate 1 Fear and +2 more per Blight</growth-text>
 </growth-cell>
@@ -916,10 +941,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>1</value>
 </badge>
-<ring-icon class="per fear">
 <div class='custom-scaling'>
 </div>
 </ring-icon>
@@ -1777,7 +1802,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -1816,7 +1842,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;2;" class="growth">
 <ring-icon>
@@ -1847,7 +1874,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node class="growth blank">
 <ring-icon>
@@ -1880,7 +1908,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;;" class="growth">
 <ring-icon>{reclaim-one}</ring-icon>
@@ -1899,7 +1928,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" class="first force-first growth" ttsinfo=";;1;">
 <ring-icon>
@@ -1938,7 +1968,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;;" class="growth">
 <deep-layers>
@@ -1984,7 +2015,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;2;" class="growth">
 <ring-icon>
@@ -2024,7 +2056,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node class="growth">
 <ring-icon>
@@ -2049,7 +2082,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -2088,7 +2122,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(energy-banner.png); background-size: 100% 70%;">
+<track-banner-art class="growth-track">
+<img src="energy-banner.png" alt="" style="height: 70%;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -2119,7 +2154,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -2223,7 +2259,8 @@
 <value>2</value>
 </badge>
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -2253,7 +2290,8 @@
 <growth-cell id='s0g0a0'>
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(plays-banner.png); background-size: 100% 100px;">
+<track-banner-art class="growth-track">
+<img src="plays-banner.png" alt="" style="height: 100px;">
 </track-banner-art>
 <presence-node id="growth-s0g0a0n0" ttsinfo=";;1;" class="growth">
 <ring-icon>
@@ -2440,10 +2478,10 @@
 <badge class="energy">
 <value>2</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{dahan}</ring-icon>
+</badge>{dahan}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy and +1 more per Dahan</growth-text>
 </growth-cell>
@@ -2454,10 +2492,10 @@
 <growth-group>
 <growth-cell id='s0g0a0'>
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{dahan}</ring-icon>
+</badge>{dahan}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per Dahan</growth-text>
 </growth-cell>

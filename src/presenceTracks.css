@@ -35,6 +35,13 @@ button.button.presence-track-add-node {
   background-color: white !important;
 }
 
+/* Under a node, this and the remove button take no room in the row, so the
+   drag handle beside them centres on the field. Not the lone + of an empty
+   track. */
+.control button.button.presence-track-add-node {
+  margin-left: -12px;
+}
+
 [data-theme="dark"] button.button.presence-track-add-node {
   background-color: black !important;
 }
@@ -42,7 +49,9 @@ button.button.presence-track-add-node {
 button.button.presence-track-remove-node {
   border-radius: 0rem;
   top: -30px;
-  right: -11px;
+  /* 12px less than it would be, for the add button's margin-left. */
+  right: 1px;
+  margin-left: -10px;
   z-index: 3;
   position: relative;
   width: 9px;
@@ -68,4 +77,17 @@ div.presence-track-row .presence-input-block:focus,
 #bonusNodeEffect:focus {
   min-width: 180px;
   z-index: 5;
+}
+
+/* The node fields are far narrower than what they offer, so the list and the
+   syntax help take the width they need instead of the field's. */
+.presence-track-row .autocomplete-items {
+  right: auto;
+  width: max-content;
+  min-width: 180px;
+  max-width: 320px;
+}
+.presence-track-row .autocomplete-items.detail {
+  width: 360px;
+  max-width: none;
 }

@@ -5,6 +5,15 @@
   import { iconValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
   import InstructionsLink from "$lib/instructions/link.svelte";
+  import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
+  import LoadButton from "$lib/load-button.svelte";
+
+  async function loadInnatePowers(url) {
+    if (await Lib.loadInnatePowersInto(spiritBoard.innatePowers.powers, url)) {
+      spiritBoard = spiritBoard;
+      document.getElementById("updateButton").click();
+    }
+  }
 
   function setSpeedTextbox(powerSpeed, innatePower) {
     innatePower.speed = powerSpeed;
@@ -198,6 +207,21 @@
     spiritBoard = spiritBoard;
     document.getElementById("updateButton").click();
   }
+  // Dragging a level, see $lib/reorder. A level's position is { power, index };
+  // it can be dropped into another innate power.
+  function moveLevel(from, to, after) {
+    const { powers } = spiritBoard.innatePowers;
+    const moved = moveItem(
+      powers[from.power].levels,
+      from.index,
+      powers[to.power].levels,
+      to.index + (after ? 1 : 0)
+    );
+    if (!moved) return;
+    spiritBoard = spiritBoard;
+    document.getElementById("updateButton").click();
+  }
+
   function moveThresholdLevel(i, to, from) {
     console.log(to);
     spiritBoard.innatePowers.powers[i].levels.splice(
@@ -224,6 +248,10 @@
         <label class="label mb-1 is-unselectable" for="spiritGrowthInput"
           >{`Innate Power ${i + 1}`}</label>
         <div class="field has-addons is-tiny" style="height:20px;">
+          <button
+            class="button is-success is-light is-small ip-save-button"
+            title="Save this Innate Power to a file, to load into another spirit board or an aspect"
+            on:click={() => Lib.saveInnatePower(innatePower)}>Save</button>
           <button
             class="button is-light is-small ip-move-buttons"
             disabled={i === 0}
@@ -351,7 +379,14 @@
         bind:value={innatePower.note} />
     </div>
     {#each innatePower.levels as level, j (level.id)}
-      <div class="is-flex is-flex-direction-row is-flex-wrap-nowrap">
+      <div
+        class="is-flex is-flex-direction-row is-flex-wrap-nowrap"
+        use:reorderRow={{
+          kind: "innate-level",
+          position: { power: i, index: j },
+          onMove: moveLevel,
+        }}>
+        <div class="reorder-handle" data-reorder-handle />
         <div class="control">
           <input
             id={`power${i}levelThreshold${j}`}
@@ -378,7 +413,8 @@
             bind:value={level.effect} />
         </div>
         <div class="field has-addons is-tiny comment-buttons">
-          <div class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column">
+          <div
+            class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column reorder-touch-only">
             <button
               class="button is-light is-small level-move-buttons"
               disabled={j === 0}
@@ -403,10 +439,20 @@
     <button
       class="button is-primary is-light is-small"
       id={`power${i}addLevel`}
+      use:reorderEnd={{
+        kind: "innate-level",
+        position: { power: i, index: innatePower.levels.length },
+        onMove: moveLevel,
+      }}
       on:click={addLevel(i)}>Add Level</button>
   {/each}
   <div class="pt-1">
     <button class="button is-primary is-light" on:click={addInnatePower}>Add Innate Power</button>
+    <LoadButton
+      accept="text/html"
+      class="button is-success is-light"
+      hovertext="Add the Innate Powers saved in a file: a single power, a spirit board or an aspect"
+      loadObjectURL={loadInnatePowers}>Load Innate Power</LoadButton>
   </div>
 </Section>
 
@@ -419,6 +465,9 @@
   .ip-move-buttons {
     height: 20px;
     width: 20px;
+  }
+  .ip-save-button {
+    height: 20px;
   }
   div.target-type-buttons button {
     height: 20px;

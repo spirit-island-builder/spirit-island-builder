@@ -11,9 +11,10 @@
 <cell-icons class="add-presence">
 <icon-row class="plus">+{presence}</icon-row>{range-2}</cell-icons>or<cell-icons>
 <icon class="gain-power-card">
-                            <icon class="major gain-card-modifier">
+                            <icon class="major gain-card-modifier modifier-left">
 </icon>
-<div class="gain-card-second-modifier">{noforget}</div>
+<icon class="noforget gain-card-modifier modifier-right">
+</icon>
 </icon>
 </cell-icons>
 </cell-icons>

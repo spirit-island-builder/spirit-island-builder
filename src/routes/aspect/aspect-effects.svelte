@@ -4,6 +4,15 @@
   import { growthValuesSorted } from "$lib/auto-complete/autoCompleteValues";
   import Section from "$lib/section.svelte";
   import * as Lib from "../lib";
+  import { reorderRow, reorderEnd, moveItem } from "$lib/reorder";
+  import LoadButton from "$lib/load-button.svelte";
+
+  async function loadInnatePowers(url, k) {
+    if (await Lib.loadInnatePowersInto(aspect.aspectEffects[k].innatePowers.powers, url)) {
+      aspect = aspect;
+      document.getElementById("updateButton").click();
+    }
+  }
 
   export let aspect;
 
@@ -168,6 +177,16 @@
       aspect = aspect;
       document.getElementById("updateButton").click();
     }
+  }
+
+  // Dragging a level, see $lib/reorder. A level's position is
+  // { part, power, index }; it can be dropped into any innate power of any part.
+  function moveLevel(from, to, after) {
+    const levelsAt = ({ part, power }) =>
+      aspect.aspectEffects[part].innatePowers.powers[power].levels;
+    if (!moveItem(levelsAt(from), from.index, levelsAt(to), to.index + (after ? 1 : 0))) return;
+    aspect = aspect;
+    document.getElementById("updateButton").click();
   }
 
   function moveThresholdLevel(i, to, from, k) {
@@ -383,9 +402,15 @@
         <div class="is-flex is-justify-content-space-between">
           <label class="label mb-1 is-unselectable" for={`part${k}PowerName${i}`}
             >{`Innate Power ${i + 1}`}</label>
-          <button
-            class="button is-primary is-small is-light is-warning"
-            on:click={removeInnatePower(i, k)}>Remove Innate Power</button>
+          <div>
+            <button
+              class="button is-success is-small is-light"
+              title="Save this Innate Power to a file, to load into another aspect or a spirit board"
+              on:click={() => Lib.saveInnatePower(power)}>Save</button>
+            <button
+              class="button is-primary is-small is-light is-warning"
+              on:click={removeInnatePower(i, k)}>Remove</button>
+          </div>
         </div>
         <div class="is-flex is-flex-direction-row">
           <div class="control" style="width:100%">
@@ -405,11 +430,11 @@
           <div class="buttons has-addons is-flex is-flex-direction-row is-flex-wrap-nowrap mb-0">
             <button
               class="button is-danger button-hold mb-0 is-small"
-              class:is-light={power.speed === "Slow"}
+              class:is-light={power.speed.toLowerCase() === "slow"}
               on:click={setSpeedTextbox("Fast", power)}>Fast</button>
             <button
               class="button is-info button-hold mb-0 is-small"
-              class:is-light={power.speed !== "Slow"}
+              class:is-light={power.speed.toLowerCase() !== "slow"}
               on:click={setSpeedTextbox("Slow", power)}>Slow</button>
           </div>
         </div>
@@ -476,9 +501,22 @@
       <button
         class="button is-primary is-light is-small"
         id={`part${k}Power${i}AddLevel`}
+        use:reorderEnd={{
+          kind: "innate-level",
+          position: { part: k, power: i, index: 0 },
+          lineBelow: true,
+          onMove: moveLevel,
+        }}
         on:click={addLevel(i, k)}>Add Level</button>
       {#each power.levels as level, j (level.id)}
-        <div class="is-flex is-flex-direction-row is-flex-wrap-nowrap power-level-fonts">
+        <div
+          class="is-flex is-flex-direction-row is-flex-wrap-nowrap power-level-fonts"
+          use:reorderRow={{
+            kind: "innate-level",
+            position: { part: k, power: i, index: j },
+            onMove: moveLevel,
+          }}>
+          <div class="reorder-handle" data-reorder-handle />
           <div class="control">
             <input
               id={`part${k}Power${i}levelThreshold${j}`}
@@ -501,7 +539,8 @@
               additionalOnBlurFunction={() => document.getElementById("updateButton").click()}
               bind:value={level.effect} />
           </div>
-          <div class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column">
+          <div
+            class="control has-addons is-tiny comment-buttons is-flex is-flex-direction-column reorder-touch-only">
             <button
               class="button is-light is-small level-move-buttons"
               disabled={j === 0}
@@ -526,6 +565,11 @@
     <div class="pt-1">
       <button class="button is-primary is-light is-small" on:click={addInnatePower(k)}
         >Add Innate Power</button>
+      <LoadButton
+        accept="text/html"
+        class="button is-success is-light is-small"
+        hovertext="Add the Innate Powers saved in a file: a single power, a spirit board or an aspect"
+        loadObjectURL={(url) => loadInnatePowers(url, k)}>Load Innate Power</LoadButton>
     </div>
     <hr class="mt-1 mb-1" />
     <label class="label is-flex is-justify-content-space-between" for={`part${k}BonusNodeEffect`}

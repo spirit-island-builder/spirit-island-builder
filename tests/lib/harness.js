@@ -21,27 +21,40 @@ export const corpusSourceDir = path.join(
   "MySpirit"
 );
 
-const commonSrc = fs.readFileSync(
-  path.join(repoRoot, "static", "template", "_global", "js", "common.js"),
-  "utf8"
-);
-const boardFrontSrc = fs.readFileSync(
-  path.join(repoRoot, "static", "template", "_global", "js", "board_front.js"),
-  "utf8"
+// Git may check files out with CRLF (core.autocrlf): read everything as LF so
+// markers in the sources and the snapshot comparison do not depend on it.
+export function readText(filePath) {
+  return fs.readFileSync(filePath, "utf8").split("\r\n").join("\n");
+}
+
+const commonSrc = readText(path.join(repoRoot, "static", "template", "_global", "js", "common.js"));
+// The per-language catalogs, in the order the tabs load them: after common.js
+// (which owns the SIB_I18N registry) and before the renderer.
+const i18nDir = path.join(repoRoot, "static", "template", "_global", "js", "i18n");
+const catalogSrcs = fs
+  .readdirSync(i18nDir)
+  .filter((f) => f.endsWith(".js"))
+  .sort()
+  .map((f) => readText(path.join(i18nDir, f)));
+export const boardFrontSrc = readText(
+  path.join(repoRoot, "static", "template", "_global", "js", "board_front.js")
 );
 
-// Loads common.js + board_front.js as classic scripts into a fresh window whose
+// Loads common.js, the i18n catalogs and board_front.js as classic scripts into a fresh window whose
 // body contains boardHTML. Real <script> elements (not window.eval) because
 // board_front.js is strict-mode: eval would keep its functions scoped to the
 // eval call instead of attaching them to window.
-export function createRenderContext(boardHTML, requiredGlobal) {
+//
+// transformBoardFront lets a suite rewrite the board_front.js source before it
+// is loaded (the i18n suite uses it to record which IconName cases ran).
+export function createRenderContext(boardHTML, requiredGlobal, transformBoardFront = (src) => src) {
   // Detached VirtualConsole: the inner script logs every action it renders;
   // that noise would drown the suite's own output.
   const dom = new JSDOM(`<!DOCTYPE html><html><head></head><body>${boardHTML}</body></html>`, {
     runScripts: "dangerously",
     virtualConsole: new VirtualConsole(),
   });
-  for (const src of [commonSrc, boardFrontSrc]) {
+  for (const src of [commonSrc, ...catalogSrcs, transformBoardFront(boardFrontSrc)]) {
     const script = dom.window.document.createElement("script");
     script.textContent = src;
     dom.window.document.head.appendChild(script);
@@ -108,7 +121,7 @@ export function makeCompareOrUpdate(update, updateCommand) {
       failures.push(`${name}: no baseline snapshot — run \`npm run ${updateCommand}\``);
       return;
     }
-    const expected = fs.readFileSync(snapshotPath, "utf8");
+    const expected = readText(snapshotPath);
     if (expected !== produced) {
       const diff = firstDifference(expected, produced);
       failures.push(

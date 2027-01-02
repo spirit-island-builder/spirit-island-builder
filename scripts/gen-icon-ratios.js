@@ -257,6 +257,13 @@ const usedSlugs = new Set();
 // token rather than restating the number, so every literal lives in one file.
 const isArtToken = (prop) => prop.startsWith("--") && !prop.endsWith("-ratio");
 
+// Custom properties that actually carry art: url()-valued ones, plus any
+// var()-valued one that refers to another art property (--el-sun ->
+// --el-simple-sun). Plain var() plumbing - a colour (--_o), a length
+// (--plate-h) - is not art and gets no ratio sibling.
+const artProps = new Set();
+const varProps = []; // [prop, names it references]
+
 function slugFor(imgPath) {
   const base = path
     .basename(imgPath, path.extname(imgPath))
@@ -272,14 +279,18 @@ function slugFor(imgPath) {
 }
 
 function collect(file) {
-  walkSheet(file, ({ url, selectorStack }) => {
-    if (!url) return undefined;
+  walkSheet(file, ({ url, varRef, selectorStack }) => {
+    if (!url) {
+      if (isArtToken(varRef[2])) varProps.push([varRef[2], varRef[3].match(/--[\w-]+/g) || []]);
+      return undefined;
+    }
     const [, , prop, ref] = url;
     const abs = path.resolve(path.dirname(file), ref.replace(/\\ /g, " "));
     const size = imageSize(abs);
     if (!size) return undefined;
 
     if (isArtToken(prop)) {
+      artProps.add(prop);
       wantToken.set(abs, size);
       return undefined;
     }
@@ -292,6 +303,16 @@ function collect(file) {
 }
 
 for (const file of cssFiles(cssRoot)) collect(file);
+
+// Close over the var() chains: a property is art once anything it refers to is.
+for (let grew = true; grew; ) {
+  grew = false;
+  for (const [prop, refs] of varProps) {
+    if (artProps.has(prop) || !refs.some((r) => artProps.has(r))) continue;
+    artProps.add(prop);
+    grew = true;
+  }
+}
 
 // One --art-* token per distinct image; everything else references it.
 for (const [abs, size] of [...wantToken].sort((a, b) => a[0].localeCompare(b[0]))) {
@@ -360,7 +381,8 @@ function rewrite(file) {
     }
 
     const [, indent, prop, expr] = varRef;
-    if (isArtToken(prop)) return `${indent}${prop}-ratio: ${ratioVar(expr)};`;
+    if (isArtToken(prop))
+      return artProps.has(prop) ? `${indent}${prop}-ratio: ${ratioVar(expr)};` : null;
     if (prop !== "background-image") return undefined;
     if (!targetsIcon(selectorStack)) return undefined;
     return `${indent}--icon-ratio: ${ratioVar(expr)};`;

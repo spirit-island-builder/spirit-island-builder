@@ -90,6 +90,49 @@
     }
   };
 
+  /** Download the elements as one PNG, tiled left to right in rows of at
+   *  most `columns`, in the order given. Each is captured exactly as
+   *  `takeScreenshot` would capture it on its own. */
+  export const takeCombinedScreenshot = async (
+    fileName,
+    elementNamesInIframe,
+    columns = 4,
+    options = "for-image-download"
+  ) => {
+    const classes = Array.isArray(options) ? options : [options];
+    const elements = elementNamesInIframe
+      .map((name) => previewIframe.contentDocument.querySelector(name))
+      .filter(Boolean);
+    elements.forEach((element) => element.classList.add(...classes));
+    try {
+      const images = await Promise.all(
+        elementNamesInIframe.map(async (name) => {
+          const image = new Image();
+          image.src = await previewIframe.contentWindow.takeScreenshot(name, PNG_SCALE);
+          await image.decode();
+          return image;
+        })
+      );
+      const cols = Math.min(columns, images.length);
+      const rows = Math.ceil(images.length / cols);
+      const cellWidth = Math.max(...images.map((image) => image.naturalWidth));
+      const cellHeight = Math.max(...images.map((image) => image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = cols * cellWidth;
+      canvas.height = rows * cellHeight;
+      const ctx = canvas.getContext("2d");
+      images.forEach((image, n) => {
+        ctx.drawImage(image, (n % cols) * cellWidth, Math.floor(n / cols) * cellHeight);
+      });
+      downloadImage(canvas.toDataURL(), fileName);
+    } catch (err) {
+      console.error(err);
+      showToast(`❌ Image export failed: ${err.message}`);
+    } finally {
+      elements.forEach((element) => element.classList.remove(...classes));
+    }
+  };
+
   // Guides for printing fronts and backs onto the two sides of one sheet.
   // Everything is centered on the page, so the two sides line up no matter
   // which edge the sheet is flipped on, on both Letter and A4.
@@ -103,6 +146,20 @@
       "SIDE 2 of 2 (Lore side). Print on the back of the Play side, at Actual Size / 100%.",
       "The TOP marks on both sides should be on the same edge of the sheet.",
       "Not sure how your printer feeds? Pencil an X in one corner of a test sheet and see where it lands.",
+    ],
+  };
+
+  // A front and its back as two pages of one PDF (getPDF's "pair").
+  const PAIR_GUIDE = {
+    front: [
+      "FRONT (page 1 of 2). Print at Actual Size / 100% - turn off 'Fit to page'.",
+      "Print both pages double-sided, so the back lands behind this side.",
+      "No duplex printer? Print this page, put the sheet back in and print page 2 on the other side.",
+    ],
+    back: [
+      "BACK (page 2 of 2). This prints on the back of the page before it, at Actual Size / 100%.",
+      "The TOP marks on both sides should be on the same edge of the sheet.",
+      "If the back comes out upside down, switch between 'Flip on long edge' and 'Flip on short edge'.",
     ],
   };
 
@@ -137,7 +194,7 @@
     stacked: {
       front: (sheet, sheets) => [
         `FRONTS ABOVE BACKS (sheet ${sheet} of ${sheets}). Print single-sided at Actual Size / 100% - turn off 'Fit to page'.`,
-        "Each card's back is directly below its front.",
+        "Each card's back is directly below its front. Fold on the line between them and both sides read the right way up.",
       ],
     },
   };
@@ -213,7 +270,9 @@
    *  of backs; "fronts" / "backs": just that side, for printers that can't
    *  print both. Every back is mirrored left-right so it lands behind its own
    *  front. "stacked": single-sided, each row of fronts has a row of backs
-   *  directly below it. `gap` (inches) separates the cards, for cutters that
+   *  directly below it, turned by `stackedBackTurn` degrees (0 or 180) so that
+   *  folding the pair along the line between them leaves both sides the right
+   *  way up. `gap` (inches) separates the cards, for cutters that
    *  need room between them; 0 butts them together so one cut frees two. */
   export const getCardSheetPDF = async (
     fileName,
@@ -223,7 +282,8 @@
     mode = "duplex",
     wid = 2.48,
     hit = 3.465,
-    gap = 0
+    gap = 0,
+    stackedBackTurn = 180
   ) => {
     showToast(`💾 Saving file locally`);
     const doc = new jsPDF({ orientation: "landscape", unit: "in", format: pageType });
@@ -283,7 +343,15 @@
           const y = y0 + Math.floor(n / cols) * 2 * stepY;
           doc.addImage(frontImages[s * perSheet + n], "JPEG", x, y, wid, hit);
           // Same alias each time, so the back image is embedded only once.
-          doc.addImage(backImage, "JPEG", x, y + stepY, wid, hit, "cardBack");
+          if (stackedBackTurn === 180) {
+            // jsPDF turns an image about the bottom-left corner of the box it
+            // is given, so a half turn lands it one box right and one box
+            // down: hand it the box up and to the right of the target.
+            const by = y + stepY - hit;
+            doc.addImage(backImage, "JPEG", x + wid, by, wid, hit, "cardBack", undefined, 180);
+          } else {
+            doc.addImage(backImage, "JPEG", x, y + stepY, wid, hit, "cardBack");
+          }
         });
         continue;
       }
@@ -318,14 +386,17 @@
     doc.save(fileName);
   };
 
-  /** One or more elements tiled onto pages at wid x hit inches each. */
+  /** One or more elements tiled onto pages at wid x hit inches each.
+   *  duplexSide "pair": the elements are fronts and backs in turn, each
+   *  centered on a page of its own with a print guide, so every back prints
+   *  behind the front before it. */
   export const getPDF = async (
     fileName,
     elementNamesInIframe,
     pageType,
     wid = 9,
     hit = 6,
-    duplexSide = null, // "front" | "back": center the board and add a back-to-back print guide
+    duplexSide = null, // "front" | "back" | "pair": center the board and add a back-to-back print guide
     orientation = "landscape"
   ) => {
     showToast(`💾 Saving file locally`);
@@ -349,12 +420,13 @@
       return;
     }
 
-    if (duplexSide) {
+    const paired = duplexSide === "pair";
+    if (duplexSide && !paired) {
       drawPrintGuide(doc, DUPLEX_GUIDE[duplexSide], (pw - wid) / 2, (ph - hit) / 2, wid, hit);
     }
 
     images.forEach((imageURL, n) => {
-      const page = Math.floor(n / cardperpage) + 1;
+      const page = paired ? n + 1 : Math.floor(n / cardperpage) + 1;
       if (page > doc.getNumberOfPages()) doc.addPage();
       doc.setPage(page);
 
@@ -363,6 +435,9 @@
       if (duplexSide) {
         x = (pw - wid) / 2;
         y = (ph - hit) / 2;
+      }
+      if (paired) {
+        drawPrintGuide(doc, PAIR_GUIDE[n % 2 ? "back" : "front"], x, y, wid, hit);
       }
       doc.addImage(imageURL, "PNG", x, y, wid, hit);
     });
@@ -443,6 +518,12 @@
       const adversaryTitleEl =
         previewIframe.contentDocument.getElementsByTagName("ADVERSARY-TITLE")[0];
       adversaryTitleEl.addEventListener("click", clickFunction());
+
+      const adversaryBackEl =
+        previewIframe.contentDocument.getElementsByTagName("ADVERSARY-BACK")[0];
+      if (adversaryBackEl) {
+        adversaryBackEl.addEventListener("click", clickFunction());
+      }
     }
   };
 
@@ -473,6 +554,18 @@
       return null;
     }
     placing = session;
+    const restoreScroll = bringPreviewIntoView();
+    try {
+      return await session.done;
+    } finally {
+      placing = null;
+      restoreScroll();
+    }
+  };
+
+  /** Scrolls the preview into the window for a session that dims the rest of
+   *  the page. Returns a function to call when the session ends. */
+  function bringPreviewIntoView() {
     // The page hides about 12px of horizontal overflow, so anything that
     // scrolls it sideways (scrollIntoView, a drag running off the edge)
     // shifts every menu left with no scrollbar to undo it. Scroll vertically
@@ -485,12 +578,32 @@
     } else if (box.bottom > window.innerHeight) {
       window.scrollBy(0, Math.min(box.top - 10, box.bottom - window.innerHeight + 10));
     }
-    try {
-      return await session.done;
-    } finally {
-      placing = null;
+    return () => {
       root.scrollLeft = scrollLeft;
-    }
+    };
+  }
+
+  /** A session some form section runs on the preview, shown the way hand
+   *  placement is: the rest of the page dimmed, a bar of instructions at the
+   *  bottom. Unlike hand placement, what happens on the board is the caller's
+   *  business. */
+  let focused = null;
+
+  /** Dim the page around the preview and show `title`, `hint` and `buttons`
+   *  ({label, kind, action}) in the bar, with a Done button after them.
+   *  `onEnd` runs when the session ends, however it ends. Returns the function
+   *  that ends it, or null if a session is already running. */
+  export const focusOn = ({ title, hint, buttons = [], onEnd = () => {} }) => {
+    if (placing || focused) return null;
+    const restoreScroll = bringPreviewIntoView();
+    const end = () => {
+      if (!focused) return;
+      focused = null;
+      restoreScroll();
+      onEnd();
+    };
+    focused = { title, hint, buttons, end };
+    return end;
   };
 
   export const writeGrowthAction = (action) => {
@@ -563,11 +676,23 @@
     <button class="button is-small is-light" on:click={() => placing.finish(false)}>Cancel</button>
   </div>
 {/if}
+{#if focused}
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <div class="hand-place-backdrop" on:click={focused.end} />
+  <div class="hand-place-bar">
+    <span class="hand-place-hint"><strong>{focused.title}</strong> {focused.hint}</span>
+    <button class="button is-small is-success" on:click={focused.end}>Done</button>
+    {#each focused.buttons as button}
+      <button class={"button is-small " + (button.kind || "is-light")} on:click={button.action}
+        >{button.label}</button>
+    {/each}
+  </div>
+{/if}
 <div
   {id}
   class={"preview-wrap " + classList}
   class:large
-  class:hand-placing={placing}
+  class:hand-placing={placing || focused}
   bind:this={wrapper}>
   <template bind:this={previewTemplate}>
     <html lang="en">

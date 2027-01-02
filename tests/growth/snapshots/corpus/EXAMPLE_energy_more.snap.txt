@@ -36,19 +36,19 @@
 </growth-cell>
 <growth-cell id="s1g0a1">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>2</value>
-</badge>
-<ring-icon class="per energy">{sacred-site}</ring-icon>
+</badge>{sacred-site}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy per Sacred Site</growth-text>
 </growth-cell>
 <growth-cell id="s1g0a2">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>3</value>
-</badge>
-<ring-icon class="per energy">{city}</ring-icon>
+</badge>{city}</ring-icon>
 </cell-icons>
 <growth-text>Gain 3 Energy per custom text &amp; chosen icon</growth-text>
 </growth-cell>
@@ -58,10 +58,10 @@
 <growth-group header="1">
 <growth-cell id="s1g1a0">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>2</value>
 </badge>
-<ring-icon class="per energy">
 <div class="custom-scaling">
 </div>
 </ring-icon>
@@ -70,10 +70,10 @@
 </growth-cell>
 <growth-cell id="s1g1a1">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>2</value>
-</badge>
-<ring-icon class="per energy">{dahan}</ring-icon>
+</badge>{dahan}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy per Dahan</growth-text>
 </growth-cell>

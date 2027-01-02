@@ -175,25 +175,7 @@
 
       //Set Innate Powers
       aspectPart.innatePowers.powers.forEach((power) => {
-        let newInnatePower = document.createElement("quick-innate-power");
-        newInnatePower.setAttribute("name", power.name);
-        newInnatePower.setAttribute("speed", power.speed.toLowerCase());
-        newInnatePower.setAttribute("range", power.range);
-        newInnatePower.setAttribute("target", power.target);
-        newInnatePower.setAttribute("target-title", power.targetTitle);
-        if (power.note) {
-          newInnatePower.setAttribute("note", power.note);
-        } // may need to clear it?
-        power.levels.forEach((level) => {
-          let newLevel = document.createElement("level");
-          newLevel.setAttribute("threshold", level.threshold);
-          newLevel.innerHTML = level.effect;
-          if (level.isLong) {
-            newLevel.setAttribute("long", "");
-          }
-          newInnatePower.appendChild(newLevel);
-        });
-        aspectRulesContainer.appendChild(newInnatePower);
+        aspectRulesContainer.appendChild(Lib.innatePowerToElement(power));
       });
 
       //Set Bonus Node
@@ -351,30 +333,9 @@
       });
 
       //Read Innate Powers
-      let innatePowers = aspectHTMLpart.querySelectorAll("quick-innate-power");
-      if (innatePowers) {
-        innatePowers.forEach((innatePower, k) => {
-          aspect.aspectEffects[i] = Lib.addInnatePower(
-            aspect.aspectEffects[i],
-            innatePower.getAttribute("name"),
-            innatePower.getAttribute("speed"),
-            innatePower.getAttribute("range"),
-            innatePower.getAttribute("target"),
-            innatePower.getAttribute("target-title"),
-            innatePower.getAttribute("note")
-          );
-          let htmlLevels = innatePower.querySelectorAll("level");
-          htmlLevels.forEach((htmlLevel) => {
-            aspect.aspectEffects[i] = Lib.addLevel(
-              aspect.aspectEffects[i],
-              k,
-              htmlLevel.getAttribute("threshold"),
-              htmlLevel.innerHTML.trim(),
-              htmlLevel.hasAttribute("long")
-            );
-          });
-        });
-      }
+      aspectHTMLpart.querySelectorAll("quick-innate-power").forEach((innatePower) => {
+        Lib.addInnatePowerFromElement(aspect.aspectEffects[i].innatePowers.powers, innatePower);
+      });
 
       //Read Bonus Nodes
       let bonusNode = aspectHTMLpart.querySelectorAll("bonus-node")[0];
@@ -486,6 +447,9 @@
       const partSuffix = aspectParts.length > 1 ? `_${index + 1}` : "";
       return jsone(aspectJSONTemplate, {
         guid: baseName + partSuffix,
+        // A deck of its own for each part: TTS loaded only one of the parts
+        // when they all shared a deck ID.
+        deckID: 2483 + index,
         isLandscape,
         defaultImage: "https://i.imgur.com/jR8jpcD.png", // portrait placeholder
         LUAScript,
@@ -496,7 +460,29 @@
       });
     });
 
-    const ttsSave = createTTSSave(cards);
+    // Several parts go into TTS as one deck. Loose cards on the same spot
+    // loaded as a single object; a deck of cards is what TTS itself saves.
+    let objects = cards;
+    if (cards.length > 1) {
+      // eslint-disable-next-line no-unused-vars
+      const { CardID, ...shared } = cards[0];
+      objects = [
+        {
+          ...shared,
+          GUID: baseName + "_deck",
+          Name: "Deck",
+          Nickname: aspectUniqueName,
+          Hands: false,
+          DeckIDs: cards.map((card) => card.CardID),
+          CustomDeck: Object.assign({}, ...cards.map((card) => card.CustomDeck)),
+          LuaScript: "",
+          LuaScriptState: "",
+          ContainedObjects: cards,
+        },
+      ];
+    }
+
+    const ttsSave = createTTSSave(objects);
     downloadString(ttsSaveMIMEType, ttsSave, baseName + "_TTS.json");
   }
 
@@ -541,10 +527,15 @@
         // for-image-download turns a landscape card clockwise; "profile" turns
         // the back counter-clockwise. On the other side of the sheet that is
         // the turn that puts the back's top edge behind its front's top edge.
-        // Side by side on one sheet, the back turns the same way as the front.
+        // Stacked on one sheet, the back turns the same way as the front.
         exportClasses.push([backElement, mode === "stacked" ? "for-image-download" : "profile"]);
       }
     }
+    // Stacked, a fold between front and back keeps sideways directions, so
+    // the back's top edge has to point right, like a turned landscape front's.
+    // for-image-download does that; a back that is already "profile" (first
+    // part portrait) points left instead and needs a half turn.
+    const stackedBackTurn = aspect.aspectEffects[0]?.profile ? 180 : 0;
     const previewDoc = document.getElementById("preview-iframe").contentWindow.document;
     const changed = exportClasses
       .map(([name, className]) => [previewDoc.querySelector(name), className])
@@ -560,7 +551,8 @@
         mode,
         w,
         h,
-        gap
+        gap,
+        stackedBackTurn
       );
     } finally {
       changed.forEach(([element, className]) => element.classList.remove(className));
@@ -596,6 +588,15 @@
         <link href="/template/_global/css/global.css" rel="stylesheet" />
         <link href="/template/_global/css/aspect.css" rel="stylesheet" />
         <script type="text/javascript" src="/template/_global/js/common.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/en.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/fr.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/de.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/pl.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ar.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/zh.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/hu.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ko.js"></script>
+        <script type="text/javascript" src="/template/_global/js/i18n/ja.js"></script>
         <script type="text/javascript" src="/template/_global/js/board_front.js"></script>
         <script type="text/javascript" src="/template/_global/js/aspect.js"></script>
       </svelte:fragment>

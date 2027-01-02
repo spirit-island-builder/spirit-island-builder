@@ -32,10 +32,10 @@
 <growth-group header="1">
 <growth-cell id="s1g0a0">
 <cell-icons class="combo">
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>1</value>
-</badge>
-<ring-icon class="per fear">{moon}</ring-icon>
+</badge>{moon}</ring-icon>
 </cell-icons>
 <growth-text>Generate 1 Fear per Moon Showing</growth-text>
 </growth-cell>
@@ -44,10 +44,10 @@
 <badge class="fear">
 <value>3</value>
 </badge>
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>2</value>
-</badge>
-<ring-icon class="per fear">{air}</ring-icon>
+</badge>{air}</ring-icon>
 </cell-icons>
 <growth-text>Generate 3 Fear and +2 more per Air Showing</growth-text>
 </growth-cell>
@@ -56,10 +56,10 @@
 <badge class="fear">
 <value>4</value>
 </badge>
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>1</value>
-</badge>
-<ring-icon class="per fear">{sacred-site}</ring-icon>
+</badge>{sacred-site}</ring-icon>
 </cell-icons>
 <growth-text>Generate 4 Fear and +1 more per Sacred Site</growth-text>
 </growth-cell>
@@ -69,10 +69,10 @@
 <growth-group header="1">
 <growth-cell id="s1g1a0">
 <cell-icons class="combo">
+<ring-icon class="per fear">
 <badge class="fear per">
 <value>1</value>
-</badge>
-<ring-icon class="per fear">{fear}</ring-icon>
+</badge>{fear}</ring-icon>
 </cell-icons>
 <growth-text>Generate 1 Fear per by fear itself [custom text &amp; icon]</growth-text>
 </growth-cell>

@@ -140,7 +140,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(https://www.spiritislandbuilder.com/template/MyCustomContent/BannerExamples/banner-smokefire.png); background-size: 100% 70%;">
+<track-banner-art class="energy-track">
+<img src="https://www.spiritislandbuilder.com/template/MyCustomContent/BannerExamples/banner-smokefire.png" alt="" style="height: 70%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(https://www.spiritislandbuilder.com/template/MyCustomContent/BannerExamples/banner-smokefire.png); background-size: 100% 70%;">
+<track-banner-art class="plays-track">
+<img src="https://www.spiritislandbuilder.com/template/MyCustomContent/BannerExamples/banner-smokefire.png" alt="" style="height: 70%;">
 </track-banner-art>

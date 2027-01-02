@@ -1,5 +1,6 @@
 <script>
   import Section from "$lib/section.svelte";
+  import LanguageButtons from "$lib/language-buttons.svelte";
 
   // exports allow for properties to be passed into this component. So the value of spiritBoard can be set by whatever component is the parent of this one. See https://svelte.dev/tutorial/declaring-props
   export let spiritBoard;
@@ -34,44 +35,9 @@
     other languages here and can help provide translations, please reach out to
     resonant@spiritislandbuilder.com
   </div>
-  <div class="buttons has-addons mb-0">
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "en"}
-      on:click={setLanguage("en", spiritBoard)}>English</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "de"}
-      on:click={setLanguage("de", spiritBoard)}>Deutsch</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "pl"}
-      on:click={setLanguage("pl", spiritBoard)}>Polski</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "fr"}
-      on:click={setLanguage("fr", spiritBoard)}>Français</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "zh"}
-      on:click={setLanguage("zh", spiritBoard)}>中文</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "hu"}
-      on:click={setLanguage("hu", spiritBoard)}>Magyar</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "ar"}
-      on:click={setLanguage("ar", spiritBoard)}>عربي</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "ko"}
-      on:click={setLanguage("ko", spiritBoard)}>한국인</button>
-    <button
-      class="button is-small is-success"
-      class:is-light={spiritBoard.nameAndArt.language !== "ja"}
-      on:click={setLanguage("ja", spiritBoard)}>日本語</button>
-  </div>
+  <LanguageButtons
+    current={spiritBoard.nameAndArt.language}
+    on:select={(event) => setLanguage(event.detail, spiritBoard)} />
   <label class="label mt-1 mb-0" for="spiritNameInput">Remove Auto-Generated Text</label>
   <div class="content is-small mb-1">
     If neither of the above options meets your translation needs, this button will remove all

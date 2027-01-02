@@ -198,15 +198,33 @@ track-banner-art {
   height: 130px;
   top: 0px;
   left: 0px;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center left;
+  /* centers the art vertically, and clips it when banner-v-scale is taller
+     than the box — what the old background-position/-size did */
+  align-items: center;
+  overflow: hidden;
   transform: translateY(-50%);
   pointer-events: none;
 }
 
+/* The art itself. makeTrackBannerArt writes banner-v-scale as an inline
+   height; width always spans the box, so the image stretches to fit. */
+track-banner-art > img {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+
 track-banner-art.combined-track {
   height: 100%;
+}
+
+/* Painted along banner-links by drawLinkedTrackBanner: one picture the size of
+   the whole panel, already in place, so none of the centering above applies. */
+track-banner-art.linked-track {
+  display: block;
+  height: 100%;
+  transform: none;
 }
 
 /* ===== 5. Node core & subtext =====
@@ -300,6 +318,7 @@ presence-node.right-subtext subtext {
    Children are flex-centered in the 130px anchor box, so the per-family
    deltas below express nudges as left/top from CENTER. */
 presence-node-multi {
+  --multi-shadow-h: 94px; /* the shadow backing behind one grouped icon */
   position: absolute;
   top: 50%;
   left: 50%;
@@ -361,12 +380,26 @@ presence-node-multi node-plate.plays value {
 }
 
 presence-node-multi node-plate.shadow {
-  --plate-h: 94px;
+  --plate-h: var(--multi-shadow-h);
   position: absolute;
   left: calc(50% - 2.5px);
   top: calc(50% - 8px);
   transform: translate(-50%, -50%);
   z-index: 0;
+}
+
+/* Grouped range/arrow icons that carry no shadow of their own (gain-range
+   wraps itself in the plate above; move-presence draws its own, section 9).
+   The anchor paints the shadow behind its flex-centered child. Starting
+   position is the anchor's center — calibrate freely. */
+presence-node-multi.add-shadow:has(
+    > cell-icons.damage.with-range,
+    > cell-icons.defend.with-range,
+    > cell-icons.range-token,
+    > cell-icons.incarna-add-move
+  ) {
+  background: url("../../images/customIcons/Presence Track Back.png") center / var(--multi-shadow-h)
+    no-repeat;
 }
 
 /* ===== 8. Deep layers (^ notation) =====
@@ -384,11 +417,14 @@ deep-layers {
   align-self: flex-start;
 }
 
-deep-layers > icon {
-  --icon-h: 37px;
+presence-node deep-layers > icon {
   position: absolute;
   background-position: center;
   transform: translate(-50%, -50%);
+}
+
+presence-node deep-layers > icon:not(.energy-blank) {
+  --icon-h: 37px;
 }
 
 deep-layers > icon.energy-blank {
@@ -591,27 +627,37 @@ presence-node-multi icon.gain-power-card-blank {
 }
 
 presence-node range {
-  height: 43px;
+  height: 55px;
   width: 80px;
   margin-top: 0px;
   margin-bottom: 0px;
-  line-height: 28px;
-  background-position-y: 29px;
+  line-height: 44px;
+  background-position-y: 39px;
+}
+
+presence-node range-value {
+  font-size: 40px;
 }
 
 presence-node-multi range {
-  width: 64px;
+  width: 56px;
+  background-position-y: 34px;
+}
+
+presence-node-multi range-value {
+  font-size: 30px;
 }
 
 /* ===== 13. Damage & badges ===== */
 /* damage(n) / damage(r;n): the shared damage badge — art from the badge
-   family base in global.css; the node-scale geometry lives here.
-   Starting box carries the old damage-plate size; calibrate freely.
-   .with-range marks the damage-at-range form (its {range-N} token rides
-   inside the badge). */
+   family base in global.css; the node-scale geometry lives here. The
+   at-range form rides a cell-icons stack with its {range-r} arrow below a
+   smaller badge, the same shape as defend below. The value's top is its
+   offset from the badge center, so it scales with the box. */
 presence-node badge.damage {
   width: 80px;
   height: 80px;
+  flex-shrink: 0;
 }
 
 presence-node badge.damage value {
@@ -621,6 +667,99 @@ presence-node badge.damage value {
   display: inline-block;
   position: relative;
   top: 13px;
+}
+
+/* position/top undo the growth sheet's `cell-icons badge.damage`, which
+   lifts the badge out of the stack. */
+presence-node cell-icons.damage.with-range badge.damage {
+  width: 72px;
+  height: 56px;
+  position: relative;
+  top: 0px;
+  left: 1px;
+}
+
+presence-node cell-icons.damage.with-range badge.damage value {
+  font-size: 26px;
+  top: 10px;
+}
+
+presence-node-multi cell-icons.damage.with-range badge.damage {
+  width: 44px;
+  height: 44px;
+}
+
+presence-node-multi cell-icons.damage.with-range badge.damage value {
+  font-size: 17px;
+  top: 7px;
+}
+
+/* defend(x) / defend(x;y): the shared defend badge (art + value face in
+   global.css). The at-range form rides a cell-icons stack with its {range-y}
+   arrow below a smaller shield. The value rules size the digit down from
+   the presence-node value rule's 48px. Starting values — calibrate freely. */
+presence-node badge.defend {
+  --defend-outline: #edd3b9;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+presence-node badge.defend value {
+  font-size: 44px;
+  line-height: 1;
+  left: 2px;
+}
+
+presence-node cell-icons.damage,
+presence-node cell-icons.defend {
+  height: auto;
+}
+
+presence-node cell-icons.defend.with-range badge.defend {
+  width: 56px;
+  height: 56px;
+}
+
+presence-node cell-icons.defend.with-range badge.defend value {
+  font-size: 26px;
+}
+
+/* The range digit of both stacks (damage and defend): one size in a track
+   node and in a growth ring (where the growth-cell range-value rule would
+   otherwise lift it under the badge). */
+presence-node cell-icons.damage range-value,
+presence-node cell-icons.defend range-value {
+  font-size: 32px;
+  top: 0px;
+  bottom: auto;
+  left: 0px;
+}
+
+presence-node-multi cell-icons.damage range-value,
+presence-node-multi cell-icons.defend range-value {
+  font-size: 28px;
+}
+
+presence-node-multi badge.defend {
+  width: 64px;
+  height: 64px;
+}
+
+presence-node-multi badge.defend value {
+  font-size: 26px;
+}
+
+presence-node-multi cell-icons.defend.with-range badge.defend {
+  width: 44px;
+  height: 44px;
+  position: relative;
+  left: 13px;
+  top: 7px;
+}
+
+presence-node-multi cell-icons.defend.with-range badge.defend value {
+  font-size: 24px;
 }
 
 /* gain-card-play(n): the shared gain-plays badge — art from the badge family
@@ -764,4 +903,13 @@ board.starlight presence-tracks {
 rumu-right presence-tracks {
   height: 100%;
   width: 575px;
+}
+
+presence-node cell-icons.stack range {
+  height: 47px;
+  width: 60px;
+  margin-top: 0px;
+  margin-bottom: 0px;
+  line-height: 26px;
+  background-position-y: 26px;
 }

@@ -1,14 +1,9 @@
 /* global attrHTML */
 
-let lang = "en";
-
 function startMain() {
   let board = document.querySelectorAll("board")[0];
 
-  if (board.getAttribute("lang")) {
-    lang = board.getAttribute("lang");
-    console.log("found language " + lang);
-  }
+  setLanguageFrom(board);
 
   board.innerHTML = replaceIcon(board.innerHTML);
   buildLoreBoard();
@@ -81,7 +76,7 @@ function buildLoreBoard() {
   if (quickComplexity) {
     var quickDescriptor = document.getElementsByTagName("complexity")[0].getAttribute("descriptor");
     var inner = `<complexity-line></complexity-line>
-                  <com-box><complexity-title>${localize[lang]["complexity"]}</complexity-title>
+                  <com-box><complexity-title>${translate("lore.complexity")}</complexity-title>
                   <complexity-value value="${quickComplexity}" style="width: 300px;">${quickDescriptor}</complexity-value></com-box>
                   <complexity-line></complexity-line>`;
     document.getElementsByTagName("complexity")[0].innerHTML = inner;
@@ -110,7 +105,7 @@ function buildLoreBoard() {
     powerTable.innerHTML = `
                     <tbody><tr class="power-bars">
                         <td>
-                            <div class="summary-of-powers-title">${localize[lang]["summary"]}
+                            <div class="summary-of-powers-title">${translate("lore.summary")}
                         </div></td>
                         <td valign="bottom">
                             <power-bar class="offense"${attrHTML(
@@ -143,19 +138,19 @@ function buildLoreBoard() {
                     <tr>
                         <td></td>
                         <td>
-                            <div>${localize[lang]["offense"]}</div>
+                            <div>${translate("lore.offense")}</div>
                         </td>
                         <td>
-                            <div>${localize[lang]["control"]}</div>
+                            <div>${translate("lore.control")}</div>
                         </td>
                         <td>
-                            <div>${localize[lang]["fear"]}</div>
+                            <div>${translate("lore.fear")}</div>
                         </td>
                         <td>
-                            <div>${localize[lang]["defense"]}</div>
+                            <div>${translate("lore.defense")}</div>
                         </td>
                         <td>
-                            <div>${localize[lang]["utility"]}</div>
+                            <div>${translate("lore.utility")}</div>
                         </td>
                     </tr>
                 </tbody>
@@ -214,7 +209,7 @@ function buildLoreBoard() {
     let usesCol = document.createElement("td");
     usesCol.rowSpan = countRows; //if we added a note, span that column too
     usesCol.className = "uses-icon";
-    usesCol.append(localize[lang]["uses"]);
+    usesCol.append(translate("lore.uses"));
     let usesList = uses.split(",");
     let iconHolder = document.createElement("uses-icon-holder");
     for (let i = 0; i < usesList.length; i++) {
@@ -230,9 +225,9 @@ function buildLoreBoard() {
   //Translate other non-english headings
   if (lang !== "en") {
     let setupText = document.getElementsByTagName("setup-title")[0];
-    setupText.innerHTML = localize[lang]["setup"] + ":";
+    setupText.innerHTML = translate("lore.setup") + ":";
     let playstyleText = document.getElementsByTagName("play-style-title")[0];
-    playstyleText.innerHTML = localize[lang]["playstyle"] + ":";
+    playstyleText.innerHTML = translate("lore.playstyle") + ":";
   }
 }
 
@@ -261,114 +256,3 @@ function checkOverflowHeight(el) {
   el.style.overflow = curOverflow;
   return isOverflowing;
 }
-
-let localize = {
-  en: {
-    setup: "SETUP",
-    playstyle: "PLAY STYLE",
-    complexity: "COMPLEXITY",
-    summary: "Summary of Powers",
-    offense: "OFFENSE",
-    control: "CONTROL",
-    fear: "FEAR",
-    defense: "DEFENSE",
-    utility: "UTILITY",
-    uses: "USES",
-  },
-  fr: {
-    setup: "MISE EN PLACE",
-    playstyle: "STYLE DE JEU",
-    complexity: "COMPLEXITÉ",
-    summary: "RÉSUMÉ DES FORCES",
-    offense: "ATTAQUE",
-    control: "CONTRÔLE",
-    fear: "PEUR",
-    defense: "DÉFENSE",
-    utility: "SOUTIEN",
-    uses: "UTILISE",
-  },
-  de: {
-    setup: "SPIELVORBEREITUNG",
-    playstyle: "SPIELSTIL",
-    complexity: "KOMPLEXITÄT",
-    summary: "ZUSAMMEN-FASSUNG FÄHIGKEITEN",
-    offense: "ANGRIFF",
-    control: "BEWEGUNG",
-    fear: "FURCHT",
-    defense: "VERTEIDIGUNG",
-    utility: "SONSTIGES",
-    uses: "BENUTZT",
-  },
-  pl: {
-    setup: "PRZYGOTOWANIE GRY",
-    playstyle: "STYL GRY",
-    complexity: "ZŁOŻONOŚĆ",
-    summary: "PODSUMOWANIE MOCY",
-    offense: "ATAK",
-    control: "KONTROLA",
-    fear: "STRACH",
-    defense: "OBRONA",
-    utility: "WSZECHSTRONNOŚĆ",
-    uses: "UŻYWA",
-  },
-  ar: {
-    setup: "الإعداد",
-    playstyle: "أسلوب اللعب",
-    complexity: "التعقيد",
-    summary: "ملخص القوى",
-    offense: "الهجوم",
-    control: "السيطرة",
-    fear: "الخوف",
-    defense: "الدفاع",
-    utility: "المنفعة",
-    uses: "يستخدم",
-  },
-  zh: {
-    setup: "設置",
-    playstyle: "遊戲風格",
-    complexity: "複雜度",
-    summary: "能力總覽",
-    offense: "攻擊",
-    control: "控制",
-    fear: "恐懼",
-    defense: "防禦",
-    utility: "輔助",
-    uses: "使用",
-  },
-  hu: {
-    setup: "ELŐKÉSZÜLETEK",
-    playstyle: "JÁTÉKSTÍLUS",
-    complexity: "ÖSSZETETTSÉG",
-    summary: "ERŐINEK ÖSSZEGZÉSE",
-    offense: "TÁMADÁS",
-    control: "IRÁNYÍTÁS",
-    fear: "FÉLELEM",
-    defense: "VÉDELEM",
-    utility: "EGYÉB",
-    uses: "HASZNÁL",
-  },
-  ko: {
-    setup: "준비",
-    playstyle: "플레이 스타일",
-    complexity: "복잡도",
-    summary: "파워 요약",
-    offense: "공격",
-    control: "통제",
-    fear: "공포",
-    defense: "방어",
-    utility: "지원",
-    uses: "사용",
-  },
-  ja: {
-    setup: "セットアップ",
-    playstyle: "プレイスタイル",
-    complexity: "複雑さ",
-    summary: "パワーの概要",
-    offense: "攻撃",
-    control: "コントロール",
-    fear: "恐怖",
-    defense: "防御",
-    utility: "支援",
-    uses: "使用",
-  },
-};

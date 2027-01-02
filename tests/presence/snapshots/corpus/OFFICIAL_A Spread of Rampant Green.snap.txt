@@ -144,7 +144,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(https://dev.spirit-island-builder-2.pages.dev/template/MyCustomContent/BannerExamples/banner-greengrass.png); background-size: 100% 100%;">
+<track-banner-art class="energy-track">
+<img src="https://dev.spirit-island-builder-2.pages.dev/template/MyCustomContent/BannerExamples/banner-greengrass.png" alt="" style="height: 100%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(https://dev.spirit-island-builder-2.pages.dev/template/MyCustomContent/BannerExamples/banner-greengrass.png); background-size: 100% 100%;">
+<track-banner-art class="plays-track">
+<img src="https://dev.spirit-island-builder-2.pages.dev/template/MyCustomContent/BannerExamples/banner-greengrass.png" alt="" style="height: 100%;">
 </track-banner-art>

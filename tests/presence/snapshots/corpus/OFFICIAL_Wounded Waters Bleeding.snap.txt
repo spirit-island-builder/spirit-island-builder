@@ -147,8 +147,3 @@
 <presence-bottom>
 </presence-bottom>
 </presence-tracks>
-=== board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(http://localhost:5174/template/MyCustomContent/MySpirit/null); background-size: 100% 100px;">
-</track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(http://localhost:5174/template/MyCustomContent/MySpirit/null); background-size: 100% 100px;">
-</track-banner-art>

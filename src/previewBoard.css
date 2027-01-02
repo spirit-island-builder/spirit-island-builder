@@ -154,6 +154,12 @@
   --preview-large-frame-width: 1200px;
 }
 
+/* Adversary with a back side: the back sits below the front. */
+#adversary-preview.with-back {
+  --board-height-px: 1598px;
+  --preview-large-wrap-height: 1604px;
+}
+
 #scenario-preview {
   --scroll-amount: 295;
 

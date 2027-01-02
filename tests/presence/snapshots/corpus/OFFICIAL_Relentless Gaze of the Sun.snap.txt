@@ -147,7 +147,9 @@
 </presence-bottom>
 </presence-tracks>
 === board > track-banner-art
-<track-banner-art class="energy-track" style="background-image: url(/template/MyCustomContent/BannerExamples/banner-redmist.png); background-size: 100% 100%;">
+<track-banner-art class="energy-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-redmist.png" alt="" style="height: 100%;">
 </track-banner-art>
-<track-banner-art class="plays-track" style="background-image: url(/template/MyCustomContent/BannerExamples/banner-redmist.png); background-size: 100% 100%;">
+<track-banner-art class="plays-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-redmist.png" alt="" style="height: 100%;">
 </track-banner-art>

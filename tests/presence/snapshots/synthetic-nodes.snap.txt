@@ -442,8 +442,10 @@
 <ring-icon>
 <node-plate class="shadow">
 <node-plate class="energy">
-<badge class="damage with-range">
-<value>2</value>{range-1}</badge>
+<cell-icons class="stack damage with-range">
+<badge class="damage">
+<value>2</value>
+</badge>{range-1}</cell-icons>
 </node-plate>
 </node-plate>
 </ring-icon>
@@ -753,12 +755,10 @@
 --- {"nodeText":"move-presence(1)+air","first":false,"trackType":"energy","addRing":true}
 <presence-node id="energy0" ttsinfo=";;;air">
 <ring-icon>
-<node-plate class="energy">
 <presence-node-multi class="add-shadow" style="top:36%; left:36%;">
 <track-move-presence>{presence}<value>1</value>{move-arrow}</track-move-presence>
 </presence-node-multi>
 <presence-node-multi style="top:64%; left:64%;">{air}</presence-node-multi>
-</node-plate>
 </ring-icon>
 <subtext>Move a Presence 1, Air</subtext>
 </presence-node>

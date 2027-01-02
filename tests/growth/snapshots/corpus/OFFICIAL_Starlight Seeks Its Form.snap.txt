@@ -43,7 +43,8 @@
 <growth-cell id="s0g4a0">
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(http://localhost:5173/template/MyCustomContent/BannerExamples/banner-purplesmoke.png); background-size: 100% 50%;">
+<track-banner-art class="growth-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-purplesmoke.png" alt="" style="height: 50%;">
 </track-banner-art>
 <presence-node id="growth-s0g4a0n0" ttsinfo=";;;" class="growth blank">
 <ring-icon>{empty}</ring-icon>
@@ -80,7 +81,8 @@
 <growth-cell id="s0g6a0">
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(http://localhost:5173/template/MyCustomContent/BannerExamples/banner-purplesmoke.png); background-size: 100% 50%;">
+<track-banner-art class="growth-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-purplesmoke.png" alt="" style="height: 50%;">
 </track-banner-art>
 <presence-node id="growth-s0g6a0n0" ttsinfo=";;;" class="growth blank">
 <ring-icon>{empty}</ring-icon>
@@ -124,7 +126,8 @@
 <growth-cell id="s0g8a0">
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(http://localhost:5173/template/MyCustomContent/BannerExamples/banner-purplesmoke.png); background-size: 100% 50%;">
+<track-banner-art class="growth-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-purplesmoke.png" alt="" style="height: 50%;">
 </track-banner-art>
 <presence-node id="growth-s0g8a0n0" ttsinfo=";;;" class="growth blank">
 <deep-layers>
@@ -177,7 +180,8 @@
 <growth-cell id="s0g10a0">
 <cell-icons class="node">
 <presence-track>
-<track-banner-art class="growth-track" style="background-image: url(http://localhost:5173/template/MyCustomContent/BannerExamples/banner-purplesmoke.png); background-size: 100% 50%;">
+<track-banner-art class="growth-track">
+<img src="/template/MyCustomContent/BannerExamples/banner-purplesmoke.png" alt="" style="height: 50%;">
 </track-banner-art>
 <presence-node id="growth-s0g10a0n0" ttsinfo=";;;" class="growth blank">
 <deep-layers>

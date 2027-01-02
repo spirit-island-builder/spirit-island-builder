@@ -1,340 +1,209 @@
 <script>
-  import { afterUpdate } from "svelte";
+  // A text field that offers completions as you type.
+  //
+  // What is offered, and where in the text, is decided by a completion source
+  // (see ./sources.js). There are three:
+  //   - icons in free text, started by "{"            (the default)
+  //   - one value for the whole field, a growth action (showListImmediately)
+  //   - anything else, passed in as `source`           (presence track nodes)
+  //
+  // This component is only the field, the list, the keyboard and the help
+  // panel. It keeps no record of what was typed: every event asks the source
+  // again, from the text and the caret as they are.
+  import { tick } from "svelte";
   import * as Lib from "../../routes/lib";
+  import { iconSource, fieldSource, isExactMatch, applyItem } from "./sources";
 
   export let elementType;
-  export let placeholder;
-  export let validAutoCompleteValues;
+  export let placeholder = "";
+  export let validAutoCompleteValues = [];
   export let endCharacters = ["}", " "];
   export let startCharacter = "{";
   export let value;
   export let id;
   export let classNames = "";
+  /** The field holds one value from the list, offered as soon as it is focused. */
   export let showListImmediately = false;
+  /** Select everything on focus, as an input does, in a textarea too. */
   export let selectAnyway = false;
-  export let additionalOnBlurFunction = () => {};
+  /** Run when the field loses focus. Left out, the preview is updated if the text changed. */
+  export let additionalOnBlurFunction = undefined;
   export let nextField = "";
   export let nextFieldDefault = "";
+  /** A completion source of your own, in place of the two built in. */
+  export let source = undefined;
 
-  let initialOnBlurFunction = () => {};
+  $: completionSource =
+    source ??
+    (showListImmediately
+      ? fieldSource(validAutoCompleteValues)
+      : iconSource(validAutoCompleteValues, { startCharacter, endCharacters }));
 
-  let showAutoCompleteList = false;
-  let showDetailAutoCompleteList = false; //This is for the detailed growth options
-  let valuesToShow;
-  let selectedWord = "";
-  // updateValuesToShow();
-  let startOfWordPosition = 0;
-  let startingCharacterPosition = 0;
-  let previousCursorPosition = 0;
-  let currentKeyBoardFocus = 0;
-  let showActiveSelection = true;
-  let currentAutoCompleteTermLength = 0;
-  let inputElementThatWasCompleted;
-  let initialValue = "";
+  let field;
+  // The list or the help panel, whichever is showing.
+  let panel;
+  let isFocused = false;
   let justFocused = false;
+  let valueAtFocus = "";
 
-  afterUpdate(() => {
-    console.log("afterUpdate");
-    // Refocus the input element that was just completed
-    if (inputElementThatWasCompleted) {
-      // console.log("Element completed:");
-      // console.log(inputElementThatWasCompleted);
-      inputElementThatWasCompleted.focus();
-      // In textarea/input with multiple autocompletes set cursor position the end of the autocomplete term that was inserted. Without this the cursor goes to the end of the input.
-      if (!showListImmediately) {
-        // console.log("icon autocomplete detected");
-        // console.log("selectedWord: " + selectedWord);
-        // console.log("selectedWordLength: " + selectedWord.length);
-        // console.log("startOfWordPosition: " + startOfWordPosition);
-        // console.log("positionCalc: " + (startOfWordPosition + selectedWord.length - 1));
-        inputElementThatWasCompleted.selectionEnd = startOfWordPosition + selectedWord.length - 1;
-      } else if (selectedWord.endsWith(")")) {
-        // If its the 'growth' autocomplete, move cursor to between the ()
-        inputElementThatWasCompleted.selectionEnd = startOfWordPosition + selectedWord.length - 1;
-        // showDetailAutoCompleteList = true;
-        // console.log("show detail:" + showDetailAutoCompleteList);
-      }
+  // The list. `replaces` is the part of the text an accepted item goes in for.
+  let items = [];
+  let replaces = { start: 0, end: 0 };
+  let activeItem = -1;
+  // Syntax help for the function the caret is inside.
+  let help = [];
+  let isHelpDismissed = false;
 
-      // Prevent further refocus and cursor positioning
-      inputElementThatWasCompleted = undefined;
+  $: isListOpen = isFocused && items.length > 0;
+  $: isHelpOpen = isFocused && !isListOpen && help.length > 0 && !isHelpDismissed;
+
+  function closeList() {
+    items = [];
+    activeItem = -1;
+  }
+
+  /**
+   * Ask the source what fits at the caret.
+   * - typing: the text just changed, so the list may open.
+   * - force: the user asked for the list.
+   * Otherwise the caret only moved: an open list follows it or closes, and a
+   * closed one stays closed.
+   */
+  function refresh({ typing = false, force = false } = {}) {
+    const wasOpen = items.length > 0;
+    const found = completionSource(field.value, field.selectionEnd, { force });
+    help = found?.help ?? [];
+    if (!found || !(typing || force || wasOpen)) {
+      closeList();
+      return;
     }
-  });
+    // Nothing is preselected when the text already is a complete value, or
+    // when nothing was typed and the list was not asked for. Enter and Tab
+    // then do what they always do, and never change a value in passing.
+    const isExact = isExactMatch(found.items, found.query);
+    if (isExact && found.items.length === 1) {
+      closeList();
+      return;
+    }
+    items = found.items;
+    replaces = { start: found.start, end: found.end };
+    activeItem = items.length && !isExact && (found.query || found.trigger) && typing ? 0 : -1;
+    scrollToActiveItem();
+  }
 
-  function handleInputAndFocus(event) {
-    console.log("handleInputAndFocus");
-    initialValue = event.target.value;
+  function handleFocus(event) {
+    isFocused = true;
+    isHelpDismissed = false;
+    valueAtFocus = event.target.value;
     // select all for 'input' type fields
-    if ((event.target.tagName === "INPUT" || selectAnyway) && event.type === "focus") {
+    if (event.target.tagName === "INPUT" || selectAnyway) {
       event.target.select();
     }
-    if (event.type === "focus") {
-      justFocused = true;
-    }
-
-    const inputValue = event.target.value;
-    const currentCursorPostion = event.target.selectionStart;
-    const shouldAutoCompleteOpen =
-      !isAutoCompleteListOpen() &&
-      (event.data === startCharacter ||
-        (showListImmediately === true && (inputValue.length <= 1 || event.type === "focus")));
-    const shouldAutoCompleteClose =
-      isAutoCompleteListOpen() &&
-      !showListImmediately &&
-      (endCharacters.includes(event.data) ||
-        hasCursorMovedOutsideOfCurrentAutoCompleteTerm(inputValue, currentCursorPostion));
-
-    if (shouldAutoCompleteOpen) {
-      openAutoComplete(currentCursorPostion, inputValue);
-    } else if (shouldAutoCompleteClose) {
-      closeAutoComplete();
-    } else if (isAutoCompleteListOpen()) {
-      currentAutoCompleteTermLength++;
-      updateValuesToShow(inputValue);
-    }
-    previousCursorPosition = currentCursorPostion;
+    justFocused = true;
+    closeList();
+    refresh({ force: showListImmediately });
   }
 
-  function updateValuesToShow(inputValue) {
-    console.log("updateValuesToShow");
+  function handleInput() {
+    isHelpDismissed = false;
+    refresh({ typing: true });
+  }
 
-    if (showDetailAutoCompleteList) {
-      valuesToShow =
-        validAutoCompleteValues.find((autoCompleteItem) => autoCompleteItem.value === selectedWord)
-          .detail || [];
-    } else if (inputValue) {
-      {
-        const autoCompleteStartText = inputValue.substring(
-          startOfWordPosition,
-          startingCharacterPosition + currentAutoCompleteTermLength
-        );
-        valuesToShow = validAutoCompleteValues.filter((autoCompleteItem) =>
-          autoCompleteItem.label.startsWith(autoCompleteStartText)
-        );
+  // The caret moved without the text changing.
+  function handleCaretMove() {
+    refresh();
+  }
+
+  function handleKeyUp(event) {
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      handleCaretMove();
+    }
+  }
+
+  function handleKeyDown(event) {
+    if (isListOpen) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        // Stops the caret from jumping to the start or end of the text
+        event.preventDefault();
+        moveActiveItem(event.key === "ArrowDown" ? 1 : -1);
+        return;
       }
+      if ((event.key === "Enter" || event.key === "Tab") && activeItem > -1) {
+        // Stops the key from also moving on to the next field
+        event.preventDefault();
+        accept(items[activeItem]);
+        return;
+      }
+      if (event.key === "Escape") {
+        closeList();
+        return;
+      }
+    } else if (event.key === "Escape") {
+      isHelpDismissed = true;
+    } else if (event.key === "ArrowDown" && event.target.tagName === "INPUT") {
+      // Ask for the list. Not in a textarea, where the key moves between lines.
+      refresh({ force: true });
+      if (items.length) {
+        event.preventDefault();
+        activeItem = 0;
+      }
+      return;
+    }
+    if (event.key === "Enter") {
+      closeList();
+      Lib.nextNode(event);
+    }
+  }
+
+  function moveActiveItem(step) {
+    if (activeItem === -1) {
+      activeItem = step > 0 ? 0 : items.length - 1;
     } else {
-      valuesToShow = validAutoCompleteValues;
+      // Wraps around at both ends of the list
+      activeItem = (activeItem + step + items.length) % items.length;
+    }
+    scrollToActiveItem();
+  }
+
+  async function scrollToActiveItem() {
+    await tick();
+    const item = isListOpen ? panel?.children[activeItem] : null;
+    if (item) {
+      // Puts the middle of the item in the middle of the list
+      panel.scrollTop = item.offsetTop - panel.clientHeight / 2 + item.clientHeight / 2;
     }
   }
 
-  function hasCursorMovedOutsideOfCurrentAutoCompleteTerm(inputValue, currentCursorPostion) {
-    const isCurrentCursorPositionBeforeTheStartOfTheCurrentAutoCompleteTerm =
-      currentCursorPostion - 1 < startingCharacterPosition;
-    if (isCurrentCursorPositionBeforeTheStartOfTheCurrentAutoCompleteTerm) {
-      return true;
-    }
-    const isCurrentCursorPositionAfterPreviousCursorPosition =
-      currentCursorPostion > previousCursorPosition;
-    if (isCurrentCursorPositionAfterPreviousCursorPosition) {
-      const potentialAutoCompleteTerm = inputValue.substring(
-        startingCharacterPosition,
-        startingCharacterPosition + currentAutoCompleteTermLength
-      );
-      let endCharacterFoundInPotentialAutoCompleteTerm = false;
-      endCharacters.forEach((character) => {
-        endCharacterFoundInPotentialAutoCompleteTerm =
-          potentialAutoCompleteTerm.includes(character);
-      });
-      const doesPotentialAutoCompleteTermIncludeWhiteSpaceOrEndCharacter =
-        /\s/.test(potentialAutoCompleteTerm) || endCharacterFoundInPotentialAutoCompleteTerm;
-      if (doesPotentialAutoCompleteTermIncludeWhiteSpaceOrEndCharacter) {
-        return true;
-      }
-    }
+  async function accept(item) {
+    const result = applyItem(field.value, replaces, item);
+    value = result.text;
+    closeList();
+    // The caret goes where the item wants it once the new text is in the field.
+    // Without this it lands at the end.
+    await tick();
+    field.focus();
+    field.setSelectionRange(result.caret, result.caret);
+    isHelpDismissed = false;
+    refresh();
   }
 
-  function handleAutoCompleteKeyboardInput(event) {
-    console.log("handleAutoCompleteKeyboardInput");
-    if (isAutoCompleteListOpen()) {
-      if (event.key === "Backspace" || event.key === "Delete") {
-        // 2 is subtracted from currentAutoCompleteTermLength because handleInputAndFocus will add 1 once this function finishes
-        currentAutoCompleteTermLength -= 2;
-        if (currentAutoCompleteTermLength < 0) {
-          currentAutoCompleteTermLength = 0;
-        }
-        updateValuesToShow(event.target.value);
-      } else {
-        let autoCompleteList = document.getElementById(`${id}AutoCompleteList`);
-        if (autoCompleteList) {
-          autoCompleteList = autoCompleteList.getElementsByTagName("div");
-        }
-
-        if (valuesToShow.length) {
-          if (event.key === "ArrowDown") {
-            // This, and the same line in the ArrowUp case, stops the cursor from jumping around
-            event.preventDefault();
-            updateCurrentKeyBoardFocus(1);
-          } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            updateCurrentKeyBoardFocus(-1);
-          } else if (event.key === "Enter" || event.key === "Tab") {
-            showActiveSelection = false;
-            // Stop other events, such as moving to the next form input with tab, from happening
-            if (currentKeyBoardFocus > -1) {
-              if (showDetailAutoCompleteList) {
-                // Simulate a click on the "active" item
-                // document.getElementById(id).blur();
-                closeAutoComplete();
-                // nextNode(event);
-              } else if (autoCompleteList) {
-                // Simulate a click on the "active" item
-                event.preventDefault();
-                autoCompleteList[currentKeyBoardFocus].click();
-              }
-            }
-          }
-        }
-      }
-    } else {
-      console.log("handleAuto... list not open... ");
-      // if (event.key === "Enter" && event.shiftKey) {
-      //   // Enter does not line break
-      //   // Enter moves to next node (see NextNode)
-      //   // Shift enter behaves normally (line break)
-      //   console.log("handleAuto... list not open... ")
-      //   event.preventDefault();
-      // } else
-      if (event.key === "Enter") {
-        console.log("got to nextNode");
-        nextNode(event);
-      }
-    }
-  }
-
-  function updateCurrentKeyBoardFocus(valueToAdd) {
-    console.log("updateCurrentKeyBoardFocus");
-    currentKeyBoardFocus += valueToAdd;
-    if (currentKeyBoardFocus >= valuesToShow.length) {
-      // Wrap from bottom of the list to the top
-      currentKeyBoardFocus = 0;
-    } else if (currentKeyBoardFocus < 0) {
-      // Wrap from the top of the list to the bottom
-      currentKeyBoardFocus = valuesToShow.length - 1;
-    }
-    valuesToShow = valuesToShow;
-    showActiveSelection = true;
-    // Scroll the currently focused list element into view.
-    const autoCompleteListDiv = document.getElementById(`${id}AutoCompleteList`);
-    const halfOfListDivHeight = autoCompleteListDiv.clientHeight / 2;
-    const centerOfListDiv = autoCompleteListDiv.scrollTop + halfOfListDivHeight;
-    const currentItemElement = document.getElementById(`item${currentKeyBoardFocus}`);
-    if (currentItemElement.offsetTop !== centerOfListDiv) {
-      const halfOfItemElementHeight = currentItemElement.clientHeight / 2;
-      // Position the middle of the item element in the middle of the the list
-      autoCompleteListDiv.scrollTo(
-        0,
-        currentItemElement.offsetTop - halfOfListDivHeight + halfOfItemElementHeight
-      );
-    }
-  }
-
-  function handleAutoCompleteSelectionFromList(event) {
-    console.log("handleAutoCompleteSelectionFromList");
-    selectedWord = event.target.attributes.value.value;
-    inputElementThatWasCompleted = document.getElementById(
-      event.target.attributes.autoCompleteForId.value
-    );
-    if (showListImmediately === true) {
-      value = selectedWord;
-    } else {
-      value = `${value.substring(0, startOfWordPosition - 1)}${selectedWord}${value.substring(
-        startingCharacterPosition + currentAutoCompleteTermLength
-      )}`;
-      // (above) Modified to not auto-include the {}
-      // value = `${value.substring(0, startOfWordPosition)}${selectedWord}}${value.substring(
-      //   startingCharacterPosition + currentAutoCompleteTermLength
-      // )}`;
-    }
-    closeAutoComplete();
-  }
-
-  // This is needed for on:mousedown on the autocomplete list because without it a physical click on a list item will close the list due to the on:blur={closeAutoComplete} handlers on the input element
-  function handleMouseDown(event) {
+  // Picking with the mouse happens on mousedown, and its default is prevented,
+  // so that the field never loses focus (which would close the list first).
+  function handleItemMouseDown(event, item) {
     event.preventDefault();
-    handleAutoCompleteSelectionFromList(event);
+    accept(item);
   }
 
-  function closeAutoComplete(event) {
-    // selectedWord, startOfWordPosition, and inputElementThatWasCompleted are intentionally not reset here so that cursor repositioning in afterUpdate() works
-    console.log("closeAutoComplete");
-    showAutoCompleteList = false;
-    showActiveSelection = true;
-    if (selectedWord.indexOf(")") > 0 && !showDetailAutoCompleteList) {
-      showDetailAutoCompleteList = true;
-      showAutoCompleteList = true;
-      console.log("showAutoCompleteList set true");
-    } else {
-      console.log("showAutoCompleteList set false");
-      if (showDetailAutoCompleteList) {
-        // Clear the selected word if it was a detailed autocomplete (which doesn't really want to be completed anyway)
-        selectedWord = "";
-      }
-      showDetailAutoCompleteList = false;
+  function handleBlur(event) {
+    isFocused = false;
+    closeList();
+    if (additionalOnBlurFunction) {
+      additionalOnBlurFunction();
+    } else if (valueAtFocus !== event.target.value) {
+      // Nothing else was asked for: show the change in the preview
+      document.getElementById("updateButton")?.click();
     }
-    updateValuesToShow();
-    previousCursorPosition = 0;
-    currentKeyBoardFocus = 0;
-    startingCharacterPosition = 0;
-    currentAutoCompleteTermLength = 0;
-
-    // since closeAutoComplete can be called from events other than "blur", we check to make sure this is a "blur" event before calling the function that might have been passed in from the parent
-    if (event?.type === "blur") {
-      if (additionalOnBlurFunction.toString() !== initialOnBlurFunction.toString()) {
-        additionalOnBlurFunction();
-      } else if (initialValue !== event.target.value) {
-        // If a custom blur isn't selected, do default update
-        // Update the initial value
-        document.getElementById("updateButton").click();
-      }
-      initialValue = event.target.value;
-    }
-  }
-
-  function openAutoComplete(currentCursorPostion, inputValue) {
-    console.log("openAutoComplete");
-    showAutoCompleteList = true;
-    startOfWordPosition = currentCursorPostion;
-    startingCharacterPosition = currentCursorPostion - 1;
-    currentAutoCompleteTermLength = 1;
-    updateValuesToShow();
-    selectedWord = "";
-    inputElementThatWasCompleted = undefined;
-    if (showListImmediately === true) {
-      startOfWordPosition = 0;
-      startingCharacterPosition = 0;
-      currentAutoCompleteTermLength = inputValue.length;
-      if (inputValue.length) {
-        updateValuesToShow(inputValue);
-        if (!valuesToShow.length || (valuesToShow.length && valuesToShow[0].value === inputValue)) {
-          closeAutoComplete();
-        }
-      }
-    }
-  }
-
-  function isAutoCompleteListOpen() {
-    return showAutoCompleteList === true;
-  }
-
-  function renderListValue(autoCompleteItem, j) {
-    const boldEndIndex = showListImmediately
-      ? currentAutoCompleteTermLength
-      : currentAutoCompleteTermLength - 1;
-    const activeItemPrefix = currentKeyBoardFocus === j && showActiveSelection ? "> " : "";
-    if (showDetailAutoCompleteList) {
-      if (typeof autoCompleteItem === "string") {
-        return `<strong>${autoCompleteItem.substring(
-          0,
-          1 + autoCompleteItem.indexOf(")")
-        )}</strong>${autoCompleteItem.substring(1 + autoCompleteItem.indexOf(")"))}`;
-      } else {
-        return `fix the string issue`;
-      }
-    } else {
-      return `${activeItemPrefix}<strong>${autoCompleteItem.label.substring(
-        0,
-        boldEndIndex
-      )}</strong>${autoCompleteItem.label.substring(boldEndIndex)}`;
-    }
+    valueAtFocus = event.target.value;
   }
 
   function handleInputMouseDown(event) {
@@ -348,16 +217,15 @@
     if (justFocused) {
       justFocused = false;
       event.preventDefault(); // preserve the select-all; browser would otherwise place cursor at click position
+      return;
     }
+    handleCaretMove();
   }
 
-  function nextNode(event) {
-    console.log("nextNode, isAutoCompleteListOpen() = " + isAutoCompleteListOpen());
-    Lib.nextNode(event);
-    // if (!isAutoCompleteListOpen()) {
-    //   // This isn't currently behaving as expected. Intent: if autocomplete is open, don't jump to the next node when user presses 'enter'
-    //   Lib.nextNode(event);
-    // }
+  // "name(x) : what it does" has its first part in bold.
+  function splitHelpLine(line) {
+    const at = line.indexOf(" : ");
+    return at === -1 ? ["", line] : [line.slice(0, at), line.slice(at)];
   }
 </script>
 
@@ -365,69 +233,60 @@
   {#if elementType === "input"}
     <input
       {id}
+      bind:this={field}
       class={`input ${classNames}`}
       type="text"
       {placeholder}
       autocomplete="off"
       data-next-field={nextField}
       data-next-field-default={nextFieldDefault}
-      on:input={handleInputAndFocus}
-      on:focus={handleInputAndFocus}
-      on:blur={closeAutoComplete}
-      on:keydown={handleAutoCompleteKeyboardInput}
+      on:input={handleInput}
+      on:focus={handleFocus}
+      on:blur={handleBlur}
+      on:keydown={handleKeyDown}
+      on:keyup={handleKeyUp}
       on:mousedown={handleInputMouseDown}
       on:mouseup={handleMouseUp}
       bind:value />
   {:else if elementType === "textarea"}
     <textarea
       {id}
+      bind:this={field}
       class={`textarea ${classNames}`}
       {placeholder}
       autocomplete="off"
       data-next-field={nextField}
       data-next-field-default={nextFieldDefault}
-      on:input={handleInputAndFocus}
-      on:focus={handleInputAndFocus}
-      on:blur={closeAutoComplete}
-      on:keydown={handleAutoCompleteKeyboardInput}
+      on:input={handleInput}
+      on:focus={handleFocus}
+      on:blur={handleBlur}
+      on:keydown={handleKeyDown}
+      on:keyup={handleKeyUp}
       on:mousedown={handleInputMouseDown}
       on:mouseup={handleMouseUp}
       bind:value />
-    <!-- removing       on:keyup={nextNode} for now -->
   {/if}
-  {#if showAutoCompleteList === true && showDetailAutoCompleteList === false}
-    <div id={`${id}AutoCompleteList`} class="autocomplete-items">
-      {#each valuesToShow as autoCompleteItem, j}
-        <!-- svelte-ignore a11y-click-events-have-key-events -->
+  {#if isListOpen}
+    <div id={`${id}AutoCompleteList`} class="autocomplete-items" role="listbox" bind:this={panel}>
+      {#each items as item, j}
         <div
-          id={`item${j}`}
-          autoCompleteForId={id}
-          class:autocomplete-active={currentKeyBoardFocus === j && showActiveSelection}
-          value={autoCompleteItem.value}
-          on:click={handleAutoCompleteSelectionFromList}
-          on:mousedown={handleMouseDown}>
-          <!-- @html lets you return HTML from a function to render. Helps to keep things readable. -->
-          {@html renderListValue(autoCompleteItem, j)}
+          role="option"
+          tabindex="-1"
+          aria-selected={activeItem === j}
+          class:autocomplete-active={activeItem === j}
+          on:mousedown={(event) => handleItemMouseDown(event, item)}>
+          {activeItem === j ? "> " : ""}{item.label.slice(0, item.matchStart)}<strong
+            >{item.label.slice(item.matchStart, item.matchStart + item.matchLength)}</strong
+          >{item.label.slice(item.matchStart + item.matchLength)}
+          {#if item.note}<span class="autocomplete-note">{item.note}</span>{/if}
         </div>
       {/each}
     </div>
-  {/if}
-  {#if showAutoCompleteList === true && showDetailAutoCompleteList === true}
-    <div id={`${id}AutoCompleteList`} class="detail autocomplete-items">
-      {#if valuesToShow}
-        {#each valuesToShow as autoCompleteItem, j}
-          <!-- svelte-ignore a11y-click-events-have-key-events -->
-          <div
-            id={`item${j}`}
-            autoCompleteForId={id}
-            value={autoCompleteItem.value}
-            on:click={handleAutoCompleteSelectionFromList}
-            on:mousedown={handleMouseDown}>
-            <!-- @html lets you return HTML from a function to render. Helps to keep things readable. -->
-            {@html renderListValue(autoCompleteItem, j)}
-          </div>
-        {/each}
-      {/if}
+  {:else if isHelpOpen}
+    <div id={`${id}AutoCompleteList`} class="detail autocomplete-items" bind:this={panel}>
+      {#each help as line}
+        <div><strong>{splitHelpLine(line)[0]}</strong>{splitHelpLine(line)[1]}</div>
+      {/each}
     </div>
   {/if}
 </div>

@@ -20,7 +20,7 @@
 <cell-icons class="add-presence req">
 <icon-row class="plus">+{presence}</icon-row>
 <presence-req>{wetland-jungle}</presence-req>{range-2}</cell-icons>
-<growth-text>Add a Presence to Wetland or Jungle</growth-text>
+<growth-text>Add a Presence to Jungle or Wetland</growth-text>
 </growth-cell>
 </growth-group>
 <growth-border double="">

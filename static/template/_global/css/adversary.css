@@ -53,6 +53,46 @@ adversary-background {
   z-index: -1;
 }
 
+/* Back side: sits below the front in the preview. */
+adversary-back {
+  display: block;
+  width: 1177px;
+  height: 786px;
+  border-radius: 22px;
+  position: absolute;
+  top: 806px;
+  left: 10px;
+  overflow: hidden;
+  background-color: white;
+  cursor: pointer;
+}
+
+adversary-back-border {
+  display: block;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  background-image: url(../images/adversary/Adversary_Back_Border.png);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* The border's opening is 56-1744 x 50-1143 of its 1797x1197 image; the art
+   covers that plus a couple of pixels hidden under the border's inner edge. */
+adversary-back img {
+  display: block;
+  position: absolute;
+  left: 35px;
+  top: 31px;
+  width: 1109px;
+  height: 723px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
 adversary-title {
   display: flex;
   justify-content: center;

@@ -30,10 +30,10 @@
 </growth-cell>
 <growth-cell id="s1g0a1">
 <cell-icons class="combo">
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{custom1}</ring-icon>
+</badge>{custom1}</ring-icon>
 </cell-icons>
 <growth-text>Gain 1 Energy per spiky vine you have</growth-text>
 </growth-cell>

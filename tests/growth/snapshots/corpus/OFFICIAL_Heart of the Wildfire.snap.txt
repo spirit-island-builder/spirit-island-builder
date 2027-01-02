@@ -45,10 +45,10 @@
 <badge class="energy">
 <value>2</value>
 </badge>
+<ring-icon class="per energy">
 <badge class="energy per">
 <value>1</value>
-</badge>
-<ring-icon class="per energy">{fire}</ring-icon>
+</badge>{fire}</ring-icon>
 </cell-icons>
 <growth-text>Gain 2 Energy and +1 more per Fire Showing</growth-text>
 </growth-cell>
