@@ -96,7 +96,12 @@ aspect aspect-name {
   position: relative;
   top: 0px;
   right: 0px;
-  height: 45px;
+  /* The name keeps this height whatever else is on the card. It used to be
+     45px (42px in profile) and shrink to make room, by an amount that grew
+     with every line of subtext, so the name rode up. 38px is what it shrank to
+     in the Lair example, in both layouts. */
+  height: 38px;
+  flex-shrink: 0;
   font-size: 34px;
   font-family: "Name Headings";
   text-transform: uppercase;
@@ -129,7 +134,6 @@ aspect.profile aspect-subtext.has-complexity {
 }
 
 aspect.profile aspect-name {
-  height: 42px;
   margin-bottom: 9px;
 }
 
